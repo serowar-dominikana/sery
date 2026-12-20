@@ -1,0 +1,20 @@
+
+{
+  "name": "Asystent Serowarski ZIBI",
+  "short_name": "ZIBI",
+  "description": "Asystent domowego serowarstwa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8e7",
+  "theme_color": "#f5b900",
+  "icons": [
+    {
+      "src": "./zibi-icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
