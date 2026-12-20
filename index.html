@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Serowar Inkbird" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Asystent Serowarski – Inkbird ISV-200W</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --secondary: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-bg: #fef3c7;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --info-bg: #e0f2fe;
+      --info-text: #0369a1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+    header {
+      background: var(--secondary);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top, 14px) + 12px) 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    header p { margin: 3px 0 0; font-size: 11px; color: #cbd5e1; }
+    .top-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .top-nav button {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .top-nav button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    main { padding: 14px; max-width: 640px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--secondary); }
+    .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--secondary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { min-height: 64px; resize: vertical; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    button:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+    .result-box {
+      background: var(--accent-bg);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .result-big { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+    .result-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #fbbf24; font-size: 13px; }
+    .result-row:last-child { border-bottom: none; }
+    .timer-display {
+      text-align: center;
+      padding: 16px 10px;
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .timer-clock { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .timer-meta { display: flex; justify-content: space-around; margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; font-size: 13px; }
+    .timer-meta strong { display: block; font-size: 17px; color: #fbbf24; }
+    .alert-banner {
+      display: none;
+      background: #fee2e2;
+      border: 2px solid var(--danger);
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .voice-box {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--secondary);
+      margin: 2px 4px 2px 0;
+    }
+    .pill-warn { background: #fee2e2; color: #b91c1c; }
+    .pill-ok { background: #dcfce7; color: #15803d; }
+    .pill-info { background: var(--info-bg); color: var(--info-text); }
+    .stage-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-top: 4px;
+      padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 4px);
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 7px 2px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    nav.bottom-nav button.active {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    nav.bottom-nav span.ico { font-size: 19px; line-height: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧀 Asystent Serowarski Inkbird</h1>
+  <p>ISV-200W (1000W) • Garnek 40×28 cm (10 l wody) + 25×20 cm</p>
+  <div class="top-nav">
+    <button type="button" class="nav-btn-calc active" onclick="switchTab('calc')">🌡️ Kalkulator</button>
+    <button type="button" class="nav-btn-timer" onclick="switchTab('timer')">⏱️ Minutnik</button>
+    <button type="button" class="nav-btn-journal" onclick="switchTab('journal')">📖 Przepisy</button>
+    <button type="button" class="nav-btn-aging" onclick="switchTab('aging')">🧊 Dojrzewanie</button>
+  </div>
+</header>
+
+<main>
+  <!-- ZAKŁADKA 1: KALKULATOR -->
+  <section id="tab-calc" class="tab-content active">
+    <div class="card">
+      <h2>Parametry wsadu i kąpieli wodnej</h2>
+      <div class="grid-2">
+        <div>
+          <label>Rodzaj wsadu</label>
+          <select id="calcType" onchange="recalc()">
+            <option value="milk">Mleko (przed ścięciem)</option>
+            <option value="curd" selected>Skrzep mleczny (pocięty)</option>
+          </select>
+        </div>
+        <div>
+          <label>Ilość mleka / skrzepu (l)</label>
+          <input type="number" id="calcVol" value="6" min="0.5" max="9" step="0.5" oninput="recalc(); renderRecipes();" />
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:10px;">
+        <div>
+          <label>Temp. start wsadu (°C)</label>
+          <input type="number" id="calcTStart" value="22" min="0" max="90" step="0.5" oninput="recalc()" />
+        </div>
+        <div>
+          <label>Temp. cel wsadu (°C)</label>
+          <input type="number" id="calcTEnd" value="27" min="0" max="90" step="0.5" oninput="recalc()" />
+        </div>
+        <div>
+          <label>Tempo wzrostu wsadu (°C/min)</label>
+          <input type="number" id="calcRate" value="0.4" min="0.05" max="2" step="0.05" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="stage-item" style="margin-top:10px;">
+        <h3>Kalibracja kąpieli wodnej</h3>
+        <div class="grid-2">
+          <div>
+            <label>Woda w garnku zewnętrznym (l)</label>
+            <input type="number" id="calcBathVol" value="10" min="1" max="30" step="0.5" oninput="recalc()" />
+          </div>
+          <div>
+            <label>Korekta kąpieli względem wsadu (°C)</label>
+            <input type="number" id="calcBathOffset" value="0" min="-5" max="15" step="0.1" oninput="recalc()" />
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.4;margin:8px 0 0;">Nastawa kąpieli = temperatura docelowa wsadu + korekta. Wartość 0°C oznacza brak korekty, a nie potwierdzoną zgodność temperatur. Zmień ją dopiero po porównaniu termometrem temperatury wody i wsadu podczas rzeczywistego grzania.</p>
+      </div>
+
+      <div class="stage-item">
+        <h3>Dawki składników – ustawienia receptury</h3>
+        <div class="grid-3">
+          <div>
+            <label>Kultury (g/l)</label>
+            <input type="number" id="calcCultPerL" value="0.1" min="0" max="10" step="0.01" oninput="recalc()" />
+          </div>
+          <div>
+            <label>Podpuszczka (krople/l)</label>
+            <input type="number" id="calcRennetPerL" value="4" min="0" max="100" step="0.5" oninput="recalc()" />
+          </div>
+          <div>
+            <label>Krople w 1 ml</label>
+            <input type="number" id="calcDropsPerMl" value="20" min="1" max="100" step="1" oninput="recalc()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-item">
+        <h3>Dodatkowe dawki – opcjonalne</h3>
+        <div class="grid-2">
+          <div><label>Chlorek wapnia (ml/l)</label><input type="number" id="calcCaPerL" value="0" min="0" max="10" step="0.05" oninput="recalc()" /></div>
+          <div><label>Sól (g/l)</label><input type="number" id="calcSaltPerL" value="0" min="0" max="100" step="0.1" oninput="recalc()" /></div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.4;margin:8px 0 0;">Dawki są edytowalne i zależą od receptury oraz stężenia preparatu. Wpisz 0, jeśli składnik nie jest używany. Sól do solanki lub solenia sera obliczaj według osobnej receptury – to pole służy wyłącznie do przeliczenia dawki wpisanej przez Ciebie.</p>
+      </div>
+
+      <div class="result-box" id="calcResults">
+        <div class="result-row">
+          <span>Szacowana nastawa kąpieli na Inkbirdzie:</span>
+          <span class="result-big" id="resInkbird">30.8 °C</span>
+        </div>
+        <div class="result-row">
+          <span>Szacowany czas dojścia wsadu:</span>
+          <strong id="resTime">12.5 min</strong>
+        </div>
+        <div class="result-row">
+          <span>Kultury bakterii:</span>
+          <strong id="resCultures">0.60 g</strong>
+        </div>
+        <div class="result-row"><span>Podpuszczka:</span><strong id="resRennet">24 krople (1.20 ml)</strong></div>
+        <div class="result-row"><span>Chlorek wapnia:</span><strong id="resCa">0.00 ml</strong></div>
+        <div class="result-row"><span>Sól:</span><strong id="resSalt">0.0 g</strong></div>
+      </div>
+      <p id="calcNotice" role="status" style="font-size:12px;color:var(--muted);line-height:1.4;margin:8px 0 0;">Czas jest szacunkiem na podstawie wpisanego tempa wzrostu temperatury wsadu. Nastawa kąpieli wymaga kalibracji pomiarem.</p>
+
+      <button type="button" class="btn-secondary btn-block" style="margin-top:12px;" onclick="sendCalcToTimer()">
+        ⏱ Wyślij ten etap do minutnika / rampy
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Wskazówki dla Twojego zestawu naczyń</h3>
+      <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.45;">
+        • Przy 10 l wody w garnku 40×28 cm i wsadzie w garnku 25×20 cm nie przekraczaj <strong>33–34°C</strong> wody przy wstępnym dogrzewaniu skrzepu, aby nie zasklepić ziarna przy ściankach.<br>
+        • Mieszaj skrzep delikatnie od dna co <strong>2–3 minuty</strong>, by wyrównać temperaturę w środku bryły.
+      </p>
+    </div>
+  </section>
+
+  <!-- ZAKŁADKA 2: MINUTNIK I RAMPA -->
+  <section id="tab-timer" class="tab-content">
+    <div id="alertBanner" class="alert-banner" onclick="this.style.display='none'">
+      🔔 CZAS ZAMIESZAĆ SKRZEP! (Dotknij, aby zamknąć)
+    </div>
+
+    <div class="timer-display">
+      <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;" id="activeStageName">Etap własny</div>
+      <div class="timer-clock" id="timerClock">12:30</div>
+      <div class="timer-meta">
+        <div>Oczekiwana temp. skrzepu<strong id="liveCurdTemp">22.0 °C → 27.0 °C</strong></div>
+        <div>Nastawa Inkbirda<strong id="liveInkbirdTemp">30.8 °C</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-3">
+        <button type="button" class="btn-success" id="btnStartPause" onclick="toggleTimer()">▶ Start</button>
+        <button type="button" class="btn-outline" onclick="adjustSeconds(60)">+1 min</button>
+        <button type="button" class="btn-danger" onclick="resetTimer()">↺ Reset</button>
+      </div>
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <label>Wpisz własny czas dla aktywnego etapu (min : sek)</label>
+        <div class="grid-3">
+          <input type="number" id="customMin" value="12" min="0" max="600" placeholder="Min" />
+          <input type="number" id="customSec" value="30" min="0" max="59" placeholder="Sek" />
+          <button type="button" class="btn-secondary" onclick="applyCustomTime()">Ustaw czas</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tryb rampy temperaturowej (stopniowe dogrzewanie)</h2>
+      <div class="grid-3">
+        <div>
+          <label>Start (°C)</label>
+          <input type="number" id="rampStart" value="27" step="0.5" />
+        </div>
+        <div>
+          <label>Cel (°C)</label>
+          <input type="number" id="rampEnd" value="38" step="0.5" />
+        </div>
+        <div>
+          <label>Tempo (°C/min)</label>
+          <input type="number" id="rampRate" value="0.4" step="0.1" min="0.1" max="2" />
+        </div>
+      </div>
+      <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="setupRamp()">
+        📈 Oblicz i ustaw rampę w minutniku
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Alerty dźwiękowe i przypomnienie o mieszaniu</h2>
+      <div class="grid-2" style="align-items:end;">
+        <div>
+          <label>Przypomnienie co (min, 0 = wył.)</label>
+          <input type="number" id="stirInterval" value="2" min="0" max="60" />
+        </div>
+        <button type="button" class="btn-outline" onclick="playBeep(2)">🔊 Testuj dźwięk</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin:8px 0 0;">
+        Na iPhonie wyłącz boczny przełącznik wyciszenia i kliknij „Testuj dźwięk” przed startem, aby odblokować dźwięk w Safari.
+      </p>
+    </div>
+  </section>
+
+  <!-- ZAKŁADKA 3: DZIENNIK RECEPTUR -->
+  <section id="tab-journal" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+        <h2 style="margin:0;">Baza receptur (<span id="recipeMilkBadge">6</span> l mleka)</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-outline btn-sm" onclick="exportAllData()">⬇ Eksport kopii</button>
+          <label class="btn-outline btn-sm" style="margin:0; cursor:pointer; display:inline-block;">
+            ⬆ Import kopii
+            <input type="file" accept=".json" style="display:none;" onchange="importAllData(event)" />
+          </label>
+        </div>
+      </div>
+      <div id="recipeGuide" class="stage-item" style="display:none; background:#fff7ed; border-color:#fdba74; margin-bottom:12px;"></div>
+      <div id="recipeEditor" class="stage-item" style="display:none; background:#eff6ff; border-color:#93c5fd; margin-bottom:12px;"></div>
+      <div id="recipesList"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Kategoria „Sery miękkie” zawiera autorskie receptury opracowane niezależnie od książki Ricki Carroll. Nie są to przepisy przepisane ani odtworzone z jej rozdziału.</p>
+    </div>
+
+    <div class="card">
+      <h2>Dodaj nową recepturę bazową</h2>
+      <div class="grid-2">
+        <div>
+          <label>Nazwa sera</label>
+          <input type="text" id="recName" placeholder="np. Ser Koryciński" />
+        </div>
+        <div>
+          <label>Bazowa ilość mleka (l)</label>
+          <input type="number" id="recBaseVol" value="10" min="1" step="0.5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Kultury bakterii (g / 1 l)</label>
+          <input type="number" id="recCultPerL" value="0.1" step="0.01" />
+        </div>
+        <div>
+          <label>Podpuszczka (krople / 1 l)</label>
+          <input type="number" id="recRennetPerL" value="4" step="0.5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div><label>Chlorek wapnia (ml / 1 l mleka)</label><input type="number" id="recCaPerL" value="0" min="0" max="10" step="0.05" /></div>
+        <div><label>Sól (g / 1 l mleka)</label><input type="number" id="recSaltPerL" value="0" min="0" max="100" step="0.1" /></div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Dodatkowe składniki (np. zioła, dodatki)</label>
+        <input type="text" id="recExtra" placeholder="np. Chlorek wapnia 1 ml, czarnuszka" />
+      </div>
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <h3>Etapy warzenia do tej receptury</h3>
+        <div id="newStagesContainer"></div>
+        <div class="grid-2" style="margin-top:6px;">
+          <input type="text" id="stTitle" placeholder="Nazwa etapu (np. Podpuszczka)" />
+          <input type="number" id="stMin" placeholder="Czas (min)" value="30" />
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <input type="number" id="stTemp" placeholder="Temp. cel (°C)" value="33" step="0.5" />
+          <input type="number" id="stInk" placeholder="Inkbird (°C)" value="35" step="0.5" />
+        </div>
+        <textarea id="stInstruction" rows="2" placeholder="Opis czynności / wskazówki dla tego etapu (opcjonalnie)" style="margin-top:6px;"></textarea>
+        <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="addTempStage()">
+          + Dodaj etap do przepisu
+        </button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Uwagi technologiczne / notatki z warzenia</label>
+        <textarea id="recNotes" placeholder="Np. sposób krojenia skrzepu, czas ociekania, stężenie solanki..."></textarea>
+      </div>
+
+      <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveNewRecipe()">
+        💾 Zapisz recepturę w dzienniku
+      </button>
+    </div>
+  </section>
+
+  <!-- ZAKŁADKA 4: DOJRZEWANIE SERÓW -->
+  <section id="tab-aging" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <h2 style="margin:0;">🧊 Sery w dojrzewalni</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-outline btn-sm" onclick="exportAllData()">⬇ Eksport</button>
+          <label class="btn-outline btn-sm" style="margin:0; cursor:pointer; display:inline-block;">
+            ⬆ Import
+            <input type="file" accept=".json" style="display:none;" onchange="importAllData(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- PANEL ALARMU GŁOSOWEGO DOJRZEWALNI -->
+      <div class="voice-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label style="margin:0; display:flex; align-items:center; gap:6px; color:#9a3412; font-size:13px;">
+            <input type="checkbox" id="voiceAlarmToggle" checked onchange="saveVoiceSettings()" style="width:18px; height:18px;" />
+            🗣️ Alarm głosowy (lektorka PL)
+          </label>
+          <button type="button" class="btn-primary btn-sm" onclick="announceDueTasks(true)">
+            🔊 Odczytaj zaległości teraz
+          </button>
+        </div>
+        <div class="grid-2" style="margin-top:8px; align-items:center;">
+          <div>
+            <label style="font-size:11px; margin-bottom:2px;">Codzienne przypomnienie o godz.:</label>
+            <input type="time" id="voiceDailyTime" value="18:00" onchange="saveVoiceSettings()" style="padding:6px 8px; font-size:14px;" />
+          </div>
+          <div style="font-size:11px; color:#7c2d12; line-height:1.35;">
+            Odczytuje na głos, które sery trzeba dziś obrócić lub umyć (przy wejściu do zakładki i o wybranej godzinie).
+          </div>
+        </div>
+      </div>
+
+      <div id="agingList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Dodaj nowy ser do dojrzewalni</h2>
+      <div class="grid-2">
+        <div>
+          <label>Nazwa sera / partia</label>
+          <input type="text" id="agName" placeholder="np. Gouda #1 (z ziółkami)" />
+        </div>
+        <div>
+          <label>Rodzaj sera</label>
+          <input type="text" id="agType" placeholder="np. gouda, cheddar, ser pleśniowy" />
+        </div>
+        <div>
+          <label>Data wyrobu</label>
+          <input type="date" id="agDate" />
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label>Waga start (g)</label>
+          <input type="number" id="agWeight" value="750" step="10" />
+        </div>
+        <div>
+          <label>Temp. cel (°C)</label>
+          <input type="number" id="agTemp" placeholder="wg receptury" step="0.5" />
+        </div>
+        <div>
+          <label>Wilgotność (%)</label>
+          <input type="number" id="agHum" placeholder="wg receptury" step="1" />
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label>Czas dojrz. (dni)</label>
+          <input type="number" id="agTargetDays" placeholder="opcjonalnie" min="1" />
+        </div>
+        <div>
+          <label>Obracanie co (dni)</label>
+          <input type="number" id="agTurnEvery" value="1" min="0" />
+        </div>
+        <div>
+          <label>Mycie skórki co (dni)</label>
+          <input type="number" id="agWashEvery" value="3" min="0" />
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Roztwór do mycia / pielęgnacja skórki</label>
+        <input type="text" id="agWashSolution" placeholder="np. Solanka 5% + ocet jabłkowy / oliwa / na sucho" />
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Uwagi początkowe do partii</label>
+        <textarea id="agNotes" placeholder="np. Po 24h w solance 18%, osuszany przez 2 dni przed włożeniem do lodówki..."></textarea>
+      </div>
+
+      <p style="font-size:11px;color:var(--muted);margin:8px 0 0;">Temperatura, wilgotność i czas dojrzewania zależą od rodzaju sera oraz etapu. Wpisz wartości ze swojej receptury; puste pola nie oznaczają zaleceń.</p>
+      <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="addAgingBatch()">
+        🧊 Włóż ser do dojrzewalni
+      </button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn-calc active" onclick="switchTab('calc')">
+    <span class="ico">🌡️</span>Kalkulator
+  </button>
+  <button type="button" class="nav-btn-timer" onclick="switchTab('timer')">
+    <span class="ico">⏱️</span>Minutnik
+  </button>
+  <button type="button" class="nav-btn-journal" onclick="switchTab('journal')">
+    <span class="ico">📖</span>Przepisy
+  </button>
+  <button type="button" class="nav-btn-aging" onclick="switchTab('aging')">
+    <span class="ico">🧊</span>Dojrzewanie
+  </button>
+</nav>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  document.querySelectorAll('.nav-btn-calc, .nav-btn-timer, .nav-btn-journal, .nav-btn-aging').forEach(function(btn) {
+    btn.classList.remove('active');
+  });
+  var targetTab = document.getElementById('tab-' + id);
+  if (targetTab) {
+    targetTab.classList.add('active');
+  }
+  document.querySelectorAll('.nav-btn-' + id).forEach(function(btn) {
+    btn.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+  if (id === 'aging') {
+    announceDueTasks(false);
+  }
+}
+
+var audioCtx = null;
+function playBeep(count) {
+  if (!count) count = 2;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    for (var i = 0; i < count; i++) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = count === 3 ? 880 : 660;
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.25 + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.25);
+      osc.stop(audioCtx.currentTime + i * 0.25 + 0.19);
+    }
+  } catch (e) {}
+}
+
+// SYNTEZATOR MOWY (ALARM GŁOSOWY PO POLSKU)
+function speakPolish(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'pl-PL';
+    utter.rate = 0.96;
+    utter.pitch = 1.0;
+    var voices = window.speechSynthesis.getVoices();
+    var plVoice = voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf('pl') !== -1; });
+    if (plVoice) utter.voice = plVoice;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = function() {
+    window.speechSynthesis.getVoices();
+  };
+}
+
+function readNumber(id) {
+  var el = document.getElementById(id);
+  if (!el || el.value.trim() === '') return NaN;
+  return Number(el.value);
+}
+
+function calcInkbirdSetting(vol, tStart, tEnd, rate, type, bathOffset) {
+  var delta = tEnd - tStart;
+  var timeMin = delta > 0 ? delta / rate : 0;
+  // Korekta jest parametrem kalibracyjnym użytkownika, nie stałą właściwością garnka.
+  var inkTemp = tEnd + bathOffset;
+  return { timeMin: timeMin, inkTemp: inkTemp, delta: delta };
+}
+
+function recalc() {
+  var type = document.getElementById('calcType').value;
+  var vol = readNumber('calcVol');
+  var tStart = readNumber('calcTStart');
+  var tEnd = readNumber('calcTEnd');
+  var rate = readNumber('calcRate');
+  var bathVol = readNumber('calcBathVol');
+  var bathOffset = readNumber('calcBathOffset');
+  var cultPerL = readNumber('calcCultPerL');
+  var rennetPerL = readNumber('calcRennetPerL');
+  var dropsPerMl = readNumber('calcDropsPerMl');
+  var caPerL = readNumber('calcCaPerL');
+  var saltPerL = readNumber('calcSaltPerL');
+  var errors = [];
+
+  if (!Number.isFinite(vol) || vol < 0.5 || vol > 9) errors.push('Ilość wsadu musi wynosić od 0,5 do 9 l.');
+  if (!Number.isFinite(tStart) || !Number.isFinite(tEnd) || tStart < 0 || tEnd < 0 || tStart > 90 || tEnd > 90) errors.push('Temperatury wsadu muszą mieścić się w zakresie 0–90°C.');
+  if (Number.isFinite(tStart) && Number.isFinite(tEnd) && tEnd < tStart) errors.push('Temperatura docelowa nie może być niższa od startowej.');
+  if (!Number.isFinite(rate) || rate <= 0 || rate > 2) errors.push('Tempo musi być większe od 0 i nie większe niż 2°C/min.');
+  if (!Number.isFinite(bathVol) || bathVol < 0.1 || bathVol > 30) errors.push('Podaj objętość wody od 0,1 do 30 l.');
+  if (!Number.isFinite(bathOffset) || bathOffset < -5 || bathOffset > 15) errors.push('Korekta kąpieli musi mieścić się w zakresie od -5 do 15°C.');
+  if (!Number.isFinite(cultPerL) || cultPerL < 0 || cultPerL > 10) errors.push('Nieprawidłowa dawka kultur.');
+  if (!Number.isFinite(rennetPerL) || rennetPerL < 0 || rennetPerL > 100) errors.push('Nieprawidłowa dawka podpuszczki.');
+  if (!Number.isFinite(dropsPerMl) || dropsPerMl <= 0 || dropsPerMl > 100) errors.push('Liczba kropli w 1 ml musi być większa od zera.');
+  if (!Number.isFinite(caPerL) || caPerL < 0 || caPerL > 10) errors.push('Dawka chlorku wapnia musi mieścić się w zakresie 0–10 ml/l.');
+  if (!Number.isFinite(saltPerL) || saltPerL < 0 || saltPerL > 100) errors.push('Dawka soli musi mieścić się w zakresie 0–100 g/l.');
+
+  var notice = document.getElementById('calcNotice');
+  var sendButton = document.querySelector('#tab-calc button[onclick="sendCalcToTimer()"]');
+  if (errors.length) {
+    document.getElementById('resInkbird').textContent = '—';
+    document.getElementById('resTime').textContent = '—';
+    document.getElementById('resCultures').textContent = '—';
+    document.getElementById('resRennet').textContent = '—';
+    document.getElementById('resCa').textContent = '—';
+    document.getElementById('resSalt').textContent = '—';
+    notice.textContent = errors.join(' ');
+    notice.style.color = 'var(--danger)';
+    if (sendButton) sendButton.disabled = true;
+    return null;
+  }
+
+  var res = calcInkbirdSetting(vol, tStart, tEnd, rate, type, bathOffset);
+  var cultures = vol * cultPerL;
+  var drops = Math.round(vol * rennetPerL);
+  var ml = drops / dropsPerMl;
+  var caMl = vol * caPerL;
+  var saltG = vol * saltPerL;
+  document.getElementById('resInkbird').textContent = res.inkTemp.toFixed(1) + ' °C';
+  document.getElementById('resTime').textContent = res.timeMin.toFixed(1) + ' min';
+  document.getElementById('resCultures').textContent = cultures.toFixed(2) + ' g';
+  document.getElementById('resRennet').textContent = drops + ' kropli (' + ml.toFixed(2) + ' ml)';
+  document.getElementById('resCa').textContent = caMl.toFixed(2) + ' ml';
+  document.getElementById('resSalt').textContent = saltG.toFixed(1) + ' g';
+  notice.textContent = 'Woda w kąpieli: ' + bathVol.toFixed(1) + ' l. Nastawa jest wartością orientacyjną: ' + tEnd.toFixed(1) + '°C (cel wsadu) + ' + bathOffset.toFixed(1) + '°C (Twoja korekta). Nie jest to automatyczny model bezwładności cieplnej.';
+  notice.style.color = 'var(--muted)';
+  if (sendButton) sendButton.disabled = false;
+  return res;
+}
+
+var totalSec = 750;
+var remainingSec = 750;
+var timerInterval = null;
+var rampConfig = null;
+
+function formatClock(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function updateTimerUI() {
+  document.getElementById('timerClock').textContent = formatClock(remainingSec);
+  if (rampConfig && totalSec > 0) {
+    var progress = Math.min(1, Math.max(0, (totalSec - remainingSec) / totalSec));
+    var currTemp = rampConfig.start + (rampConfig.end - rampConfig.start) * progress;
+    document.getElementById('liveCurdTemp').textContent = currTemp.toFixed(1) + ' °C → ' + rampConfig.end.toFixed(1) + ' °C';
+  }
+}
+
+function toggleTimer() {
+  var btn = document.getElementById('btnStartPause');
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    btn.textContent = '▶ Wznów';
+    btn.className = 'btn-success';
+  } else {
+    playBeep(1);
+    btn.textContent = '⏸ Pauza';
+    btn.className = 'btn-primary';
+    timerInterval = setInterval(function() {
+      if (remainingSec > 0) {
+        remainingSec--;
+        updateTimerUI();
+        var elapsed = totalSec - remainingSec;
+        var stirMin = parseInt(document.getElementById('stirInterval').value) || 0;
+        if (stirMin > 0 && elapsed > 0 && remainingSec > 0 && elapsed % (stirMin * 60) === 0) {
+          playBeep(2);
+          speakPolish('Czas zamieszać skrzep.');
+          document.getElementById('alertBanner').style.display = 'block';
+        }
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ Start';
+        btn.className = 'btn-success';
+        playBeep(3);
+        speakPolish('Etap warzenia zakończony.');
+        if (activeRecipeRun) {
+          var activeRecipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
+          var autoNext = !!activeRecipeRun.autoNext;
+          if (autoNext && activeRecipe && activeRecipeRun.stageIndex < activeRecipe.stages.length - 1) {
+            alert('Etap zakończony. Za chwilę rozpocznie się kolejny etap receptury.');
+            advanceRecipeStage(true);
+          } else {
+            alert('Etap zakończony. Sprawdź wsad i temperaturę, a następnie zatwierdź przejście do kolejnego etapu.');
+            if (autoNext && activeRecipe && activeRecipeRun.stageIndex === activeRecipe.stages.length - 1) {
+              advanceRecipeStage(false);
+            }
+          }
+        } else {
+          alert('Etap zakończony! Osiągnięto zaplanowany czas. Sprawdź temperaturę wsadu przed dalszym działaniem.');
+        }
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  remainingSec = totalSec;
+  document.getElementById('btnStartPause').textContent = '▶ Start';
+  document.getElementById('btnStartPause').className = 'btn-success';
+  document.getElementById('alertBanner').style.display = 'none';
+  updateTimerUI();
+}
+
+function adjustSeconds(delta) {
+  remainingSec = Math.max(0, remainingSec + delta);
+  totalSec = Math.max(remainingSec, totalSec + delta);
+  updateTimerUI();
+}
+
+function applyCustomTime() {
+  var m = parseInt(document.getElementById('customMin').value) || 0;
+  var s = parseInt(document.getElementById('customSec').value) || 0;
+  totalSec = m * 60 + s;
+  remainingSec = totalSec;
+  updateTimerUI();
+}
+
+function setupRamp() {
+  var start = parseFloat(document.getElementById('rampStart').value) || 27;
+  var end = parseFloat(document.getElementById('rampEnd').value) || 38;
+  var rate = parseFloat(document.getElementById('rampRate').value) || 0.4;
+  var vol = parseFloat(document.getElementById('calcVol').value) || 6;
+  var res = calcInkbirdSetting(vol, start, end, rate, 'curd', readNumber('calcBathOffset')); 
+
+  totalSec = Math.round(res.timeMin * 60);
+  remainingSec = totalSec;
+  rampConfig = { start: start, end: end };
+  document.getElementById('activeStageName').textContent = 'Rampa dogrzewania (' + rate + '°C/min)';
+  document.getElementById('liveCurdTemp').textContent = start.toFixed(1) + ' °C → ' + end.toFixed(1) + ' °C';
+  document.getElementById('liveInkbirdTemp').textContent = res.inkTemp.toFixed(1) + ' °C';
+  document.getElementById('customMin').value = Math.floor(totalSec / 60);
+  document.getElementById('customSec').value = totalSec % 60;
+  updateTimerUI();
+}
+
+function sendCalcToTimer() {
+  if (!recalc()) return;
+  var tStart = readNumber('calcTStart');
+  var tEnd = readNumber('calcTEnd');
+  var rate = readNumber('calcRate');
+  var vol = readNumber('calcVol');
+  var type = document.getElementById('calcType').value;
+  var res = calcInkbirdSetting(vol, tStart, tEnd, rate, type, readNumber('calcBathOffset')); 
+
+  totalSec = Math.round(res.timeMin * 60);
+  remainingSec = totalSec;
+  rampConfig = { start: tStart, end: tEnd };
+  document.getElementById('activeStageName').textContent = 'Etap z kalkulatora';
+  document.getElementById('liveCurdTemp').textContent = tStart.toFixed(1) + ' °C → ' + tEnd.toFixed(1) + ' °C';
+  document.getElementById('liveInkbirdTemp').textContent = res.inkTemp.toFixed(1) + ' °C';
+  document.getElementById('customMin').value = Math.floor(totalSec / 60);
+  document.getElementById('customSec').value = totalSec % 60;
+  updateTimerUI();
+  switchTab('timer');
+}
+
+// DZIENNIK RECEPTUR
+var DEFAULT_RECIPES = [
+  {
+    id: 1,
+    name: 'Ser Podpuszczkowy Koryciński',
+    baseVol: 10,
+    cultPerL: 0.1,
+    rennetPerL: 4,
+    extra: 'Chlorek wapnia 1 ml (przy mleku pasteryzowanym), zioła wg uznania',
+    notes: 'Skrzep kroić w kostkę 1,5 cm. Ociekanie w formie z obracaniem co 30 min przez pierwsze 2 godz.',
+    stages: [
+      { title: 'Zaprawianie kulturami bakterii', min: 30, temp: 33, ink: 35 },
+      { title: 'Działanie podpuszczki', min: 40, temp: 33, ink: 35 },
+      { title: 'Dogrzewanie i suszenie ziarna', min: 20, temp: 38, ink: 41 }
+    ]
+  },
+  {
+    id: 2,
+    name: 'Ser Półtwardy typu Gouda',
+    baseVol: 10,
+    cultPerL: 0.1,
+    rennetPerL: 4,
+    extra: 'Woda do płukania ziarna (ok. 20% objętości o temp. 55°C), solanka 18%',
+    notes: 'Odlać 1/3 serwatki przed dogrzewaniem. Prasować 4–6 godzin, solić 3–4 godz. na 1 kg sera.',
+    stages: [
+      { title: 'Dojrzewanie wstępne mleka', min: 35, temp: 32, ink: 34 },
+      { title: 'Ścinanie podpuszczką', min: 40, temp: 32, ink: 34 },
+      { title: 'Dogrzewanie ziarna po odlaniu serwatki', min: 25, temp: 39, ink: 42 }
+    ]
+  },
+  {
+    id: 101,
+    category: 'Sery miękkie',
+    name: 'Fromage blanc – świeży ser kremowy',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Opcjonalnie sól 8–12 g na 1 kg odsączonego sera; śmietanka do regulacji kremowości.',
+    notes: 'Autorska receptura bazowa, niezależna od książki. Mleko pasteryzowane, nie UHT. Dawkę kultur i podpuszczki dostosuj do mocy preparatu producenta. Skrzep powinien być delikatny; nie kroić drobno. Odsączać do uzyskania pożądanej konsystencji, następnie schłodzić. Produkt świeży – przechowywać w lodówce i zużyć szybko.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 15, temp: 22, ink: 22, instruction: 'Powoli doprowadź mleko do 22°C. Nie przegrzewaj.' },
+      { title: 'Dodanie kultur', min: 30, temp: 22, ink: 22, instruction: 'Rozsyp kulturę mezofilną po powierzchni, odczekaj 2–3 minuty i delikatnie wymieszaj. Dawka według etykiety; 0,10 g/l jest wartością orientacyjną dla kultury o typowej koncentracji.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko i zatrzymaj ruch mleka.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw bez poruszania na około 12 godzin, aż skrzep będzie delikatny i wyraźnie oddzieli serwatkę. Czas zależy od kultury i mleka.' },
+      { title: 'Odsączanie', min: 480, temp: 8, ink: 8, instruction: 'Przełóż skrzep na chustę serowarską i odsączaj w chłodzie 4–12 godzin, kontrolując konsystencję.' }
+    ]
+  },
+  {
+    id: 102,
+    category: 'Sery miękkie',
+    name: 'Queso blanco – świeży ser z mleka krowiego',
+    baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 1.5,
+    extra: 'Ocet spirytusowy 5–6% lub sok z cytryny – dodawaj stopniowo; zioła opcjonalnie.',
+    notes: 'Autorska receptura bazowa. To ser koagulowany kwasem, bez kultur i podpuszczki. Ilość kwasu zależy od mleka – dodawaj porcjami do wyraźnego oddzielenia skrzepu i żółtawozielonej serwatki. Sól w kalkulatorze jest orientacyjna; najlepiej doprawić odsączony skrzep do smaku.',
+    stages: [
+      { title: 'Podgrzewanie mleka', min: 30, temp: 82, ink: 82, instruction: 'Podgrzej mleko stopniowo do 82–85°C, mieszając delikatnie, aby nie przypalić dna.' },
+      { title: 'Koagulacja kwasem', min: 10, temp: 82, ink: 82, instruction: 'Zmniejsz grzanie. Dodawaj ocet lub sok z cytryny małymi porcjami, delikatnie mieszając, aż skrzep oddzieli się od serwatki. Nie wlewaj całej ilości naraz.' },
+      { title: 'Odpoczynek skrzepu', min: 10, temp: 80, ink: 80, instruction: 'Wyłącz grzanie i pozostaw skrzep w spokoju, aby zebrał się w większe płatki.' },
+      { title: 'Odsączanie i solenie', min: 45, temp: 25, ink: 25, instruction: 'Przelej do chusty, odsączaj 30–60 minut. Posól do smaku, uformuj. Dla zwartej tekstury można lekko docisnąć przez krótki czas.' }
+    ]
+  },
+  {
+    id: 103,
+    category: 'Sery miękkie',
+    name: 'Ricotta z pełnego mleka – wersja domowa',
+    baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Kwas cytrynowy rozpuszczony w wodzie lub ocet 5–6%; sól opcjonalnie.',
+    notes: 'Autorska receptura na świeży ser typu ricotta z pełnego mleka (nie klasyczna ricotta z samej serwatki). Kwas dodawaj stopniowo, bo zapotrzebowanie zależy od mleka i kwasowości. Nie używaj mleka UHT. Odsączanie krótkie daje delikatniejszy ser.',
+    stages: [
+      { title: 'Podgrzewanie mleka', min: 35, temp: 88, ink: 88, instruction: 'Podgrzej mleko do 88–90°C, często mieszając przy dnie.' },
+      { title: 'Ścinanie kwasem', min: 5, temp: 88, ink: 88, instruction: 'Dodawaj rozcieńczony kwas małymi porcjami, aż pojawią się drobne płatki skrzepu i klarowniejsza serwatka. Nie zakładaj stałej dawki – obserwuj mleko.' },
+      { title: 'Odpoczynek', min: 15, temp: 85, ink: 85, instruction: 'Pozostaw bez mieszania, aby płatki wypłynęły i połączyły się.' },
+      { title: 'Odsączanie', min: 30, temp: 25, ink: 25, instruction: 'Zbieraj łyżką cedzakową do drobnej chusty lub koszyczka. Odsączaj 15–40 minut zależnie od pożądanej wilgotności.' }
+    ]
+  },
+  {
+    id: 104,
+    category: 'Sery miękkie',
+    name: 'Paneer – indyjski ser do krojenia',
+    baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Sok z cytryny lub ocet 5–6%; sól opcjonalnie.',
+    notes: 'Autorska receptura. Ser kwasowo-cieplny bez kultur i podpuszczki. Ilość kwasu jest zmienna – zakończ dodawanie, gdy serwatka stanie się wyraźnie oddzielona. Dłuższe i mocniejsze prasowanie daje twardszy paneer; do miękkiego wariantu prasuj krótko i lekko.',
+    stages: [
+      { title: 'Podgrzewanie mleka', min: 30, temp: 90, ink: 90, instruction: 'Podgrzej mleko do 90°C, mieszając, aby nie przywarło.' },
+      { title: 'Koagulacja', min: 5, temp: 90, ink: 90, instruction: 'Zmniejsz grzanie i dodawaj kwas małymi porcjami, aż oddzieli się skrzep i serwatka. Przestań dodawać kwas, gdy serwatka będzie żółtawozielona.' },
+      { title: 'Odpoczynek', min: 10, temp: 85, ink: 85, instruction: 'Pozostaw skrzep w garnku bez mieszania.' },
+      { title: 'Płukanie i formowanie', min: 10, temp: 25, ink: 25, instruction: 'Odcedź skrzep i opcjonalnie przepłucz chłodną wodą, aby złagodzić kwasowość.' },
+      { title: 'Lekkie prasowanie', min: 30, temp: 20, ink: 20, instruction: 'Zawiń w chustę i dociśnij deską lub niewielkim obciążeniem przez 20–40 minut. Schłodź przed krojeniem.' }
+    ]
+  },
+  {
+    id: 105,
+    category: 'Sery miękkie',
+    name: 'Serek śmietankowy kulturowy – typu cream cheese',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Można użyć mieszanki mleka i śmietanki; sól 8–12 g/kg gotowego sera, według smaku.',
+    notes: 'Autorska receptura bazowa. Użyj kultur mezofilnych przeznaczonych do serów świeżych. Dawki kultur i podpuszczki są orientacyjne i zależą od preparatu. Długie, chłodne odsączanie zagęszcza masę; po uzyskaniu konsystencji wymieszaj i przechowuj w lodówce.',
+    stages: [
+      { title: 'Przygotowanie mleka', min: 15, temp: 22, ink: 22, instruction: 'Doprowadź mleko lub mieszankę mleka i śmietanki do 22°C.' },
+      { title: 'Zakwaszanie', min: 30, temp: 22, ink: 22, instruction: 'Dodaj kulturę mezofilną, pozostaw do uwodnienia i wymieszaj. Dawkę przyjmij z instrukcji producenta.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj niewielką ilość rozcieńczonej podpuszczki, krótko wymieszaj.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw pod przykryciem na około 10–14 godzin, aż masa zgęstnieje i nabierze łagodnej kwasowości.' },
+      { title: 'Odsączanie w chłodzie', min: 600, temp: 8, ink: 8, instruction: 'Przełóż do chusty i odsączaj w lodówce przez 6–12 godzin. Zakończ, gdy uzyskasz smarowną konsystencję.' }
+    ]
+  },
+  {
+    id: 106,
+    category: 'Sery miękkie',
+    name: 'Chèvre frais – świeży ser kozi',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Sól 10–15 g/kg odsączonego sera; świeże zioła lub pieprz opcjonalnie.',
+    notes: 'Autorska receptura bazowa dla mleka koziego. Użyj kultury mezofilnej odpowiedniej do serów kozich. Dawkowanie preparatów dostosuj do zaleceń producenta. Delikatny skrzep przenoś łyżką cedzakową; nie rozdrabniaj. To wariant świeży, bez długiego dojrzewania.',
+    stages: [
+      { title: 'Podgrzanie mleka koziego', min: 15, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 20–22°C.' },
+      { title: 'Dodanie kultur', min: 30, temp: 22, ink: 22, instruction: 'Dodaj kulturę mezofilną według dawki producenta, odczekaj i delikatnie wymieszaj.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj rozcieńczoną podpuszczkę, krótko wymieszaj.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw bez poruszania na 12–18 godzin. Skrzep ma być delikatny, a serwatka powinna zacząć się oddzielać.' },
+      { title: 'Odsączanie', min: 720, temp: 8, ink: 8, instruction: 'Przenieś skrzep do chusty lub perforowanych foremek i odsączaj w chłodzie 8–18 godzin. Posól gotowy ser według masy i smaku.' }
+    ]
+  },
+  {
+    id: 107,
+    category: 'Sery miękkie',
+    name: 'Mascarpone domowe – ser śmietankowy',
+    baseVol: 2, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Śmietanka 30–36%; kwas cytrynowy lub sok z cytryny dodawany kroplami.',
+    notes: 'Autorska receptura. To świeży produkt śmietankowy koagulowany kwasem, nie ser podpuszczkowy. Śmietanka UHT może zachowywać się inaczej. Kwas dodawaj ostrożnie i przerwij, gdy śmietanka lekko zgęstnieje. Chłodzenie i odsączanie decydują o gęstości.',
+    stages: [
+      { title: 'Podgrzewanie śmietanki', min: 25, temp: 85, ink: 85, instruction: 'Podgrzej śmietankę w kąpieli wodnej do około 85°C, nie dopuszczając do wrzenia.' },
+      { title: 'Dodanie kwasu', min: 5, temp: 85, ink: 85, instruction: 'Dodawaj rozcieńczony kwas kroplami, mieszając delikatnie, aż śmietanka lekko zgęstnieje. Nie przesadzaj z kwasem.' },
+      { title: 'Odpoczynek', min: 10, temp: 80, ink: 80, instruction: 'Zdejmij z grzania i pozostaw na około 10 minut.' },
+      { title: 'Chłodzenie i odsączanie', min: 480, temp: 8, ink: 8, instruction: 'Schłodź, przełóż na gęstą tkaninę lub filtr i odsączaj w lodówce 6–12 godzin do uzyskania kremowej konsystencji.' }
+    ]
+  }
+,
+  {
+    id: 108,
+    category: 'Sery miękkie',
+    name: 'Twaróg domowy – kulturowy',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Sól 8–12 g/kg gotowego twarogu; śmietana do podania.',
+    notes: 'Autorska receptura bazowa. Użyj mleka pasteryzowanego, nie UHT, oraz kultury mezofilnej przeznaczonej do twarogów. Dawka kultury według producenta; 0,10 g/l jest jedynie przykładem dla odpowiednio skoncentrowanego preparatu. Zakwaszaj do uzyskania zwartego skrzepu i wyraźnego oddzielania serwatki. Po odsączeniu szybko schłodź.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 22–24°C.' },
+      { title: 'Dodanie kultury mezofilnej', min: 30, temp: 23, ink: 23, instruction: 'Dodaj kulturę według etykiety, odczekaj kilka minut i delikatnie wymieszaj.' },
+      { title: 'Fermentacja i koagulacja', min: 900, temp: 22, ink: 22, instruction: 'Pozostaw pod przykryciem na około 12–18 godzin. Zakończ, gdy skrzep jest zwarty, a serwatka zaczyna się oddzielać; kieruj się stanem skrzepu, nie samym czasem.' },
+      { title: 'Krojenie i łagodne ogrzewanie', min: 25, temp: 38, ink: 38, instruction: 'Pokrój skrzep w kostkę 2–3 cm. Powoli ogrzej do 38°C, delikatnie mieszając tylko tyle, by ziarno się nie rozpadło.' },
+      { title: 'Odsączanie', min: 180, temp: 20, ink: 20, instruction: 'Przenieś do chusty i odsączaj 1–4 godziny do uzyskania pożądanej wilgotności. Posól po odsączeniu i schłodź.' }
+    ]
+  },
+  {
+    id: 109,
+    category: 'Sery miękkie',
+    name: 'Ser świeży typu feta – krótko solankowany',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Solanka chłodnicza 8–10% (80–100 g soli niejodowanej na 1 l wody); dawkę soli i czas solankowania dostosuj do wielkości kawałków.',
+    notes: 'Autorska receptura inspirowana świeżym serem solankowym, nie jest recepturą chronioną z książki. Użyj mleka pasteryzowanego i kultur mezofilnych/termofilnych odpowiednich do sera solankowego. Dawkę kultur i podpuszczki ustal według producenta. Po krótkim odsączeniu schłodź i solankuj w lodówce. Nie przechowuj w temperaturze pokojowej.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 30, ink: 30, instruction: 'Doprowadź mleko do 30–32°C.' },
+      { title: 'Dodanie kultur', min: 45, temp: 31, ink: 31, instruction: 'Dodaj kulturę odpowiednią do sera solankowego według instrukcji producenta; pozostaw do uwodnienia i wymieszaj.' },
+      { title: 'Koagulacja podpuszczkowa', min: 40, temp: 31, ink: 31, instruction: 'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko i pozostaw do uzyskania czystego przełomu.' },
+      { title: 'Krojenie skrzepu', min: 10, temp: 31, ink: 31, instruction: 'Pokrój skrzep w kostkę około 2 cm i pozostaw na kilka minut.' },
+      { title: 'Odsączanie w formie', min: 240, temp: 20, ink: 20, instruction: 'Przełóż do perforowanej formy, obracaj ostrożnie kilka razy podczas odsączania. Nie prasuj mocno.' },
+      { title: 'Solankowanie w chłodzie', min: 120, temp: 4, ink: 4, instruction: 'Schłodź ser i solankę. Zacznij od 1–2 godzin dla małych kawałków, następnie oceń smak i zasolenie. Przechowuj w lodówce.' }
+    ]
+  },
+  {
+    id: 110,
+    category: 'Sery miękkie',
+    name: 'Neufchâtel – świeży wariant miękki',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Sól 8–12 g/kg gotowego sera; opcjonalnie niewielka ilość śmietanki.',
+    notes: 'Autorski wariant świeży inspirowany profilem Neufchâtel; nie jest tradycyjną recepturą dojrzewającą z pleśnią. Użyj kultur mezofilnych. Dawki kultur i podpuszczki dostosuj do instrukcji producenta. Odsączaj do miękkiej, smarownej konsystencji, następnie schłodź.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 15, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 22°C.' },
+      { title: 'Zakwaszanie kulturą', min: 30, temp: 22, ink: 22, instruction: 'Dodaj kulturę mezofilną zgodnie z etykietą, odczekaj i delikatnie wymieszaj.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko.' },
+      { title: 'Powolna koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw na około 10–14 godzin, aż skrzep będzie delikatny, ale da się przenieść.' },
+      { title: 'Odsączanie i doprawienie', min: 480, temp: 8, ink: 8, instruction: 'Odsączaj w chuście w lodówce 4–10 godzin. Dodaj sól do smaku, uformuj i schłodź.' }
+    ]
+  },
+  {
+    id: 111,
+    category: 'Sery miękkie',
+    name: 'Serek świeży z ziołami',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Świeże, drobno posiekane zioła (np. szczypiorek, koperek, pietruszka); sól 8–12 g/kg sera.',
+    notes: 'Autorska receptura na świeży serek do smarowania. Zioła dokładnie umyj i osusz; dodaj dopiero do odsączonego sera. Użyj mleka pasteryzowanego, kultur mezofilnych i dawek preparatów zgodnych z etykietą. Przechowuj w lodówce i spożyj w krótkim czasie.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 15, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 22°C.' },
+      { title: 'Dodanie kultur', min: 30, temp: 22, ink: 22, instruction: 'Dodaj kulturę mezofilną zgodnie z instrukcją producenta.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj rozcieńczoną podpuszczkę i krótko wymieszaj.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw pod przykryciem na 10–14 godzin, do uzyskania delikatnego skrzepu.' },
+      { title: 'Odsączanie', min: 360, temp: 8, ink: 8, instruction: 'Odsączaj w lodówce 3–8 godzin, kontrolując konsystencję.' },
+      { title: 'Doprawienie i chłodzenie', min: 15, temp: 8, ink: 8, instruction: 'Dodaj sól i dokładnie osuszone zioła. Przełóż do czystego pojemnika i schłodź.' }
+    ]
+  }
+
+];
+
+var recipes = DEFAULT_RECIPES;
+try {
+  var savedRec = localStorage.getItem('inkbird_cheese_recipes');
+  if (savedRec) {
+    var storedRecipes = JSON.parse(savedRec);
+    if (Array.isArray(storedRecipes)) {
+      recipes = storedRecipes.slice();
+      // Migracja: dodaj nowe receptury bazowe, nie naruszając własnych ani edytowanych wpisów.
+      DEFAULT_RECIPES.forEach(function(defaultRecipe) {
+        if (!recipes.some(function(existing) { return Number(existing.id) === Number(defaultRecipe.id); })) {
+          recipes.push(JSON.parse(JSON.stringify(defaultRecipe)));
+        }
+      });
+    }
+  }
+} catch (e) {}
+
+if (recipes.length > 0) saveToStorage();
+
+var tempStages = [];
+
+function saveToStorage() {
+  try {
+    localStorage.setItem('inkbird_cheese_recipes', JSON.stringify(recipes));
+  } catch (e) {}
+}
+
+function addTempStage() {
+  var title = document.getElementById('stTitle').value.trim() || 'Etap warzenia';
+  var min = parseInt(document.getElementById('stMin').value) || 15;
+  var temp = parseFloat(document.getElementById('stTemp').value) || 33;
+  var ink = parseFloat(document.getElementById('stInk').value) || 35;
+  var instruction = document.getElementById('stInstruction').value.trim();
+  tempStages.push({ title: title, min: min, temp: temp, ink: ink, instruction: instruction });
+  document.getElementById('stTitle').value = '';
+  document.getElementById('stInstruction').value = '';
+  renderTempStages();
+}
+
+function renderTempStages() {
+  var box = document.getElementById('newStagesContainer');
+  box.innerHTML = tempStages.map(function(s, idx) {
+    return '<div class="stage-item" style="display:flex; justify-content:space-between; align-items:center;">' +
+      '<span style="font-size:12px;"><strong>' + (idx + 1) + '. ' + s.title + '</strong> (' + s.min + ' min, cel ' + s.temp + '°C, Inkbird ' + s.ink + '°C)' + (s.instruction ? '<br>' + s.instruction : '') + '</span>' +
+      '<button type="button" class="btn-danger btn-sm" onclick="tempStages.splice(' + idx + ',1); renderTempStages();">✕</button>' +
+    '</div>';
+  }).join('');
+}
+
+function saveNewRecipe() {
+  var name = document.getElementById('recName').value.trim();
+  if (!name) return alert('Wpisz nazwę sera.');
+  var baseVol = Number(document.getElementById('recBaseVol').value);
+  if (!Number.isFinite(baseVol) || baseVol <= 0) return alert('Bazowa ilość mleka musi być większa od zera.');
+  var newRec = {
+    id: Date.now(),
+    name: name,
+    baseVol: baseVol,
+    cultPerL: parseFloat(document.getElementById('recCultPerL').value) || 0.1,
+    rennetPerL: parseFloat(document.getElementById('recRennetPerL').value) || 4,
+    caPerL: Math.max(0, parseFloat(document.getElementById('recCaPerL').value) || 0),
+    saltPerL: Math.max(0, parseFloat(document.getElementById('recSaltPerL').value) || 0),
+    extra: document.getElementById('recExtra').value.trim(),
+    notes: document.getElementById('recNotes').value.trim(),
+    stages: tempStages.length ? tempStages.slice() : [{ title: 'Warzenie główne', min: 30, temp: 33, ink: 35 }]
+  };
+  recipes.unshift(newRec);
+  saveToStorage();
+  tempStages = [];
+  renderTempStages();
+  document.getElementById('recName').value = '';
+  document.getElementById('recExtra').value = '';
+  document.getElementById('recCaPerL').value = '0';
+  document.getElementById('recSaltPerL').value = '0';
+  document.getElementById('recNotes').value = '';
+  renderRecipes();
+}
+
+function loadStageToTimer(recId, stageIdx) {
+  var r = recipes.find(function(x) { return x.id === recId; });
+  if (!r || !r.stages[stageIdx]) return;
+  var stage = r.stages[stageIdx];
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  document.getElementById('btnStartPause').textContent = '▶ Start';
+  document.getElementById('btnStartPause').className = 'btn-success';
+  totalSec = stage.min * 60;
+  remainingSec = totalSec;
+  rampConfig = null;
+  document.getElementById('activeStageName').textContent = r.name + ': ' + stage.title;
+  document.getElementById('liveCurdTemp').textContent = stage.temp + ' °C';
+  document.getElementById('liveInkbirdTemp').textContent = stage.ink + ' °C';
+  document.getElementById('customMin').value = stage.min;
+  document.getElementById('customSec').value = 0;
+  updateTimerUI();
+  switchTab('timer');
+}
+
+function updateRecipeNotes(id, val) {
+  var r = recipes.find(function(x) { return x.id === id; });
+  if (r) { r.notes = val; saveToStorage(); }
+}
+
+function deleteRecipe(id) {
+  if (!confirm('Usunąć tę recepturę?')) return;
+  recipes = recipes.filter(function(x) { return x.id !== id; });
+  saveToStorage();
+  renderRecipes();
+}
+
+
+var editingRecipeId = null;
+var editingStages = [];
+
+function recipeEscape(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+  });
+}
+
+function duplicateRecipe(recId) {
+  var r = recipes.find(function(x) { return x.id === recId; });
+  if (!r) return;
+  var copy = JSON.parse(JSON.stringify(r));
+  copy.id = Date.now();
+  copy.name = r.name + ' – kopia';
+  recipes.unshift(copy);
+  saveToStorage();
+  renderRecipes();
+  editRecipe(copy.id);
+}
+
+function editRecipe(recId) {
+  var r = recipes.find(function(x) { return x.id === recId; });
+  if (!r) return;
+  editingRecipeId = recId;
+  editingStages = JSON.parse(JSON.stringify(r.stages || []));
+  renderRecipeEditor(r);
+  document.getElementById('recipeEditor').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderRecipeEditor(r) {
+  var box = document.getElementById('recipeEditor');
+  if (!r) r = recipes.find(function(x) { return x.id === editingRecipeId; });
+  if (!r) { closeRecipeEditor(); return; }
+  box.style.display = 'block';
+  box.innerHTML = '<h3 style="margin-top:0;">Edycja receptury</h3>' +
+    '<label>Nazwa</label><input id="editRecName" value="' + recipeEscape(r.name) + '">' +
+    '<div class="grid-2" style="margin-top:6px;">' +
+      '<div><label>Bazowa ilość mleka (l)</label><input id="editRecBase" type="number" min="0.1" step="0.5" value="' + (Number(r.baseVol)||10) + '"></div>' +
+      '<div><label>Kultury (g/l)</label><input id="editRecCult" type="number" min="0" step="0.001" value="' + (Number(r.cultPerL)||0) + '"></div>' +
+      '<div><label>Podpuszczka (krople/l)</label><input id="editRecRennet" type="number" min="0" step="0.1" value="' + (Number(r.rennetPerL)||0) + '"></div>' +
+      '<div><label>Chlorek wapnia (ml/l)</label><input id="editRecCa" type="number" min="0" step="0.01" value="' + (Number(r.caPerL)||0) + '"></div>' +
+      '<div><label>Sól (g/l)</label><input id="editRecSalt" type="number" min="0" step="0.1" value="' + (Number(r.saltPerL)||0) + '"></div>' +
+    '</div>' +
+    '<label style="margin-top:6px;">Dodatkowe składniki</label><input id="editRecExtra" value="' + recipeEscape(r.extra || '') + '">' +
+    '<label style="margin-top:6px;">Notatki technologiczne</label><textarea id="editRecNotes">' + recipeEscape(r.notes || '') + '</textarea>' +
+    '<h4>Etapy receptury</h4><div id="editStagesList"></div>' +
+    '<div class="grid-2" style="margin-top:8px;"><input id="editStageTitle" placeholder="Nazwa nowego etapu"><input id="editStageMin" type="number" min="1" value="15" placeholder="Czas (min)"></div>' +
+    '<div class="grid-2" style="margin-top:6px;"><input id="editStageTemp" type="number" step="0.5" value="33" placeholder="Temp. wsadu"><input id="editStageInk" type="number" step="0.5" value="35" placeholder="Nastawa Inkbird"></div>' +
+    '<textarea id="editStageInstruction" rows="2" placeholder="Instrukcja wykonania etapu"></textarea>' +
+    '<button type="button" class="btn-outline btn-sm btn-block" onclick="addEditedStage()">+ Dodaj etap</button>' +
+    '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="btn-success btn-sm" onclick="saveEditedRecipe()">💾 Zapisz zmiany</button><button type="button" class="btn-outline btn-sm" onclick="closeRecipeEditor()">Anuluj</button></div>';
+  renderEditedStages();
+}
+
+function renderEditedStages() {
+  var list = document.getElementById('editStagesList');
+  if (!list) return;
+  list.innerHTML = editingStages.map(function(st, i) {
+    return '<div class="stage-item" style="padding:8px;margin:5px 0;">' +
+      '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong>' + (i+1) + '. ' + recipeEscape(st.title) + '</strong>' +
+      '<div><button type="button" class="btn-outline btn-sm" onclick="moveEditedStage(' + i + ',-1)" ' + (i===0?'disabled':'') + '>↑</button> ' +
+      '<button type="button" class="btn-outline btn-sm" onclick="moveEditedStage(' + i + ',1)" ' + (i===editingStages.length-1?'disabled':'') + '>↓</button> ' +
+      '<button type="button" class="btn-danger btn-sm" onclick="removeEditedStage(' + i + ')">Usuń</button></div></div>' +
+      '<div style="font-size:12px;">' + st.min + ' min · wsad ' + st.temp + '°C · Inkbird ' + st.ink + '°C</div>' +
+      (st.instruction ? '<div style="font-size:12px;color:var(--muted);">' + recipeEscape(st.instruction) + '</div>' : '') +
+      '</div>';
+  }).join('') || '<p style="font-size:12px;color:var(--muted);">Brak etapów. Dodaj co najmniej jeden etap.</p>';
+}
+
+function addEditedStage() {
+  var title = document.getElementById('editStageTitle').value.trim();
+  var min = Number(document.getElementById('editStageMin').value);
+  var temp = Number(document.getElementById('editStageTemp').value);
+  var ink = Number(document.getElementById('editStageInk').value);
+  if (!title || !Number.isFinite(min) || min <= 0 || !Number.isFinite(temp) || !Number.isFinite(ink)) {
+    alert('Uzupełnij nazwę, dodatni czas oraz obie temperatury etapu.');
+    return;
+  }
+  editingStages.push({title:title, min:Math.round(min), temp:temp, ink:ink, instruction:document.getElementById('editStageInstruction').value.trim()});
+  document.getElementById('editStageTitle').value = '';
+  document.getElementById('editStageInstruction').value = '';
+  renderEditedStages();
+}
+
+function moveEditedStage(index, delta) {
+  var target = index + delta;
+  if (target < 0 || target >= editingStages.length) return;
+  var item = editingStages.splice(index,1)[0];
+  editingStages.splice(target,0,item);
+  renderEditedStages();
+}
+
+function removeEditedStage(index) {
+  editingStages.splice(index,1);
+  renderEditedStages();
+}
+
+function saveEditedRecipe() {
+  var r = recipes.find(function(x) { return x.id === editingRecipeId; });
+  if (!r) return;
+  var name = document.getElementById('editRecName').value.trim();
+  var base = Number(document.getElementById('editRecBase').value);
+  if (!name || !Number.isFinite(base) || base <= 0 || !editingStages.length) {
+    alert('Podaj nazwę, poprawną bazową ilość mleka i co najmniej jeden etap.');
+    return;
+  }
+  r.name = name;
+  r.baseVol = base;
+  r.cultPerL = Math.max(0, Number(document.getElementById('editRecCult').value)||0);
+  r.rennetPerL = Math.max(0, Number(document.getElementById('editRecRennet').value)||0);
+  r.caPerL = Math.max(0, Number(document.getElementById('editRecCa').value)||0);
+  r.saltPerL = Math.max(0, Number(document.getElementById('editRecSalt').value)||0);
+  r.extra = document.getElementById('editRecExtra').value.trim();
+  r.notes = document.getElementById('editRecNotes').value.trim();
+  r.stages = JSON.parse(JSON.stringify(editingStages));
+  saveToStorage();
+  closeRecipeEditor();
+  renderRecipes();
+}
+
+function closeRecipeEditor() {
+  editingRecipeId = null;
+  editingStages = [];
+  var box = document.getElementById('recipeEditor');
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+}
+
+function applyRecipeToCalculator(recId) {
+  var r = recipes.find(function(x) { return x.id === recId; });
+  if (!r) return;
+  document.getElementById('calcCultPerL').value = Number(r.cultPerL) || 0;
+  document.getElementById('calcRennetPerL').value = Number(r.rennetPerL) || 0;
+  document.getElementById('calcCaPerL').value = Number(r.caPerL) || 0;
+  document.getElementById('calcSaltPerL').value = Number(r.saltPerL) || 0;
+  recalc();
+  switchTab('calc');
+}
+
+
+var activeRecipeRun = null;
+
+function renderRecipeGuide() {
+  var box = document.getElementById('recipeGuide');
+  if (!box) return;
+  if (!activeRecipeRun) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  var recipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
+  if (!recipe || !recipe.stages || !recipe.stages.length) {
+    activeRecipeRun = null;
+    box.style.display = 'none';
+    return;
+  }
+  var idx = activeRecipeRun.stageIndex;
+  var done = idx >= recipe.stages.length;
+  box.style.display = 'block';
+  if (done) {
+    box.innerHTML = '<h3>Warzenie zakończone: ' + recipe.name + '</h3>' +
+      '<p style="font-size:13px;">Wszystkie etapy receptury zostały oznaczone jako wykonane. Zapisz obserwacje w notatkach receptury.</p>' +
+      '<button type="button" class="btn-secondary btn-sm" onclick="endRecipeRun()">Zamknij prowadzenie</button>';
+    return;
+  }
+  var stage = recipe.stages[idx];
+  var next = recipe.stages[idx + 1];
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+    '<h3 style="margin:0;">Prowadzenie warzenia</h3><span class="pill pill-info">' + (idx + 1) + ' / ' + recipe.stages.length + '</span></div>' +
+    '<label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;"><input type="checkbox" id="recipeAutoNext" ' + (activeRecipeRun.autoNext ? 'checked' : '') + ' onchange="setRecipeAutoNext(this.checked)" style="width:auto;"> Po zakończeniu etapu automatycznie uruchom następny</label>' +
+    '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + (((idx + 1) / recipe.stages.length) * 100) + '%"></div></div>' +
+    '<p style="font-size:12px;color:var(--muted);margin:8px 0 4px;">Receptura: <strong>' + recipe.name + '</strong></p>' +
+    '<h3 style="font-size:16px;margin:6px 0;">Etap ' + (idx + 1) + ': ' + stage.title + '</h3>' +
+    '<div style="font-size:13px;line-height:1.55;">Czas: <strong>' + stage.min + ' min</strong><br>Temperatura docelowa wsadu: <strong>' + stage.temp + '°C</strong><br>Nastawa Inkbirda: <strong>' + stage.ink + '°C</strong></div>' +
+    (stage.instruction ? '<p style="font-size:13px;line-height:1.5;margin:8px 0;"><strong>Wykonanie:</strong> ' + recipeEscape(stage.instruction) + '</p>' : '') +
+    (recipe.notes ? '<p style="font-size:12px;margin:8px 0;color:var(--muted);"><strong>Notatki receptury:</strong> ' + recipe.notes + '</p>' : '') +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
+      '<button type="button" class="btn-primary btn-sm" onclick="runCurrentRecipeStage()">▶ Uruchom minutnik etapu</button>' +
+      '<button type="button" class="btn-success btn-sm" onclick="completeRecipeStage()">✓ Oznacz etap jako wykonany</button>' +
+      (idx > 0 ? '<button type="button" class="btn-outline btn-sm" onclick="previousRecipeStage()">← Poprzedni</button>' : '') +
+      '<button type="button" class="btn-outline btn-sm" onclick="endRecipeRun()">Zakończ</button>' +
+    '</div>' +
+    (next ? '<p style="font-size:11px;color:var(--muted);margin:10px 0 0;">Następny etap: ' + next.title + ' (' + next.min + ' min, ' + next.temp + '°C).</p>' : '<p style="font-size:11px;color:var(--muted);margin:10px 0 0;">To ostatni etap receptury.</p>');
+}
+
+function setRecipeAutoNext(enabled) {
+  if (activeRecipeRun) activeRecipeRun.autoNext = !!enabled;
+}
+
+function advanceRecipeStage(shouldStart) {
+  if (!activeRecipeRun) return;
+  var recipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
+  if (!recipe) { activeRecipeRun = null; renderRecipeGuide(); return; }
+  activeRecipeRun.stageIndex += 1;
+  if (activeRecipeRun.stageIndex >= recipe.stages.length) {
+    renderRecipeGuide();
+    playBeep(3);
+    speakPolish('Zakończono wszystkie etapy receptury ' + recipe.name + '.');
+    return;
+  }
+  var nextStage = recipe.stages[activeRecipeRun.stageIndex];
+  loadStageToTimer(recipe.id, activeRecipeRun.stageIndex);
+  renderRecipeGuide();
+  playBeep(2);
+  speakPolish('Następny etap: ' + nextStage.title + '. Temperatura wsadu ' + nextStage.temp + ' stopni. Nastawa Inkbirda ' + nextStage.ink + ' stopni.');
+  if (shouldStart) toggleTimer();
+}
+
+function beginRecipeRun(recId) {
+  var recipe = recipes.find(function(x) { return x.id === recId; });
+  if (!recipe || !recipe.stages || !recipe.stages.length) {
+    alert('Ta receptura nie ma zdefiniowanych etapów.');
+    return;
+  }
+  activeRecipeRun = { recipeId: recId, stageIndex: 0, autoNext: false };
+  renderRecipeGuide();
+  document.getElementById('recipeGuide').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function runCurrentRecipeStage() {
+  if (!activeRecipeRun) return;
+  var recipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
+  if (!recipe || !recipe.stages[activeRecipeRun.stageIndex]) return;
+  loadStageToTimer(recipe.id, activeRecipeRun.stageIndex);
+  toggleTimer();
+}
+
+function completeRecipeStage() {
+  if (!activeRecipeRun) return;
+  var recipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
+  if (!recipe) return;
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById('btnStartPause').textContent = '▶ Start';
+    document.getElementById('btnStartPause').className = 'btn-success';
+  }
+  advanceRecipeStage(false);
+}
+
+function previousRecipeStage() {
+  if (!activeRecipeRun || activeRecipeRun.stageIndex <= 0) return;
+  activeRecipeRun.stageIndex -= 1;
+  renderRecipeGuide();
+}
+
+function endRecipeRun() {
+  activeRecipeRun = null;
+  renderRecipeGuide();
+}
+
+function sendRecipeToAging(recId) {
+  var r = recipes.find(function(x) { return x.id === recId; });
+  if (!r) return;
+  document.getElementById('agName').value = r.name;
+  document.getElementById('agNotes').value = r.notes || '';
+  switchTab('aging');
+}
+
+function renderRecipes() {
+  var currVol = parseFloat(document.getElementById('calcVol').value) || 6;
+  document.getElementById('recipeMilkBadge').textContent = currVol;
+  var list = document.getElementById('recipesList');
+  list.innerHTML = recipes.map(function(r) {
+    var cult = (currVol * r.cultPerL).toFixed(2);
+    var drops = Math.round(currVol * r.rennetPerL);
+    var ml = (drops / 20).toFixed(2);
+    var caMl = (currVol * (Number(r.caPerL) || 0)).toFixed(2);
+    var saltG = (currVol * (Number(r.saltPerL) || 0)).toFixed(1);
+    var stagesHtml = r.stages.map(function(st, i) {
+      return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
+        '<span>' + (i + 1) + '. ' + st.title + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
+        '<button type="button" class="btn-secondary btn-sm" onclick="loadStageToTimer(' + r.id + ', ' + i + ')">▶ Minutnik</button>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="stage-item" style="background:#fff; margin-bottom:12px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+        '<strong style="font-size:15px;">' + r.name + '</strong>' + (r.category ? '<span class="pill" style="margin-left:6px;">' + recipeEscape(r.category) + '</span>' : '') +
+        '<div style="display:flex; gap:4px;">' +
+          '<button type="button" class="btn-success btn-sm" onclick="beginRecipeRun(' + r.id + ')">▶ Prowadź warzenie</button>' +
+          '<button type="button" class="btn-primary btn-sm" onclick="editRecipe(' + r.id + ')">✎ Edytuj</button>' +
+          '<button type="button" class="btn-outline btn-sm" onclick="duplicateRecipe(' + r.id + ')">⧉ Kopiuj</button>' +
+          '<button type="button" class="btn-primary btn-sm" onclick="applyRecipeToCalculator(' + r.id + ')">Użyj dawek</button>' +
+          '<button type="button" class="btn-info btn-sm" onclick="sendRecipeToAging(' + r.id + ')">🧊 Dojrzewaj</button>' +
+          '<button type="button" class="btn-outline btn-sm" onclick="deleteRecipe(' + r.id + ')">Usuń</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Receptura bazowa: ' + (Number(r.baseVol) || 10) + ' l mleka · przeliczenie dla bieżącej ilości: ' + currVol + ' l (współczynnik ×' + (currVol / (Number(r.baseVol) || 10)).toFixed(2) + ')</div>' +
+      '<div style="margin:6px 0; font-size:12px;">' +
+        '<span class="pill">Kultury: ' + cult + ' g</span>' +
+        '<span class="pill">Podpuszczka: ' + drops + ' kr. (' + ml + ' ml)</span>' +
+        '<span class="pill">CaCl₂: ' + caMl + ' ml</span>' +
+        '<span class="pill">Sól: ' + saltG + ' g</span>' +
+      '</div>' +
+      (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + r.extra + '</div>' : '') +
+      '<div>' + stagesHtml + '</div>' +
+      '<div style="margin-top:8px;">' +
+        '<label>Uwagi z warzenia (zapisują się automatycznie):</label>' +
+        '<textarea oninput="updateRecipeNotes(' + r.id + ', this.value)">' + (r.notes || '') + '</textarea>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  renderRecipeGuide();
+}
+
+// DZIENNIK DOJRZEWANIA SERÓW + ALARM GŁOSOWY
+function todayISO() {
+  var d = new Date();
+  var yyyy = d.getFullYear();
+  var mm = String(d.getMonth() + 1).padStart(2, '0');
+  var dd = String(d.getDate()).padStart(2, '0');
+  return yyyy + '-' + mm + '-' + dd;
+}
+
+document.getElementById('agDate').value = todayISO();
+
+var voiceSettings = { enabled: true, dailyTime: '18:00', lastSpokenDate: '' };
+try {
+  var savedVoice = localStorage.getItem('inkbird_voice_settings');
+  if (savedVoice) voiceSettings = JSON.parse(savedVoice);
+} catch (e) {}
+
+document.getElementById('voiceAlarmToggle').checked = voiceSettings.enabled;
+document.getElementById('voiceDailyTime').value = voiceSettings.dailyTime || '18:00';
+
+function saveVoiceSettings() {
+  voiceSettings.enabled = document.getElementById('voiceAlarmToggle').checked;
+  voiceSettings.dailyTime = document.getElementById('voiceDailyTime').value || '18:00';
+  try {
+    localStorage.setItem('inkbird_voice_settings', JSON.stringify(voiceSettings));
+  } catch (e) {}
+}
+
+var agingBatches = [];
+try {
+  var savedAging = localStorage.getItem('inkbird_cheese_aging');
+  if (savedAging) {
+    agingBatches = JSON.parse(savedAging);
+  } else {
+    agingBatches = [
+      {
+        id: 101,
+        name: 'Gouda #1 (przykładowa)',
+        madeDate: todayISO(),
+        weightStart: 820,
+        weightCurrent: 820,
+        tempTarget: 12,
+        humTarget: 85,
+        targetDays: 30,
+        turnEvery: 1,
+        washEvery: 3,
+        washSolution: 'Solanka 5% + odrobina octu jabłkowego',
+        lastTurnDate: todayISO(),
+        lastWashDate: todayISO(),
+        notes: 'Skórka ładnie obsycha, brak niepożądanej pleśni.',
+        logs: [todayISO() + ': Włożono do dojrzewalni (820 g)']
+      }
+    ];
+  }
+} catch (e) {}
+
+function saveAgingStorage() {
+  try {
+    localStorage.setItem('inkbird_cheese_aging', JSON.stringify(agingBatches));
+  } catch (e) {}
+}
+
+function daysBetween(dateStr1, dateStr2) {
+  if (!dateStr1 || !dateStr2) return 0;
+  var d1 = new Date(dateStr1 + 'T00:00:00');
+  var d2 = new Date(dateStr2 + 'T00:00:00');
+  return Math.max(0, Math.floor((d2 - d1) / (1000 * 60 * 60 * 24)));
+}
+
+function addDaysISO(dateStr, days) {
+  var d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function announceDueTasks(forceManual) {
+  if (!forceManual && !voiceSettings.enabled) return;
+  var today = todayISO();
+  var toTurn = [];
+  var toWash = [];
+
+  agingBatches.forEach(function(b) {
+    if (b.turnEvery > 0 && daysBetween(b.lastTurnDate, today) >= b.turnEvery) {
+      toTurn.push(b.name);
+    }
+    if (b.washEvery > 0 && daysBetween(b.lastWashDate, today) >= b.washEvery) {
+      toWash.push(b.name);
+    }
+  });
+
+  if (toTurn.length === 0 && toWash.length === 0) {
+    if (forceManual) {
+      playBeep(1);
+      speakPolish('Wszystkie sery w dojrzewalni są dziś obsłużone. Brak zaległego obracania ani mycia skórki.');
+    }
+    return;
+  }
+
+  var parts = ['Uwaga, przypomnienie z dojrzewalni serów.'];
+  if (toTurn.length > 0) {
+    parts.push('Dzisiaj należy obrócić: ' + toTurn.join(', ') + '.');
+  }
+  if (toWash.length > 0) {
+    parts.push('Dzisiaj należy umyć skórkę dla: ' + toWash.join(', ') + '.');
+  }
+
+  playBeep(2);
+  speakPolish(parts.join(' '));
+}
+
+// Sprawdzanie codziennego alarmu głosowego co 30 sekund
+setInterval(function() {
+  if (!voiceSettings.enabled) return;
+  var now = new Date();
+  var hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  var today = todayISO();
+  if (hhmm === voiceSettings.dailyTime && voiceSettings.lastSpokenDate !== today) {
+    voiceSettings.lastSpokenDate = today;
+    saveVoiceSettings();
+    announceDueTasks(false);
+  }
+}, 30000);
+
+function addAgingBatch() {
+  var name = document.getElementById('agName').value.trim();
+  if (!name) return alert('Wpisz nazwę sera / partii.');
+  var madeDate = document.getElementById('agDate').value || todayISO();
+  var w = parseFloat(document.getElementById('agWeight').value) || 0;
+  var batch = {
+    id: Date.now(),
+    name: name,
+    cheeseType: document.getElementById('agType').value.trim(),
+    madeDate: madeDate,
+    weightStart: w,
+    weightCurrent: w,
+    tempTarget: document.getElementById('agTemp').value === '' ? null : parseFloat(document.getElementById('agTemp').value),
+    humTarget: document.getElementById('agHum').value === '' ? null : parseFloat(document.getElementById('agHum').value),
+    targetDays: document.getElementById('agTargetDays').value === '' ? null : parseInt(document.getElementById('agTargetDays').value),
+    turnEvery: parseInt(document.getElementById('agTurnEvery').value) || 0,
+    washEvery: parseInt(document.getElementById('agWashEvery').value) || 0,
+    washSolution: document.getElementById('agWashSolution').value.trim() || 'Na sucho / przetarcie ściereczką',
+    lastTurnDate: madeDate,
+    lastWashDate: madeDate,
+    notes: document.getElementById('agNotes').value.trim(),
+    weightHistory: w > 0 ? [{ date: madeDate, weight: w }] : [],
+    conditionHistory: [],
+    logs: [madeDate + ': Rozpoczęto dojrzewanie' + (w > 0 ? ' (' + w + ' g)' : '')]
+  };
+  agingBatches.unshift(batch);
+  saveAgingStorage();
+  document.getElementById('agName').value = '';
+  document.getElementById('agType').value = '';
+  document.getElementById('agNotes').value = '';
+  renderAging();
+  if (voiceSettings.enabled) {
+    speakPolish('Dodano do dojrzewalni ser: ' + batch.name);
+  }
+}
+
+function logTurn(id) {
+  var b = agingBatches.find(function(x) { return x.id === id; });
+  if (!b) return;
+  var today = todayISO();
+  b.lastTurnDate = today;
+  b.logs.unshift(today + ': 🔄 Obrócono ser');
+  saveAgingStorage();
+  renderAging();
+  if (voiceSettings.enabled) {
+    speakPolish('Zapisano obrócenie sera: ' + b.name);
+  }
+}
+
+function logWash(id) {
+  var b = agingBatches.find(function(x) { return x.id === id; });
+  if (!b) return;
+  var today = todayISO();
+  b.lastWashDate = today;
+  b.logs.unshift(today + ': 🧽 Umyto/pielęgnowano skórkę (' + b.washSolution + ')');
+  saveAgingStorage();
+  renderAging();
+  if (voiceSettings.enabled) {
+    speakPolish('Zapisano mycie skórki dla sera: ' + b.name);
+  }
+}
+
+function addAgingWeight(id) {
+  var b = agingBatches.find(function(x) { return x.id === id; });
+  if (!b) return;
+  var field = document.getElementById('weight-entry-' + id);
+  var newW = field ? parseFloat(field.value) : NaN;
+  if (!isFinite(newW) || newW <= 0) return alert('Wpisz prawidłową masę w gramach.');
+  if (!Array.isArray(b.weightHistory)) b.weightHistory = [];
+  b.weightHistory.unshift({ date: todayISO(), weight: newW });
+  b.weightCurrent = newW;
+  b.logs = b.logs || [];
+  b.logs.unshift(todayISO() + ': Pomiar masy ' + newW + ' g');
+  saveAgingStorage();
+  renderAging();
+}
+
+function addAgingCondition(id) {
+  var b = agingBatches.find(function(x) { return x.id === id; });
+  if (!b) return;
+  var t = document.getElementById('condition-temp-' + id).value;
+  var h = document.getElementById('condition-hum-' + id).value;
+  var note = document.getElementById('condition-note-' + id).value.trim();
+  if (t === '' && h === '' && !note) return alert('Wpisz temperaturę, wilgotność lub uwagę.');
+  if (!Array.isArray(b.conditionHistory)) b.conditionHistory = [];
+  var entry = { date: todayISO(), temp: t === '' ? null : parseFloat(t), humidity: h === '' ? null : parseFloat(h), note: note };
+  b.conditionHistory.unshift(entry);
+  b.logs = b.logs || [];
+  b.logs.unshift(todayISO() + ': Kontrola warunków' +
+    (t !== '' ? ', ' + t + '°C' : '') + (h !== '' ? ', ' + h + '%' : '') +
+    (note ? ' — ' + note : ''));
+  saveAgingStorage();
+  renderAging();
+}
+
+function updateAgingNotes(id, val) {
+  var b = agingBatches.find(function(x) { return x.id === id; });
+  if (b) { b.notes = val; saveAgingStorage(); }
+}
+
+function deleteAging(id) {
+  if (!confirm('Usunąć ten ser z dziennika dojrzewania?')) return;
+  agingBatches = agingBatches.filter(function(x) { return x.id !== id; });
+  saveAgingStorage();
+  renderAging();
+}
+
+function agingEsc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
+  });
+}
+
+function renderAging() {
+  var list = document.getElementById('agingList');
+  if (!agingBatches.length) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--muted);">Brak serów w dojrzewalni. Dodaj pierwszą partię poniżej.</p>';
+    return;
+  }
+  var today = todayISO();
+  list.innerHTML = agingBatches.map(function(b) {
+    if (!Array.isArray(b.logs)) b.logs = [];
+    if (!Array.isArray(b.weightHistory)) {
+      b.weightHistory = b.weightStart > 0 ? [{date:b.madeDate, weight:b.weightStart}] : [];
+      if (b.weightCurrent > 0 && b.weightCurrent !== b.weightStart) b.weightHistory.unshift({date:today, weight:b.weightCurrent});
+    }
+    if (!Array.isArray(b.conditionHistory)) b.conditionHistory = [];
+    var ageDays = daysBetween(b.madeDate, today);
+    var target = Number(b.targetDays) > 0 ? Number(b.targetDays) : null;
+    var pct = target ? Math.min(100, Math.round((ageDays / target) * 100)) : 0;
+    var readyDate = target ? addDaysISO(b.madeDate, target) : 'nie określono';
+    var turnDue = Number(b.turnEvery) > 0 && daysBetween(b.lastTurnDate, today) >= Number(b.turnEvery);
+    var washDue = Number(b.washEvery) > 0 && daysBetween(b.lastWashDate, today) >= Number(b.washEvery);
+    var lossText = '';
+    if (Number(b.weightStart) > 0 && Number(b.weightCurrent) > 0) {
+      var lossPct = ((Number(b.weightStart) - Number(b.weightCurrent)) / Number(b.weightStart) * 100).toFixed(1);
+      lossText = 'Ubytek masy: ' + lossPct + '%';
+    }
+    var weights = b.weightHistory.slice(0, 8).map(function(x) {
+      return '<div>• ' + agingEsc(x.date) + ': ' + agingEsc(x.weight) + ' g</div>';
+    }).join('') || '<div>Brak pomiarów.</div>';
+    var conditions = b.conditionHistory.slice(0, 6).map(function(x) {
+      return '<div>• ' + agingEsc(x.date) + ': ' +
+        (x.temp != null ? agingEsc(x.temp) + '°C ' : '') +
+        (x.humidity != null ? agingEsc(x.humidity) + '% ' : '') +
+        agingEsc(x.note || '') + '</div>';
+    }).join('') || '<div>Brak zapisanych kontroli warunków.</div>';
+    var recentLogs = b.logs.slice(0, 5).map(function(l) { return '<div>• ' + agingEsc(l) + '</div>'; }).join('');
+    var tempLabel = b.tempTarget != null && b.tempTarget !== '' ? agingEsc(b.tempTarget) + '°C' : 'nie ustawiono';
+    var humLabel = b.humTarget != null && b.humTarget !== '' ? agingEsc(b.humTarget) + '%' : 'nie ustawiono';
+    return '<div class="stage-item" style="background:#fff;margin-bottom:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div><strong style="font-size:15px;">' + agingEsc(b.name) + '</strong>' +
+        (b.cheeseType ? '<div style="font-size:12px;color:var(--muted);">' + agingEsc(b.cheeseType) + '</div>' : '') + '</div>' +
+        '<button type="button" class="btn-outline btn-sm" onclick="deleteAging(' + Number(b.id) + ')">Usuń</button>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin:5px 0;">Wyrób: <strong>' + agingEsc(b.madeDate) +
+      '</strong> • Wiek: <strong>' + ageDays + (target ? ' / ' + target : '') + ' dni</strong> • Planowany termin: ' + readyDate + '</div>' +
+      (target ? '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%;"></div></div>' : '') +
+      '<div style="margin:6px 0;"><span class="pill pill-info">🌡️ Cel: ' + tempLabel + ' | 💧 Cel: ' + humLabel + '</span>' +
+      (b.turnEvery > 0 ? '<span class="pill ' + (turnDue ? 'pill-warn' : 'pill-ok') + '">' + (turnDue ? '⚠️ Obróć' : '✓ Obrót zapisany') + '</span>' : '') +
+      (b.washEvery > 0 ? '<span class="pill ' + (washDue ? 'pill-warn' : 'pill-ok') + '">' + (washDue ? '⚠️ Pielęgnuj skórkę' : '✓ Pielęgnacja zapisana') + '</span>' : '') + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin:5px 0;">' + agingEsc(b.washSolution || 'Pielęgnacja nieokreślona') +
+      (lossText ? ' • ' + lossText + ' (' + agingEsc(b.weightCurrent) + ' g)' : '') + '</div>' +
+      '<div class="aging-actions"><button type="button" class="btn-secondary btn-sm" onclick="logTurn(' + Number(b.id) + ')">🔄 Zapisz obrót</button>' +
+      '<button type="button" class="btn-info btn-sm" onclick="logWash(' + Number(b.id) + ')">🧽 Zapisz pielęgnację</button></div>' +
+      '<div class="stage-item" style="margin:8px 0;background:#f8fafc;"><strong style="font-size:12px;">Pomiar masy</strong>' +
+      '<div class="grid-2" style="margin-top:6px;"><input id="weight-entry-' + Number(b.id) + '" type="number" min="1" step="1" placeholder="Nowa masa (g)" />' +
+      '<button type="button" class="btn-primary btn-sm" onclick="addAgingWeight(' + Number(b.id) + ')">Dodaj pomiar</button></div>' +
+      '<div class="aging-log">' + weights + '</div></div>' +
+      '<div class="stage-item" style="margin:8px 0;background:#f8fafc;"><strong style="font-size:12px;">Kontrola temperatury i wilgotności</strong>' +
+      '<div class="grid-2" style="margin-top:6px;"><input id="condition-temp-' + Number(b.id) + '" type="number" step="0.1" placeholder="Temp. zmierzona °C" />' +
+      '<input id="condition-hum-' + Number(b.id) + '" type="number" min="0" max="100" step="1" placeholder="Wilgotność zmierzona %" /></div>' +
+      '<input id="condition-note-' + Number(b.id) + '" type="text" placeholder="Uwagi (np. przewietrzono, skórka)" style="margin-top:6px;" />' +
+      '<button type="button" class="btn-outline btn-sm" style="margin-top:6px;width:100%;" onclick="addAgingCondition(' + Number(b.id) + ')">Zapisz kontrolę warunków</button>' +
+      '<div class="aging-log">' + conditions + '</div></div>' +
+      '<div style="margin:8px 0;"><label>Uwagi do partii</label><textarea oninput="updateAgingNotes(' + Number(b.id) + ',this.value)">' + agingEsc(b.notes || '') + '</textarea></div>' +
+      '<div class="aging-log"><strong>Ostatnie czynności:</strong>' + recentLogs + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// EKSPORT / IMPORT CAŁEJ BAZY (PRZEPISY + DOJRZEWALNIA)
+function exportAllData() {
+  var backup = {
+    version: 4,
+    exportedAt: todayISO(),
+    recipes: recipes,
+    agingBatches: agingBatches
+  };
+  var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'serowar_inkbird_kopia_' + todayISO() + '.json';
+  a.click();
+}
+
+function importAllData(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var imported = JSON.parse(ev.target.result);
+      if (Array.isArray(imported)) {
+        recipes = imported;
+        saveToStorage();
+        renderRecipes();
+        alert('Zaimportowano bazę receptur!');
+      } else if (imported && typeof imported === 'object') {
+        if (Array.isArray(imported.recipes)) {
+          recipes = imported.recipes;
+          saveToStorage();
+          renderRecipes();
+        }
+        if (Array.isArray(imported.agingBatches)) {
+          agingBatches = imported.agingBatches;
+          saveAgingStorage();
+          renderAging();
+        }
+        alert('Zaimportowano pełną kopię (przepisy + dziennik dojrzewania)!');
+      }
+    } catch (err) { alert('Nieprawidłowy plik JSON.'); }
+  };
+  reader.readAsText(file);
+}
+
+recalc();
+renderRecipes();
+renderAging();
+</script>
+</body>
+</html>
