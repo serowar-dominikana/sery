@@ -1584,7 +1584,8 @@ function renderRecipes() {
   var filterBox = document.getElementById('recipeCategoryFilters');
   if (filterBox) filterBox.innerHTML = categories.map(function(c) {
     var active = selectedRecipeCategory === c;
-    return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" onclick="setRecipeCategory('+JSON.stringify(c)+')">'+recipeEscape(c)+'</button>';
+   
+return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" onclick="setRecipeCategory(\''+c.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">'+recipeEscape(c)+'</button>';
   }).join('');
   var query = (document.getElementById('recipeSearch').value || '').trim().toLocaleLowerCase('pl');
   var visibleRecipes = recipes.filter(function(r) {
