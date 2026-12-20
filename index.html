@@ -2024,10 +2024,12 @@ function applyTheme(theme) {
   localStorage.setItem('zibiTheme', theme);
 }
 
-function toggleTheme() {
+
+window.toggleTheme = function() {
   var current = document.body.getAttribute('data-theme') || 'light';
   applyTheme(current === 'dark' ? 'light' : 'dark');
-}
+};
+
 
 applyTheme(localStorage.getItem('zibiTheme') || 'light');
 
