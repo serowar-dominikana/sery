@@ -6,10 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ZIBI" />
-<meta name="theme-color" content="#f5b900" />
-<link rel="manifest" href="./manifest.json" />
-<link rel="apple-touch-icon" href="./zibi-icon.png" />
-<title>Asystent Serowarski ZIBI</title>
+  <meta name="theme-color" content="#f5b900" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./zibi-icon.png" />
+  <title>Asystent Serowarski ZIBI</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -45,29 +45,6 @@
     }
     header h1 { margin: 0; font-size: 17px; font-weight: 700; }
     header p { margin: 3px 0 0; font-size: 11px; color: #cbd5e1; }
-    .top-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin-top: 10px;
-      background: #0f172a;
-      padding: 4px;
-      border-radius: 10px;
-    }
-    .top-nav button {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 2px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .top-nav button.active {
-      background: var(--primary);
-      color: #fff;
-    }
     main { padding: 14px; max-width: 640px; margin: 0 auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -222,14 +199,8 @@
 <body>
 
 <header>
-  <h1>🧀 Asystent Serowarski Inkbird</h1>
+  <h1>🧀 Asystent Serowarski ZIBI</h1>
   <p>ISV-200W (1000W) • Garnek 40×28 cm (10 l wody) + 25×20 cm</p>
-  <div class="top-nav">
-    <button type="button" class="nav-btn-calc active" onclick="switchTab('calc')">🌡️ Kalkulator</button>
-    <button type="button" class="nav-btn-timer" onclick="switchTab('timer')">⏱️ Minutnik</button>
-    <button type="button" class="nav-btn-journal" onclick="switchTab('journal')">📖 Przepisy</button>
-    <button type="button" class="nav-btn-aging" onclick="switchTab('aging')">🧊 Dojrzewanie</button>
-  </div>
 </header>
 
 <main>
@@ -421,10 +392,16 @@
           </label>
         </div>
       </div>
+      <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
+        <label for="recipeSearch">Szukaj sera w bazie</label>
+        <input id="recipeSearch" type="search" placeholder="Wpisz nazwę, np. mozzarella, cheddar…" oninput="renderRecipes()" />
+        <div id="recipeCategoryFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+        <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
+      </div>
       <div id="recipeGuide" class="stage-item" style="display:none; background:#fff7ed; border-color:#fdba74; margin-bottom:12px;"></div>
       <div id="recipeEditor" class="stage-item" style="display:none; background:#eff6ff; border-color:#93c5fd; margin-bottom:12px;"></div>
       <div id="recipesList"></div>
-      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Kategoria „Sery miękkie” zawiera autorskie receptury opracowane niezależnie od książki Ricki Carroll. Nie są to przepisy przepisane ani odtworzone z jej rozdziału.</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Receptury są autorskimi instrukcjami technologicznymi. Dawki kultur i podpuszczki zawsze zweryfikuj z etykietą konkretnego preparatu.</p>
     </div>
 
     <div class="card">
@@ -437,6 +414,12 @@
         <div>
           <label>Bazowa ilość mleka (l)</label>
           <input type="number" id="recBaseVol" value="10" min="1" step="0.5" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label>Grupa sera</label>
+          <select id="recCategory">
+            <option>Sery miękkie</option><option>Sery twarde</option><option>Włoskie zwarowe</option><option>Sery maziowe</option><option>Sery pleśniowe</option>
+          </select>
         </div>
       </div>
       <div class="grid-2" style="margin-top:8px;">
@@ -878,6 +861,7 @@ function sendCalcToTimer() {
 var DEFAULT_RECIPES = [
   {
     id: 1,
+    category: 'Sery miękkie',
     name: 'Ser Podpuszczkowy Koryciński',
     baseVol: 10,
     cultPerL: 0.1,
@@ -892,6 +876,7 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 2,
+    category: 'Sery twarde',
     name: 'Ser Półtwardy typu Gouda',
     baseVol: 10,
     cultPerL: 0.1,
@@ -935,7 +920,7 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 103,
-    category: 'Sery miękkie',
+    category: 'Włoskie zwarowe',
     name: 'Ricotta z pełnego mleka – wersja domowa',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
     extra: 'Kwas cytrynowy rozpuszczony w wodzie lub ocet 5–6%; sól opcjonalnie.',
@@ -1070,6 +1055,139 @@ var DEFAULT_RECIPES = [
     ]
   }
 
+  ,{
+    id: 112, category: 'Włoskie zwarowe', name: 'Mozzarella – pasta filata',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura termofilna do mozzarelli; chlorek wapnia tylko gdy jest potrzebny i zgodnie z etykietą; sól do wody/solanki.',
+    notes: 'Receptura bazowa do mleka pasteryzowanego, nie UHT. To wariant kulturowy: kluczowe jest osiągnięcie odpowiedniej kwasowości skrzepu przed rozciąganiem (orientacyjnie pH około 5,2–5,3). Czas fermentacji jest zmienny – nie rozciągaj skrzepu wyłącznie dlatego, że minął czas. Dawki kultur, CaCl₂ i podpuszczki dostosuj do producenta. Do rozciągania użyj gorącej wody, zachowaj ostrożność przed oparzeniem.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 35, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C. Dodaj kulturę termofilną według dawki producenta i pozostaw do uwodnienia.' },
+      { title: 'Koagulacja', min: 35, temp: 32, ink: 32, instruction: 'Dodaj rozcieńczony chlorek wapnia, jeśli wymagany, następnie podpuszczkę. Koaguluj do czystego przełomu.' },
+      { title: 'Krojenie i osiadanie', min: 15, temp: 32, ink: 32, instruction: 'Pokrój skrzep w kostkę około 1,5–2 cm. Pozostaw, aby ziarno się obkurczyło.' },
+      { title: 'Ogrzewanie ziarna', min: 25, temp: 38, ink: 38, instruction: 'Powoli ogrzej do 38°C, delikatnie mieszając. Odstaw do dalszego zakwaszania.' },
+      { title: 'Dojrzewanie skrzepu', min: 120, temp: 30, ink: 30, instruction: 'Kontroluj pH. Gdy próbka skrzepu rozciąga się w gorącej wodzie na gładką wstęgę (zwykle pH ok. 5,2–5,3), przejdź do rozciągania.' },
+      { title: 'Rozciąganie i formowanie', min: 15, temp: 75, ink: 75, instruction: 'Pokrój skrzep, zalej gorącą wodą i rozciągaj do uzyskania gładkiej, błyszczącej masy. Uformuj kule i szybko schłodź w zimnej wodzie.' }
+    ]
+  },
+  {
+    id: 113, category: 'Włoskie zwarowe', name: 'Ricotta tradycyjna z serwatki',
+    baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Świeża serwatka słodka po produkcji sera podpuszczkowego; opcjonalnie niewielka ilość mleka lub śmietanki.',
+    notes: 'To klasyczny typ ricotty z serwatki, a nie wariant z pełnego mleka zapisany osobno w bazie. Najlepszy uzysk daje świeża, słodka serwatka. Nie dodawaj podpuszczki. Kwas (np. kwas cytrynowy rozpuszczony w wodzie) dodawaj stopniowo tylko do wyraźnego wytrącenia drobnych płatków; ilość zależy od pH i rodzaju serwatki. Produkt świeży – szybko schłodź i przechowuj w lodówce.',
+    stages: [
+      { title: 'Przygotowanie serwatki', min: 10, temp: 20, ink: 20, instruction: 'Przefiltruj świeżą serwatkę z większych drobin skrzepu i przelej do czystego garnka.' },
+      { title: 'Podgrzewanie', min: 45, temp: 88, ink: 88, instruction: 'Podgrzewaj powoli do 85–90°C, mieszając delikatnie, aby nie przypalić dna.' },
+      { title: 'Wytrącanie białek', min: 10, temp: 88, ink: 88, instruction: 'Dodawaj rozcieńczony kwas małymi porcjami, delikatnie mieszając, aż pojawią się drobne płatki. Przerwij dodawanie po ich wyraźnym wytrąceniu.' },
+      { title: 'Odpoczynek i zbieranie', min: 20, temp: 85, ink: 85, instruction: 'Pozostaw bez mieszania, aby płatki zebrały się na powierzchni. Zbieraj łyżką cedzakową.' },
+      { title: 'Odsączanie i chłodzenie', min: 45, temp: 8, ink: 8, instruction: 'Odsączaj w koszyczku 20–60 minut do uzyskania pożądanej wilgotności, następnie szybko schłodź.' }
+    ]
+  },
+  {
+    id: 114, category: 'Sery pleśniowe', name: 'Camembert – miękki ser z białą pleśnią',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultury mezofilne oraz Penicillium candidum; opcjonalnie Geotrichum candidum; sól do suchego solenia.',
+    notes: 'Używaj kultur i pleśni serowarskich z pewnego źródła, zgodnie z dawkowaniem producenta. Mleko pasteryzowane. Nie spożywaj sera przy niepożądanej, barwnej lub śluzowatej pleśni, nietypowym zapachu ani oznakach zepsucia. Dojrzewanie wymaga czystej komory, kontroli wilgotności i regularnej obserwacji; podane czasy są orientacyjne.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 30, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C. Dodaj kulturę mezofilną oraz kultury powierzchniowe zgodnie z etykietą.' },
+      { title: 'Koagulacja', min: 60, temp: 32, ink: 32, instruction: 'Dodaj rozcieńczony CaCl₂, jeśli potrzebny, i podpuszczkę. Pozostaw do uzyskania delikatnego, ale zwartego skrzepu.' },
+      { title: 'Krojenie i odpoczynek', min: 10, temp: 32, ink: 32, instruction: 'Pokrój skrzep na duże kostki około 2–3 cm i pozostaw na kilka minut.' },
+      { title: 'Napełnianie form', min: 90, temp: 22, ink: 22, instruction: 'Przekładaj skrzep chochlą do cylindrycznych form bez silnego prasowania. Pozostaw do samoistnego ociekania.' },
+      { title: 'Obracanie i ociekanie', min: 720, temp: 20, ink: 20, instruction: 'Obracaj formy kilkukrotnie w pierwszych godzinach, aż sery zachowają kształt i odciekną.' },
+      { title: 'Solenie i osuszanie', min: 720, temp: 12, ink: 12, instruction: 'Posól równomiernie powierzchnię według masy sera i zaleceń receptury. Osusz powierzchnię przed dojrzewaniem.' },
+      { title: 'Dojrzewanie powierzchniowe', min: 20160, temp: 11, ink: 11, instruction: 'Dojrzewaj zwykle około 10–14 dni w wysokiej wilgotności, obracając codziennie. Gdy biała skórka się rozwinie, zapakuj i kontynuuj dojrzewanie w chłodzie.' }
+    ]
+  },
+  {
+    id: 115, category: 'Sery twarde', name: 'Tomme – ser górski o naturalnej skórce',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna lub mieszana dobrana do stylu; solanka około 18–20%.',
+    notes: 'Tomme ma wiele regionalnych wariantów. Ta receptura jest bazowym, półtwardym wariantem z naturalną skórką, przypisanym do grupy serów twardych dla łatwiejszego katalogowania. Nie jest to jedna chroniona receptura regionalna. Kultury i podpuszczkę dobierz do mleka i instrukcji producenta.',
+    stages: [
+      { title: 'Podgrzanie i zakwaszanie', min: 35, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C, dodaj kulturę mezofilną lub mieszaną zgodnie z dawką producenta.' },
+      { title: 'Koagulacja', min: 40, temp: 32, ink: 32, instruction: 'Dodaj podpuszczkę i pozostaw do czystego przełomu.' },
+      { title: 'Krojenie ziarna', min: 15, temp: 32, ink: 32, instruction: 'Pokrój skrzep stopniowo do ziarna wielkości ziarna kukurydzy.' },
+      { title: 'Dogrzewanie i mieszanie', min: 35, temp: 38, ink: 38, instruction: 'Powoli dogrzej do 38°C, mieszając, aż ziarno będzie sprężyste i odpowiednio suche.' },
+      { title: 'Formowanie i prasowanie', min: 240, temp: 25, ink: 25, instruction: 'Odlej serwatkę, przełóż ziarno do formy i prasuj stopniowo, obracając ser. Zwiększaj nacisk łagodnie.' },
+      { title: 'Solankowanie', min: 720, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance; czas dostosuj do masy, grubości i zasolenia sera.' },
+      { title: 'Osuszanie i dojrzewanie', min: 43200, temp: 12, ink: 12, instruction: 'Osusz, następnie dojrzewaj zwykle 4–12 tygodni w kontrolowanej wilgotności. Obracaj regularnie i pielęgnuj naturalną skórkę.' }
+    ]
+  },
+  {
+    id: 116, category: 'Sery twarde', name: 'Edam – ser półtwardy',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Woda do płukania ziarna; solanka 18–20%.',
+    notes: 'Wariant domowy inspirowany technologią sera Edam. Płukanie ziarna obniża laktozę i łagodzi smak. Dawki kultur, CaCl₂ i podpuszczki dostosuj do producenta. Prasuj w sposób stopniowy, aby uzyskać zwartą masę bez zamknięcia nadmiernej ilości serwatki.',
+    stages: [
+      { title: 'Podgrzanie i dodanie kultur', min: 35, temp: 30, ink: 30, instruction: 'Podgrzej mleko do 30°C, dodaj kulturę mezofilną według instrukcji.' },
+      { title: 'Koagulacja', min: 40, temp: 30, ink: 30, instruction: 'Dodaj CaCl₂, jeśli wymagany, i podpuszczkę. Koaguluj do czystego przełomu.' },
+      { title: 'Krojenie i osiadanie', min: 15, temp: 30, ink: 30, instruction: 'Pokrój skrzep w kostkę około 8–10 mm, pozostaw na kilka minut.' },
+      { title: 'Płukanie ziarna', min: 25, temp: 36, ink: 36, instruction: 'Odlej część serwatki i zastąp ją odpowiednią ilością ciepłej wody, stopniowo podnosząc temperaturę do około 36°C. Mieszaj delikatnie.' },
+      { title: 'Formowanie i prasowanie', min: 240, temp: 25, ink: 25, instruction: 'Przełóż ziarno do formy, prasuj stopniowo i obracaj zgodnie z przebiegiem odciekania.' },
+      { title: 'Solankowanie', min: 720, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance 18–20%; czas zależy od wielkości kręgu.' },
+      { title: 'Dojrzewanie', min: 86400, temp: 12, ink: 12, instruction: 'Osusz i dojrzewaj zwykle 6–10 tygodni; obracaj regularnie. Można zastosować powłokę serowarską po osuszeniu.' }
+    ]
+  },
+  {
+    id: 117, category: 'Sery maziowe', name: 'Raclette – ser do topienia',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna z dodatkiem odpowiedniej kultury propionowej lub powierzchniowej zależnie od stylu; solanka 18–20%.',
+    notes: 'Raclette występuje w kilku stylach. Ta wersja jest bazą sera półtwardego przeznaczonego do topienia z pielęgnowaną skórką. Maziowa pielęgnacja nie jest obowiązkowa dla wszystkich odmian; stosuj kulturę powierzchniową i solankę do skórki wyłącznie według sprawdzonego planu. Unikaj niekontrolowanego rozwoju mikroflory.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 35, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C i dodaj kulturę według dawki producenta.' },
+      { title: 'Koagulacja', min: 40, temp: 32, ink: 32, instruction: 'Dodaj podpuszczkę i pozostaw do uzyskania czystego przełomu.' },
+      { title: 'Krojenie i dogrzewanie', min: 40, temp: 35, ink: 35, instruction: 'Pokrój skrzep w drobne ziarno i powoli dogrzej do 35°C, delikatnie mieszając.' },
+      { title: 'Formowanie i prasowanie', min: 240, temp: 25, ink: 25, instruction: 'Przełóż do formy, prasuj stopniowo i obracaj.' },
+      { title: 'Solankowanie', min: 720, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance, dobierając czas do masy kręgu.' },
+      { title: 'Dojrzewanie i pielęgnacja skórki', min: 86400, temp: 12, ink: 12, instruction: 'Dojrzewaj zwykle 2–4 miesiące. Pielęgnuj skórkę zgodnie z kulturą powierzchniową i procedurą higieniczną; regularnie obracaj.' }
+    ]
+  },
+  {
+    id: 118, category: 'Sery twarde', name: 'Cheddar – ser prasowany i cheddaryzowany',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Sól niejodowana do solenia ziarna; kultura mezofilna.',
+    notes: 'Wariant domowy technologii cheddarowania. Najważniejsza jest kontrola zakwaszenia, odciekania, krojenia/układania płatów skrzepu (cheddaryzacja) i solenia. Czas i pH są ważniejsze niż sam zegar; jeśli masz pH-metr, kontroluj pH serwatki i masy. Dawki kultur i podpuszczki według producenta.',
+    stages: [
+      { title: 'Podgrzanie i kultura', min: 40, temp: 30, ink: 30, instruction: 'Podgrzej mleko do 30°C i dodaj kulturę mezofilną zgodnie z etykietą.' },
+      { title: 'Koagulacja', min: 45, temp: 30, ink: 30, instruction: 'Dodaj podpuszczkę i pozostaw do czystego przełomu.' },
+      { title: 'Krojenie i dogrzewanie', min: 40, temp: 38, ink: 38, instruction: 'Pokrój skrzep w kostkę około 6–8 mm, odczekaj, a następnie powoli dogrzej do 38°C, mieszając.' },
+      { title: 'Odsączanie i cheddaryzacja', min: 120, temp: 32, ink: 32, instruction: 'Odlej serwatkę. Uformuj bloki skrzepu, układaj je jeden na drugim i obracaj co kilkanaście minut, aż masa stanie się plastyczna i osiągnie właściwe zakwaszenie.' },
+      { title: 'Mielenie i solenie', min: 20, temp: 25, ink: 25, instruction: 'Pokrój bloki na małe kawałki, wymieszaj z solą niejodowaną według masy skrzepu i receptury.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 25, ink: 25, instruction: 'Umieść w formie wyłożonej chustą, prasuj stopniowo przez noc, obracając zgodnie z planem.' },
+      { title: 'Dojrzewanie', min: 259200, temp: 10, ink: 10, instruction: 'Osusz i dojrzewaj od 2–3 miesięcy do roku lub dłużej, w kontrolowanej wilgotności; obracaj regularnie.' }
+    ]
+  },
+  {
+    id: 119, category: 'Sery twarde', name: 'Grana – twardy ser długo dojrzewający',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.10, saltPerL: 0,
+    extra: 'Kultura termofilna; solanka 18–20%. Tradycyjne sery grana mają własne, ściśle określone wymagania surowcowe i technologiczne.',
+    notes: 'To domowy ser w stylu grana, nie autentyczny Parmigiano Reggiano ani Grana Padano. Wymaga bardzo drobnego ziarna, wysokiego dogrzewania, mocnego prasowania i długiego dojrzewania. Nie używaj nazwy chronionej jako nazwy produktu. Dawki kultur i podpuszczki według producenta.',
+    stages: [
+      { title: 'Podgrzanie i kultura', min: 40, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C i dodaj kulturę termofilną według etykiety.' },
+      { title: 'Koagulacja', min: 35, temp: 32, ink: 32, instruction: 'Dodaj podpuszczkę, pozostaw do zwartego skrzepu.' },
+      { title: 'Krojenie bardzo drobne', min: 20, temp: 32, ink: 32, instruction: 'Pokrój skrzep stopniowo do ziaren wielkości ziarnka ryżu. Daj ziarnu osiąść.' },
+      { title: 'Dogrzewanie', min: 45, temp: 52, ink: 52, instruction: 'Powoli dogrzej do około 52°C, stale i delikatnie mieszając, aby ziarno się nie sklejało.' },
+      { title: 'Osiadanie i formowanie', min: 45, temp: 50, ink: 50, instruction: 'Pozwól ziarnu osiąść, zbierz masę i przełóż do formy. Prasuj mocno i stopniowo.' },
+      { title: 'Solankowanie', min: 1440, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance, obracając ser; czas dobierz do rozmiaru kręgu.' },
+      { title: 'Długie dojrzewanie', min: 259200, temp: 12, ink: 12, instruction: 'Osusz i dojrzewaj co najmniej kilka miesięcy, najlepiej 8–12 miesięcy lub dłużej, w kontrolowanych warunkach.' }
+    ]
+  },
+  {
+    id: 120, category: 'Sery twarde', name: 'Emmental – ser z oczkami',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura termofilna oraz kultura propionowa do oczek; solanka 18–20%.',
+    notes: 'Domowy wariant sera typu Emmental. Oczka powstają dzięki kulturze propionowej i kontrolowanemu etapowi dojrzewania cieplejszego, po czym ser trafia do chłodniejszego dojrzewania. Nie gwarantuje to regularnych oczek – znaczenie mają pH, temperatura, wilgotność i jakość mleka. Użyj kultur przeznaczonych do serów szwajcarskich.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 40, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C. Dodaj kulturę termofilną oraz propionową według dawek producenta.' },
+      { title: 'Koagulacja', min: 40, temp: 32, ink: 32, instruction: 'Dodaj podpuszczkę i pozostaw do czystego przełomu.' },
+      { title: 'Krojenie drobnego ziarna', min: 20, temp: 32, ink: 32, instruction: 'Pokrój skrzep do ziarna wielkości grochu, a następnie stopniowo drobniej.' },
+      { title: 'Dogrzewanie', min: 45, temp: 50, ink: 50, instruction: 'Powoli dogrzej do 50–52°C, mieszając, aż ziarno będzie sprężyste.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 25, ink: 25, instruction: 'Przełóż do dużej formy, prasuj stopniowo i obracaj, aby uzyskać zwartą, równą powierzchnię.' },
+      { title: 'Solankowanie', min: 1440, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance odpowiednio do masy sera.' },
+      { title: 'Dojrzewanie ciepłe', min: 20160, temp: 20, ink: 20, instruction: 'Po osuszeniu prowadź etap dojrzewania w cieplejszej komorze, zwykle około 18–22°C, aby kultura propionowa mogła wytwarzać oczka. Kontroluj pH i stan sera.' },
+      { title: 'Dojrzewanie chłodne', min: 86400, temp: 12, ink: 12, instruction: 'Przenieś do chłodniejszej dojrzewalni na dalsze dojrzewanie przez kilka miesięcy; regularnie obracaj.' }
+    ]
+  }
+
 ];
 
 var recipes = DEFAULT_RECIPES;
@@ -1081,9 +1199,13 @@ try {
       recipes = storedRecipes.slice();
       // Migracja: dodaj nowe receptury bazowe, nie naruszając własnych ani edytowanych wpisów.
       DEFAULT_RECIPES.forEach(function(defaultRecipe) {
-        if (!recipes.some(function(existing) { return Number(existing.id) === Number(defaultRecipe.id); })) {
-          recipes.push(JSON.parse(JSON.stringify(defaultRecipe)));
-        }
+        var existing = recipes.find(function(item) { return Number(item.id) === Number(defaultRecipe.id); });
+        if (!existing) recipes.push(JSON.parse(JSON.stringify(defaultRecipe)));
+        else if (!existing.category && defaultRecipe.category) existing.category = defaultRecipe.category;
+      });
+      recipes.forEach(function(item) {
+        if (!item.category) item.category = Number(item.id) === 2 ? 'Sery twarde' : 'Sery miękkie';
+        if (Number(item.id) === 103) item.category = 'Włoskie zwarowe';
       });
     }
   }
@@ -1129,6 +1251,7 @@ function saveNewRecipe() {
   var newRec = {
     id: Date.now(),
     name: name,
+    category: document.getElementById('recCategory').value,
     baseVol: baseVol,
     cultPerL: parseFloat(document.getElementById('recCultPerL').value) || 0.1,
     rennetPerL: parseFloat(document.getElementById('recRennetPerL').value) || 4,
@@ -1219,7 +1342,8 @@ function renderRecipeEditor(r) {
   box.style.display = 'block';
   box.innerHTML = '<h3 style="margin-top:0;">Edycja receptury</h3>' +
     '<label>Nazwa</label><input id="editRecName" value="' + recipeEscape(r.name) + '">' +
-    '<div class="grid-2" style="margin-top:6px;">' +
+    '<label style="margin-top:6px;">Grupa sera</label><select id="editRecCategory">' + ['Sery miękkie','Sery twarde','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'].map(function(c){return '<option '+(c===(r.category||'Sery miękkie')?'selected':'')+'>'+c+'</option>';}).join('') + '</select>' +
+    '<div class="grid-2" style="margin-top:6px;">'
       '<div><label>Bazowa ilość mleka (l)</label><input id="editRecBase" type="number" min="0.1" step="0.5" value="' + (Number(r.baseVol)||10) + '"></div>' +
       '<div><label>Kultury (g/l)</label><input id="editRecCult" type="number" min="0" step="0.001" value="' + (Number(r.cultPerL)||0) + '"></div>' +
       '<div><label>Podpuszczka (krople/l)</label><input id="editRecRennet" type="number" min="0" step="0.1" value="' + (Number(r.rennetPerL)||0) + '"></div>' +
@@ -1290,6 +1414,7 @@ function saveEditedRecipe() {
     return;
   }
   r.name = name;
+  r.category = document.getElementById('editRecCategory').value;
   r.baseVol = base;
   r.cultPerL = Math.max(0, Number(document.getElementById('editRecCult').value)||0);
   r.rennetPerL = Math.max(0, Number(document.getElementById('editRecRennet').value)||0);
@@ -1441,11 +1566,31 @@ function sendRecipeToAging(recId) {
   switchTab('aging');
 }
 
+var selectedRecipeCategory = 'Wszystkie';
+function setRecipeCategory(category) {
+  selectedRecipeCategory = category;
+  renderRecipes();
+}
+
 function renderRecipes() {
   var currVol = parseFloat(document.getElementById('calcVol').value) || 6;
   document.getElementById('recipeMilkBadge').textContent = currVol;
   var list = document.getElementById('recipesList');
-  list.innerHTML = recipes.map(function(r) {
+  var categories = ['Wszystkie','Sery miękkie','Sery twarde','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'];
+  var filterBox = document.getElementById('recipeCategoryFilters');
+  if (filterBox) filterBox.innerHTML = categories.map(function(c) {
+    var active = selectedRecipeCategory === c;
+    return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" onclick="setRecipeCategory('+JSON.stringify(c)+')">'+recipeEscape(c)+'</button>';
+  }).join('');
+  var query = (document.getElementById('recipeSearch').value || '').trim().toLocaleLowerCase('pl');
+  var visibleRecipes = recipes.filter(function(r) {
+    var catOk = selectedRecipeCategory === 'Wszystkie' || (r.category || 'Sery miękkie') === selectedRecipeCategory;
+    var text = (r.name + ' ' + (r.category || '') + ' ' + (r.extra || '')).toLocaleLowerCase('pl');
+    return catOk && (!query || text.indexOf(query) !== -1);
+  });
+  var count = document.getElementById('recipeCount');
+  if (count) count.textContent = 'Widoczne: ' + visibleRecipes.length + ' z ' + recipes.length + ' receptur. Wybierz ser z listy poniżej.';
+  list.innerHTML = visibleRecipes.map(function(r) {
     var cult = (currVol * r.cultPerL).toFixed(2);
     var drops = Math.round(currVol * r.rennetPerL);
     var ml = (drops / 20).toFixed(2);
@@ -1484,7 +1629,7 @@ function renderRecipes() {
         '<textarea oninput="updateRecipeNotes(' + r.id + ', this.value)">' + (r.notes || '') + '</textarea>' +
       '</div>' +
     '</div>';
-  }).join('');
+  }).join('') || '<p style="font-size:13px;color:var(--muted);">Nie znaleziono sera. Zmień nazwę lub kategorię.</p>';
   renderRecipeGuide();
 }
 
@@ -1842,11 +1987,12 @@ recalc();
 renderRecipes();
 renderAging();
 </script>
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Błąd Service Worker:", error));
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./service-worker.js').catch(function(error) {
+      console.error('Błąd Service Worker:', error);
+    });
   });
 }
 </script>
