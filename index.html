@@ -1596,7 +1596,7 @@ function renderRecipes() {
     var ml = (drops / 20).toFixed(2);
     var caMl = (currVol * (Number(r.caPerL) || 0)).toFixed(2);
     var saltG = (currVol * (Number(r.saltPerL) || 0)).toFixed(1);
-    var stagesHtml = r.stages.map(function(st, i) {
+    var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).map(function(st, i) {
       return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
         '<span>' + (i + 1) + '. ' + st.title + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
         '<button type="button" class="btn-secondary btn-sm" onclick="loadStageToTimer(' + r.id + ', ' + i + ')">▶ Minutnik</button>' +
