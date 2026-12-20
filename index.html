@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Serowar Inkbird" />
-  <meta name="theme-color" content="#1e293b" />
-  <title>Asystent Serowarski – Inkbird ISV-200W</title>
+  <meta name="apple-mobile-web-app-title" content="ZIBI" />
+<meta name="theme-color" content="#f5b900" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./zibi-icon.png" />
+<title>Asystent Serowarski ZIBI</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -1839,6 +1841,14 @@ function importAllData(e) {
 recalc();
 renderRecipes();
 renderAging();
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Błąd Service Worker:", error));
+  });
+}
 </script>
 </body>
 </html>
