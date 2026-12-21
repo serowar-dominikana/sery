@@ -2279,32 +2279,44 @@ function renderRecipeGuide() {
     return;
   }
   var idx = activeRecipeRun.stageIndex;
-  var done = idx >= recipe.stages.length;
+  var total = recipe.stages.length;
+  var done = idx >= total;
   box.style.display = 'block';
   if (done) {
-    box.innerHTML = '<h3>Warzenie zakończone: ' + recipe.name + '</h3>' +
+    box.innerHTML = '<h3>Warzenie zakończone: ' + recipeEscape(recipe.name) + '</h3>' +
       '<p style="font-size:13px;">Wszystkie etapy receptury zostały oznaczone jako wykonane. Zapisz obserwacje w notatkach receptury.</p>' +
+      '<div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Postęp receptury: ' + total + ' z ' + total + ' etapów — 100%</div>' +
+      '<div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + total + '"><div class="progress-bar-fill" style="width:100%;"></div></div>' +
       '<button type="button" class="btn-secondary btn-sm" onclick="endRecipeRun()">Zamknij prowadzenie</button>';
     return;
   }
   var stage = recipe.stages[idx];
   var next = recipe.stages[idx + 1];
+  var progress = Math.round((idx / total) * 100);
   box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-    '<h3 style="margin:0;">Prowadzenie warzenia</h3><span class="pill pill-info">' + (idx + 1) + ' / ' + recipe.stages.length + '</span></div>' +
+    '<h3 style="margin:0;">Prowadzenie warzenia</h3><span class="pill pill-info">' + (idx + 1) + ' / ' + total + '</span></div>' +
     '<label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;"><input type="checkbox" id="recipeAutoNext" ' + (activeRecipeRun.autoNext ? 'checked' : '') + ' onchange="setRecipeAutoNext(this.checked)" style="width:auto;"> Po zakończeniu etapu automatycznie uruchom następny</label>' +
-    '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + (((idx + 1) / recipe.stages.length) * 100) + '%"></div></div>' +
-    '<p style="font-size:12px;color:var(--muted);margin:8px 0 4px;">Receptura: <strong>' + recipe.name + '</strong></p>' +
-    '<h3 style="font-size:16px;margin:6px 0;">Etap ' + (idx + 1) + ': ' + stage.title + '</h3>' +
-    '<div style="font-size:13px;line-height:1.55;">Czas: <strong>' + stage.min + ' min</strong><br>Temperatura docelowa wsadu: <strong>' + stage.temp + '°C</strong><br>Nastawa Inkbirda: <strong>' + stage.ink + '°C</strong></div>' +
-    (stage.instruction ? '<p style="font-size:13px;line-height:1.5;margin:8px 0;"><strong>Wykonanie:</strong> ' + recipeEscape(stage.instruction) + '</p>' : '') +
-    (recipe.notes ? '<p style="font-size:12px;margin:8px 0;color:var(--muted);"><strong>Notatki receptury:</strong> ' + recipe.notes + '</p>' : '') +
+    '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin:10px 0 6px;"><span>Postęp receptury</span><span>' + idx + ' z ' + total + ' ukończonych · ' + progress + '%</span></div>' +
+    '<div class="progress-bar-bg" role="progressbar" aria-label="Postęp receptury" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + idx + '"><div class="progress-bar-fill" style="width:' + progress + '%"></div></div>' +
+    '<p style="font-size:12px;color:var(--muted);margin:10px 0 4px;">Receptura: <strong>' + recipeEscape(recipe.name) + '</strong></p>' +
+    '<div style="border:1px solid var(--primary);border-radius:12px;padding:10px;margin-top:8px;">' +
+      '<div style="font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Aktualny etap</div>' +
+      '<h3 style="font-size:16px;margin:0 0 6px;">' + (idx + 1) + '. ' + recipeEscape(stage.title) + '</h3>' +
+      '<div style="font-size:13px;line-height:1.55;">Czas: <strong>' + stage.min + ' min</strong><br>Temperatura docelowa wsadu: <strong>' + stage.temp + '°C</strong><br>Nastawa Inkbirda: <strong>' + stage.ink + '°C</strong></div>' +
+      (stage.instruction ? '<p style="font-size:13px;line-height:1.5;margin:8px 0 0;"><strong>Wykonanie:</strong> ' + recipeEscape(stage.instruction) + '</p>' : '') +
+    '</div>' +
+    (next ? '<div style="border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;background:var(--surface-2, transparent);">' +
+      '<div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Następny etap</div>' +
+      '<div style="font-size:14px;font-weight:700;">' + (idx + 2) + '. ' + recipeEscape(next.title) + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' + next.min + ' min · wsad ' + next.temp + '°C · Inkbird ' + next.ink + '°C</div>' +
+    '</div>' : '<p style="font-size:12px;color:var(--muted);margin:10px 0 0;">To ostatni etap receptury.</p>') +
+    (recipe.notes ? '<p style="font-size:12px;margin:8px 0;color:var(--muted);"><strong>Notatki receptury:</strong> ' + recipeEscape(recipe.notes) + '</p>' : '') +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
       '<button type="button" class="btn-primary btn-sm" onclick="runCurrentRecipeStage()">▶ Uruchom minutnik etapu</button>' +
       '<button type="button" class="btn-success btn-sm" onclick="completeRecipeStage()">✓ Oznacz etap jako wykonany</button>' +
       (idx > 0 ? '<button type="button" class="btn-outline btn-sm" onclick="previousRecipeStage()">← Poprzedni</button>' : '') +
       '<button type="button" class="btn-outline btn-sm" onclick="endRecipeRun()">Zakończ</button>' +
-    '</div>' +
-    (next ? '<p style="font-size:11px;color:var(--muted);margin:10px 0 0;">Następny etap: ' + next.title + ' (' + next.min + ' min, ' + next.temp + '°C).</p>' : '<p style="font-size:11px;color:var(--muted);margin:10px 0 0;">To ostatni etap receptury.</p>');
+    '</div>';
 }
 
 function setRecipeAutoNext(enabled) {
