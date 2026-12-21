@@ -910,13 +910,18 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
         <div><label for="prodMilk">Ilość mleka (l)</label><input type="number" id="prodMilk" min="0" step="0.1" placeholder="np. 10" /></div>
         <div><label for="prodYield">Uzysk sera (g)</label><input type="number" id="prodYield" min="0" step="1" placeholder="np. 1200" /></div>
       </div>
+      <div class="card" style="margin-top:12px;padding:12px;border:1px solid var(--primary);">
+        <h3 style="margin:0 0 6px;font-size:15px;">📊 Automatyczny uzysk</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Wynik oblicza się automatycznie po wpisaniu ilości mleka i masy otrzymanego sera.</p>
+        <div id="prodYieldPreview" class="result-box" style="font-size:13px;font-weight:600;">Wpisz ilość mleka i uzysk sera, aby zobaczyć g sera/l mleka oraz uzysk procentowy.</div>
+      </div>
       <div class="grid-3" style="margin-top:8px;">
         <div><label for="prodPH">pH (opcjonalnie)</label><input type="number" id="prodPH" min="0" max="14" step="0.01" placeholder="np. 5.3" /></div>
         <div><label for="prodTemp">Temp. procesu (°C)</label><input type="number" id="prodTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
         <div><label for="prodDuration">Czas produkcji (min)</label><input type="number" id="prodDuration" min="0" step="1" placeholder="np. 240" /></div>
       </div>
       <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
-      <div id="prodYieldPreview" class="result-box" style="margin-top:10px;font-size:12px;">Wpisz ilość mleka i uzysk sera, aby zobaczyć wydajność partii.</div>
+
       <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveProductionEntry()">💾 Zapisz partię</button>
       <div id="prodEditHint" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;">Edytujesz istniejący wpis. Zapisz zmiany lub anuluj edycję.</div>
       <button type="button" class="btn-outline btn-block btn-sm" id="prodCancelEdit" style="display:none;margin-top:6px;" onclick="cancelProductionEdit()">Anuluj edycję</button>
