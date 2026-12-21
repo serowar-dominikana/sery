@@ -1187,6 +1187,7 @@ function recalc() {
     document.getElementById('resSalt').textContent = '—';
     notice.textContent = errors.join(' ');
     notice.style.color = 'var(--danger)';
+    notice.style.display = 'block';
     if (sendButton) sendButton.disabled = true;
     return null;
   }
@@ -2116,7 +2117,7 @@ try {
   if (savedRec) {
     var storedRecipes = JSON.parse(savedRec);
     if (Array.isArray(storedRecipes)) {
-      recipes = storedRecipes.slice();
+      recipes = storedRecipes.filter(function(item) { return item && typeof item === 'object' && !Array.isArray(item); });
       // Migracja: dodaj nowe receptury bazowe, nie naruszając własnych ani edytowanych wpisów.
       DEFAULT_RECIPES.forEach(function(defaultRecipe) {
         var existing = recipes.find(function(item) { return Number(item.id) === Number(defaultRecipe.id); });
@@ -2721,7 +2722,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
     var auditFindings = recipeAuditFindings(r);
    var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).filter(function(st) { return st && typeof st === 'object'; }).map(function(st, i) {
       return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
-        '<span>' + (i + 1) + '. ' + st.title + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
+        '<span>' + (i + 1) + '. ' + recipeEscape(st.title || 'Etap bez nazwy') + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
         '<button type="button" class="btn-secondary btn-sm" onclick="loadStageToTimer(' + r.id + ', ' + i + ')">▶ Minutnik</button>' +
       '</div>';
     }).join('');
@@ -2752,7 +2753,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
         '<span class="pill">CaCl₂ (orient.): ' + caMl + ' ml</span>' +
         '<span class="pill">' + (Number(r.saltPerL) > 0 ? 'Sól (orient.): ' + saltG + ' g' : 'Sól: według masy sera / solanki') + '</span>' +
       '</div>' +
-      (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + r.extra + '</div>' : '') +
+      (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + recipeEscape(r.extra) + '</div>' : '') +
       '<div>' + stagesHtml + '</div>' +
       '<div style="margin-top:8px;"><label>Uwagi technologiczne receptury</label><div style="font-size:12px;white-space:pre-wrap;">'+recipeEscape(r.notes||'Brak opisu technologicznego.')+'</div>' +
       '<label style="margin-top:8px;">Moje uwagi (zapisują się automatycznie)</label><textarea oninput="updateRecipePersonalNotes('+r.id+',this.value)" placeholder="Własne obserwacje, korekty i wyniki prób">'+recipeEscape(r.personalNotes||'')+'</textarea>' +
@@ -2776,7 +2777,14 @@ document.getElementById('agDate').value = todayISO();
 var voiceSettings = { enabled: true, dailyTime: '18:00', lastSpokenDate: '' };
 try {
   var savedVoice = localStorage.getItem('inkbird_voice_settings');
-  if (savedVoice) voiceSettings = JSON.parse(savedVoice);
+  if (savedVoice) {
+    var parsedVoice = JSON.parse(savedVoice);
+    if (parsedVoice && typeof parsedVoice === 'object' && !Array.isArray(parsedVoice)) {
+      voiceSettings.enabled = parsedVoice.enabled !== false;
+      voiceSettings.dailyTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(parsedVoice.dailyTime || '') ? parsedVoice.dailyTime : '18:00';
+      voiceSettings.lastSpokenDate = typeof parsedVoice.lastSpokenDate === 'string' ? parsedVoice.lastSpokenDate : '';
+    }
+  }
 } catch (e) {}
 
 document.getElementById('voiceAlarmToggle').checked = voiceSettings.enabled;
@@ -2797,7 +2805,7 @@ try {
   var savedProduction = localStorage.getItem('zibi_production_journal');
   if (savedProduction) {
     var parsedProduction = JSON.parse(savedProduction);
-    if (Array.isArray(parsedProduction)) productionEntries = parsedProduction;
+    if (Array.isArray(parsedProduction)) productionEntries = parsedProduction.filter(function(item) { return item && typeof item === 'object' && !Array.isArray(item); });
   }
 } catch (e) {}
 
@@ -3006,7 +3014,8 @@ var agingBatches = [];
 try {
   var savedAging = localStorage.getItem('inkbird_cheese_aging');
   if (savedAging) {
-    agingBatches = JSON.parse(savedAging);
+    var parsedAging = JSON.parse(savedAging);
+    agingBatches = Array.isArray(parsedAging) ? parsedAging.filter(function(item) { return item && typeof item === 'object' && !Array.isArray(item); }) : [];
   } else {
     agingBatches = [
       {
@@ -3346,7 +3355,7 @@ function backupMergeKey(item, keyName) {
 
 function mergeBackupRecords(current, incoming, keyName) {
   var result = current.slice();
-  var known = {};
+  var known = Object.create(null);
   result.forEach(function(item) {
     var key = backupMergeKey(item, keyName);
     if (key) known[key] = true;
@@ -3380,7 +3389,7 @@ function importAllData(e) {
 
     // Starszy eksport zawierający samą tablicę receptur.
     if (Array.isArray(imported)) imported = { recipes: imported };
-    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+    if (!imported || typeof imported !== 'object' || Array.isArray(imported) || (imported.format != null && imported.format !== 'zibi-full-backup')) {
       alert('Nie rozpoznano formatu kopii ZIBI. Żadne dane nie zostały zmienione.');
       input.value = '';
       return;
