@@ -2385,8 +2385,13 @@ renderAging();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./service-worker.js').catch(function(error) {
-      console.error('Błąd Service Worker:', error);
+    navigator.serviceWorker.register('./service-worker.js', {
+      updateViaCache: 'none'
+    }).then(function(registration) {
+      // Sprawdź, czy na serwerze jest nowsza wersja aplikacji.
+      return registration.update();
+    }).catch(function(error) {
+      console.error('Błąd aktualizacji aplikacji ZIBI:', error);
     });
   });
 }
