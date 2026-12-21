@@ -367,23 +367,137 @@ body[data-theme="dark"] nav.bottom-nav button.active {
   color: #f0b84b !important;
 }
 
+
+/* ZIBI — pełna przebudowa warstwy wizualnej */
+:root {
+  --bg:#f3f5f2; --card:#ffffff; --primary:#b77935; --primary-dark:#855321;
+  --secondary:#203b3a; --text:#1e302e; --muted:#687b76; --border:#dce6df;
+  --accent-bg:#f8f0df; --success:#32845b; --danger:#bd5148;
+  --info-bg:#e8f1ef; --info-text:#285d56;
+  --zibi-shadow:0 12px 32px rgba(28,55,48,.07);
+}
+body[data-theme="dark"] {
+  --bg:#101c20; --card:#1b2c31; --primary:#e0ad61; --primary-dark:#f0c77e;
+  --secondary:#e0ebe7; --text:#edf4f0; --muted:#a9bbb5; --border:#344a4e;
+  --accent-bg:#2c3936; --info-bg:#263f42; --info-text:#b7d9d2;
+}
+body { background:var(--bg); color:var(--text); padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); letter-spacing:.01em; }
+.zibi-header {
+  background:linear-gradient(120deg,#173b38 0%,#28544d 58%,#3b6658 100%);
+  color:#fff; padding:calc(env(safe-area-inset-top,12px) + 14px) max(18px,calc((100vw - 900px)/2)) 15px;
+  box-shadow:0 8px 24px rgba(16,45,39,.18); border-bottom:1px solid rgba(255,255,255,.12);
+}
+.brand-lockup { max-width:900px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+.brand-mark { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; border-radius:15px; background:rgba(255,255,255,.14); font-size:25px; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+.brand-copy { min-width:0; flex:1; }
+.brand-eyebrow,.section-kicker { font-size:9px; font-weight:800; letter-spacing:.16em; color:#d5b77f; }
+.brand-copy h1 { margin:2px 0 0; font-size:21px; letter-spacing:-.04em; line-height:1.15; }
+.brand-copy h1 span { font-size:14px; font-weight:500; letter-spacing:0; opacity:.9; }
+.brand-copy p { margin:4px 0 0; color:#d5e1dc; font-size:11px; }
+.theme-toggle { width:42px; height:42px; padding:0; flex:0 0 42px; border:1px solid rgba(255,255,255,.28); border-radius:13px; background:rgba(255,255,255,.12); color:#fff; font-size:18px; }
+.header-device { max-width:900px; margin:12px auto 0; display:flex; align-items:center; gap:8px; color:#d3e2dc; font-size:10px; letter-spacing:.03em; }
+.device-dot { width:7px; height:7px; border-radius:50%; background:#8ed2a7; box-shadow:0 0 0 3px rgba(142,210,167,.15); }
+main { max-width:900px; padding:22px 18px 30px; }
+.dashboard-intro { position:relative; overflow:hidden; padding:24px; margin:0 0 24px; border-radius:22px; color:#fff; background:linear-gradient(120deg,#234b44,#37685b); box-shadow:0 16px 36px rgba(28,70,58,.16); }
+.dashboard-intro:after { content:""; position:absolute; width:210px; height:210px; right:-80px; top:-105px; border:1px solid rgba(255,255,255,.13); border-radius:50%; box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025); pointer-events:none; }
+.dashboard-intro .intro-copy { position:relative; z-index:1; max-width:560px; }
+.dashboard-intro .section-kicker { color:#e7c68c; }
+.dashboard-intro h2 { margin:7px 0 6px; color:#fff; font-size:clamp(23px,4vw,31px); letter-spacing:-.04em; }
+.dashboard-intro p { margin:0; max-width:490px; color:#d8e6df; font-size:13px; line-height:1.55; }
+.intro-symbol { position:absolute; right:40px; top:24px; font-size:62px; line-height:1; color:rgba(255,255,255,.12); }
+.quick-actions { position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:22px; }
+.quick-action { display:grid; grid-template-columns:34px 1fr; grid-template-rows:auto auto; align-items:center; gap:1px 9px; text-align:left; min-width:0; padding:12px; border:1px solid rgba(255,255,255,.17); border-radius:14px; color:#fff; background:rgba(255,255,255,.11); transition:background .18s,transform .18s; }
+.quick-action:active { transform:scale(.98); background:rgba(255,255,255,.2); }
+.quick-action span { grid-row:1 / span 2; width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.15); font-size:17px; }
+.quick-action strong { font-size:11px; line-height:1.25; }
+.quick-action small { color:#d0e0d9; font-size:9px; }
+.section-heading { margin:0 2px 12px; }
+.section-heading .section-kicker { color:var(--primary-dark); }
+.section-heading h2 { margin:4px 0 3px; color:var(--text); font-size:21px; letter-spacing:-.035em; }
+.section-heading p { margin:0; color:var(--muted); font-size:12px; }
+.card { border:1px solid var(--border); border-radius:18px; padding:19px; margin-bottom:16px; box-shadow:var(--zibi-shadow); background:var(--card); }
+.card h2 { color:var(--text); font-size:17px; letter-spacing:-.02em; }
+.card h3 { color:var(--text); font-size:14px; }
+.stage-item { background:color-mix(in srgb,var(--bg) 62%,var(--card)) !important; border:1px solid var(--border); border-radius:14px; padding:13px; }
+label { color:var(--muted); font-size:11px; letter-spacing:.015em; }
+input,select,textarea { min-height:45px; border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--text); }
+input:focus,select:focus,textarea:focus { outline:3px solid color-mix(in srgb,var(--primary) 23%,transparent); border-color:var(--primary); }
+button { min-height:42px; border-radius:11px; transition:filter .15s,transform .15s; }
+button:focus-visible { outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent); outline-offset:2px; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-secondary { background:#294b45; color:#fff; }
+.btn-outline { background:var(--card); border:1px solid var(--border); color:var(--text); }
+.result-box { border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border)); border-radius:15px; }
+nav.bottom-nav { max-width:900px; left:50%; right:auto; transform:translateX(-50%); width:100%; padding:8px 12px calc(env(safe-area-inset-bottom,8px) + 7px); grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; background:color-mix(in srgb,var(--card) 94%,transparent); backdrop-filter:blur(18px); border:1px solid var(--border); border-bottom:0; border-radius:18px 18px 0 0; box-shadow:0 -8px 28px rgba(24,48,42,.09); }
+nav.bottom-nav button { min-height:58px; border-radius:12px; color:var(--muted); font-size:11px; font-weight:650; gap:5px; }
+nav.bottom-nav button.active { color:var(--primary-dark); background:var(--accent-bg); }
+nav.bottom-nav span.ico { font-size:20px; }
+body[data-theme="dark"] .zibi-header { background:linear-gradient(120deg,#142c2d,#203e3e 60%,#2c4b46); }
+body[data-theme="dark"] .dashboard-intro { background:linear-gradient(120deg,#203f3c,#2c514a); }
+body[data-theme="dark"] .stage-item { color:var(--text) !important; }
+body[data-theme="dark"] .card,body[data-theme="dark"] .stage-item { border-color:var(--border) !important; }
+body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .stage-item p,body[data-theme="dark"] .stage-item strong { color:var(--text); }
+@media (max-width:620px) {
+  main { padding:15px 11px 24px; }
+  .zibi-header { padding-left:14px; padding-right:14px; }
+  .brand-mark { width:41px; height:41px; flex-basis:41px; border-radius:13px; }
+  .brand-copy h1 { font-size:19px; }
+  .brand-copy h1 span { display:block; font-size:12px; margin-top:2px; }
+  .header-device { margin-top:9px; font-size:9px; }
+  .dashboard-intro { padding:20px 16px 15px; border-radius:19px; margin-bottom:20px; }
+  .dashboard-intro h2 { max-width:280px; }
+  .dashboard-intro p { max-width:290px; font-size:12px; }
+  .intro-symbol { right:15px; top:18px; font-size:43px; }
+  .quick-actions { grid-template-columns:1fr; gap:7px; margin-top:17px; }
+  .quick-action { grid-template-columns:34px 1fr auto; grid-template-rows:auto; padding:9px 11px; }
+  .quick-action span { grid-row:auto; }
+  .quick-action small { text-align:right; }
+  .section-heading h2 { font-size:19px; }
+  .card { padding:15px; border-radius:16px; }
+  .grid-2 { grid-template-columns:minmax(0,1fr); }
+  .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .timer-meta { gap:8px; }
+  .timer-meta > div { flex:1; min-width:0; }
+  nav.bottom-nav { width:100%; border-radius:16px 16px 0 0; gap:2px; padding-left:5px; padding-right:5px; }
+  nav.bottom-nav button { min-height:58px; font-size:10px; padding:6px 1px; }
+}
+@media (min-width:621px) and (max-width:760px) { .quick-action { grid-template-columns:30px 1fr; padding:9px; } .quick-action small { display:none; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+
  </style>
 </head>
 <body>
 
-<header>
-  <h1>🧀 Asystent Serowarski ZIBI</h1>
-  <p>ISV-200W (1000W) • Garnek 40×28 cm (10 l wody) + 25×20 cm</p>
-  
-<button type="button" id="themeToggle" class="btn-outline btn-sm" onclick="toggleTheme()" style="margin-top:8px;">
-  🌙 Tryb ciemny
-</button>
-
+<header class="zibi-header">
+  <div class="brand-lockup">
+    <div class="brand-mark" aria-hidden="true">🧀</div>
+    <div class="brand-copy">
+      <div class="brand-eyebrow">PRACOWNIA SEROWARSKA</div>
+      <h1>ZIBI <span>Asystent Serowarski</span></h1>
+      <p>Twoje centrum warzenia i dojrzewania serów</p>
+    </div>
+    <button type="button" id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Zmień motyw">🌙</button>
+  </div>
+  <div class="header-device"><span class="device-dot"></span> ISV-200W · kąpiel wodna · garnek 25 × 20 cm</div>
 </header>
 
 <main>
   <!-- ZAKŁADKA 1: KALKULATOR -->
   <section id="tab-calc" class="tab-content active">
+    <section class="dashboard-intro" aria-label="Panel główny">
+      <div class="intro-copy">
+        <span class="section-kicker">PANEL STEROWANIA</span>
+        <h2>Witaj w swojej serowarni.</h2>
+        <p>Przygotuj wsad, kontroluj temperaturę i prowadź każdą partię krok po kroku.</p>
+      </div>
+      <div class="intro-symbol" aria-hidden="true">◉</div>
+      <div class="quick-actions">
+        <button type="button" class="quick-action" onclick="switchTab('timer')"><span>⏱</span><strong>Uruchom minutnik</strong><small>Kontrola etapów</small></button>
+        <button type="button" class="quick-action" onclick="switchTab('journal')"><span>📖</span><strong>Otwórz receptury</strong><small>Baza serów</small></button>
+        <button type="button" class="quick-action" onclick="switchTab('aging')"><span>🧊</span><strong>Dojrzewalnia</strong><small>Kontrola partii</small></button>
+      </div>
+    </section>
+    <div class="section-heading"><span class="section-kicker">OBLICZENIA I PARAMETRY</span><h2>Kalkulator warzenia</h2><p>Ustaw parametry wsadu i kąpieli wodnej.</p></div>
     <div class="card">
       <h2>Parametry wsadu i kąpieli wodnej</h2>
       <div class="grid-2">
