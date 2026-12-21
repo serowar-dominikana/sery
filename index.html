@@ -2401,10 +2401,10 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
       '</div>' +
       '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Receptura bazowa: ' + (Number(r.baseVol) || 10) + ' l mleka · przeliczenie dla bieżącej ilości: ' + currVol + ' l (współczynnik ×' + (currVol / (Number(r.baseVol) || 10)).toFixed(2) + ')</div>' +
       '<div style="margin:6px 0; font-size:12px;">' +
-        '<span class="pill">Kultury: ' + cult + ' g</span>' +
-        '<span class="pill">Podpuszczka: ' + drops + ' kr. (' + ml + ' ml)</span>' +
-        '<span class="pill">CaCl₂: ' + caMl + ' ml</span>' +
-        '<span class="pill">Sól: ' + saltG + ' g</span>' +
+        '<span class="pill">Kultura (orient.): ' + cult + ' g</span>' +
+        '<span class="pill">Podpuszczka (orient.): ' + drops + ' kr. (' + ml + ' ml)</span>' +
+        '<span class="pill">CaCl₂ (orient.): ' + caMl + ' ml</span>' +
+        '<span class="pill">' + (Number(r.saltPerL) > 0 ? 'Sól (orient.): ' + saltG + ' g' : 'Sól: według masy sera / solanki') + '</span>' +
       '</div>' +
       (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + r.extra + '</div>' : '') +
       '<div>' + stagesHtml + '</div>' +
