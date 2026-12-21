@@ -897,6 +897,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
         </button>
       </div>
 
+      <div style="margin-top:8px;"><label for="recPhTarget">Punkt kontrolny pH (jeśli dotyczy, np. 5,2–5,3)</label><input type="text" id="recPhTarget" placeholder="Wpisz wartość lub zakres pH" /></div>
       <div style="margin-top:10px;">
         <label>Uwagi technologiczne / notatki z warzenia</label>
         <textarea id="recNotes" placeholder="Np. sposób krojenia skrzepu, czas ociekania, stężenie solanki..."></textarea>
@@ -2190,7 +2191,7 @@ function saveNewRecipe() {
     rennetPerL: parseFloat(document.getElementById('recRennetPerL').value) || 4,
     caPerL: Math.max(0, parseFloat(document.getElementById('recCaPerL').value) || 0),
     saltPerL: Math.max(0, parseFloat(document.getElementById('recSaltPerL').value) || 0),
-    qualityStatus: 'requires-trial', phTarget: '', personalNotes: '',
+    qualityStatus: 'requires-trial', phTarget: document.getElementById('recPhTarget').value.trim(), personalNotes: '',
     extra: document.getElementById('recExtra').value.trim(),
     notes: document.getElementById('recNotes').value.trim(),
     stages: tempStages.length ? tempStages.slice() : [{ title: 'Warzenie główne', min: 30, temp: 33, ink: 35 }]
@@ -2204,6 +2205,7 @@ function saveNewRecipe() {
   document.getElementById('recCaPerL').value = '0';
   document.getElementById('recSaltPerL').value = '0';
   document.getElementById('recNotes').value = '';
+  document.getElementById('recPhTarget').value = '';
   renderRecipes();
 }
 
@@ -2276,7 +2278,7 @@ function updateRecipePersonalNotes(id,value) {
   if(r){r.personalNotes=value;saveToStorage();}
 }
 function recipeScaledDose(value,baseVol,targetVol,digits) {
-  var n=Number(value)*targetVol/baseVol; return Number.isFinite(n)?n.toFixed(digits):'—';
+  var n=Number(value)*targetVol; return Number.isFinite(n)?n.toFixed(digits):'—';
 }
 
 function duplicateRecipe(recId) {
@@ -2650,7 +2652,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
     var baseVol = Number(r.baseVol)>0 ? Number(r.baseVol) : 10;
     var targetVol = currVol;
     var cult = recipeScaledDose(r.cultPerL,baseVol,targetVol,2);
-    var drops = Math.round(targetVol * Number(r.rennetPerL || 0) * (baseVol / baseVol));
+    var drops = Math.round(targetVol * Number(r.rennetPerL || 0));
     var ml = (drops / 20).toFixed(2);
     var caMl = recipeScaledDose(r.caPerL||0,baseVol,targetVol,2);
     var saltG = recipeScaledDose(r.saltPerL||0,baseVol,targetVol,1);
@@ -2681,7 +2683,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
           '<button type="button" class="btn-outline btn-sm" aria-label="Usuń recepturę" onclick="this.closest(\'details\').open=false;deleteRecipe(' + r.id + ')">🗑 <span>Usuń</span></button>' +
         '</div>' +
       '</details>' +
-      '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Dawki ujednolicone względem 1 l mleka · baza: '+baseVol+' l · przeliczono na: '+targetVol+' l (×'+(targetVol/baseVol).toFixed(3)+')</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Dawki w jednostkach na 1 l mleka · ilość docelowa: '+targetVol+' l</div>' +
       '<div style="margin:6px 0; font-size:12px;">' +
         '<span class="pill">Kultura (orient.): ' + cult + ' g</span>' +
         '<span class="pill">Podpuszczka (orient.): ' + drops + ' kr. (' + ml + ' ml)</span>' +
