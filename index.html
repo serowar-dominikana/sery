@@ -1754,10 +1754,69 @@ function setRecipeCategory(category) {
   renderRecipes();
 }
 
+function normalizeRecipeSearchText(value) {
+  return String(value == null ? '' : value)
+    .toLocaleLowerCase('pl')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function recipeSearchDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  var previous = [];
+  var current = [];
+  for (var j = 0; j <= b.length; j++) previous[j] = j;
+  for (var i = 1; i <= a.length; i++) {
+    current[0] = i;
+    var rowMin = current[0];
+    for (var k = 1; k <= b.length; k++) {
+      current[k] = Math.min(
+        current[k - 1] + 1,
+        previous[k] + 1,
+        previous[k - 1] + (a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1)
+      );
+      if (current[k] < rowMin) rowMin = current[k];
+    }
+    if (rowMin > 2) return 3;
+    var swap = previous;
+    previous = current;
+    current = swap;
+  }
+  return previous[b.length];
+}
+
+function recipeMatchesSearch(recipe, query) {
+  if (!query) return true;
+  var searchable = normalizeRecipeSearchText(
+    (recipe.name || '') + ' ' + (recipe.category || '') + ' ' + (recipe.extra || '')
+  );
+  if (searchable.indexOf(query) !== -1) return true;
+
+  var words = searchable.split(/\s+/).filter(Boolean);
+  var terms = query.split(/\s+/).filter(Boolean);
+  return terms.every(function(term) {
+    return words.some(function(word) {
+      if (word.indexOf(term) === 0 || term.indexOf(word) === 0) return true;
+      if (term.length < 3 || word.length < 3) return false;
+      var limit = Math.max(term.length, word.length) > 9 ? 2 : 1;
+      return recipeSearchDistance(term, word) <= limit;
+    });
+  });
+}
+
 function renderRecipes() {
-  var currVol = parseFloat(document.getElementById('calcVol').value) || 6;
-  document.getElementById('recipeMilkBadge').textContent = currVol;
+  var volumeInput = document.getElementById('calcVol');
+  var badge = document.getElementById('recipeMilkBadge');
   var list = document.getElementById('recipesList');
+  if (!list) return;
+  var currVol = parseFloat(volumeInput ? volumeInput.value : '6') || 6;
+  if (badge) badge.textContent = currVol;
+  var safeRecipes = Array.isArray(recipes) ? recipes.filter(function(r) {
+    return r && typeof r === 'object';
+  }) : [];
   var categories = ['Wszystkie','Sery miękkie','Sery twarde','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'];
   var filterBox = document.getElementById('recipeCategoryFilters');
   if (filterBox) filterBox.innerHTML = categories.map(function(c) {
@@ -1765,21 +1824,21 @@ function renderRecipes() {
    
 return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" onclick="setRecipeCategory(\''+c.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">'+recipeEscape(c)+'</button>';
   }).join('');
-  var query = (document.getElementById('recipeSearch').value || '').trim().toLocaleLowerCase('pl');
-  var visibleRecipes = recipes.filter(function(r) {
+  var searchInput = document.getElementById('recipeSearch');
+  var query = normalizeRecipeSearchText(searchInput ? searchInput.value : '');
+  var visibleRecipes = safeRecipes.filter(function(r) {
     var catOk = selectedRecipeCategory === 'Wszystkie' || (r.category || 'Sery miękkie') === selectedRecipeCategory;
-    var text = (r.name + ' ' + (r.category || '') + ' ' + (r.extra || '')).toLocaleLowerCase('pl');
-    return catOk && (!query || text.indexOf(query) !== -1);
+    return catOk && recipeMatchesSearch(r, query);
   });
   var count = document.getElementById('recipeCount');
-  if (count) count.textContent = 'Widoczne: ' + visibleRecipes.length + ' z ' + recipes.length + ' receptur. Wybierz ser z listy poniżej.';
+  if (count) count.textContent = 'Widoczne: ' + visibleRecipes.length + ' z ' + safeRecipes.length + ' receptur. Wybierz ser z listy poniżej.';
   list.innerHTML = visibleRecipes.map(function(r) {
     var cult = (currVol * r.cultPerL).toFixed(2);
     var drops = Math.round(currVol * r.rennetPerL);
     var ml = (drops / 20).toFixed(2);
     var caMl = (currVol * (Number(r.caPerL) || 0)).toFixed(2);
     var saltG = (currVol * (Number(r.saltPerL) || 0)).toFixed(1);
-   var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).map(function(st, i) {
+   var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).filter(function(st) { return st && typeof st === 'object'; }).map(function(st, i) {
       return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
         '<span>' + (i + 1) + '. ' + st.title + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
         '<button type="button" class="btn-secondary btn-sm" onclick="loadStageToTimer(' + r.id + ', ' + i + ')">▶ Minutnik</button>' +
