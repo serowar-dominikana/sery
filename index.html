@@ -1539,6 +1539,123 @@ var DEFAULT_RECIPES = [
       { title: 'Dojrzewanie chłodne', min: 86400, temp: 12, ink: 12, instruction: 'Przenieś do chłodniejszej dojrzewalni na dalsze dojrzewanie przez kilka miesięcy; regularnie obracaj.' }
     ]
   }
+  ,
+  {
+    id: 121, category: 'Sery miękkie', name: 'Gervais – francuski świeży serek śmietankowy',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
+    extra: 'Mieszanka 4 l mleka pełnego i 2 l śmietanki 30–36%; sól 8–12 g/kg gotowego sera.',
+    notes: 'Domowy wariant inspirowany francuskim Gervais: delikatny, bogaty w tłuszcz, świeży serek. Użyj kultur mezofilnych i mleka pasteryzowanego, nie UHT. Dawkę kultury i podpuszczki dostosuj do preparatu. Skrzepu nie rozdrabniaj; odsączaj powoli w chłodzie. Produkt świeży – przechowuj w lodówce.',
+    stages: [
+      { title: 'Przygotowanie mieszanki', min: 20, temp: 22, ink: 22, instruction: 'Połącz mleko i śmietankę, powoli ogrzej do 22°C.' },
+      { title: 'Dodanie kultury', min: 30, temp: 22, ink: 22, instruction: 'Dodaj kulturę mezofilną zgodnie z etykietą, odczekaj do uwodnienia i delikatnie wymieszaj.' },
+      { title: 'Dodanie podpuszczki', min: 2, temp: 22, ink: 22, instruction: 'Dodaj niewielką dawkę rozcieńczonej podpuszczki, krótko wymieszaj.' },
+      { title: 'Powolna koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw pod przykryciem na około 10–14 godzin, do uzyskania delikatnego skrzepu i lekkiego oddzielenia serwatki.' },
+      { title: 'Odsączanie w chuście', min: 360, temp: 8, ink: 8, instruction: 'Przenieś skrzep do gęstej chusty i odsączaj w lodówce 4–8 godzin, aż masa będzie kremowa i gęsta. Nie prasuj.' },
+      { title: 'Doprawienie i chłodzenie', min: 10, temp: 8, ink: 8, instruction: 'Delikatnie wymieszaj, dodaj sól do smaku i schłodź.' }
+    ]
+  },
+  {
+    id: 122, category: 'Sery miękkie', name: 'Bondon – francuski ser normandzki',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna do skrzepu miękkiego; chlorek wapnia tylko przy mleku pasteryzowanym, według etykiety; sól do powierzchni.',
+    notes: 'Domowa receptura typu Bondon z Normandii. Ser ma miękki, wilgotny środek i jest formowany z delikatnego skrzepu. Nie krój skrzepu w drobną kostkę. Dawki kultur, CaCl₂ i podpuszczki zależą od koncentracji preparatów. Odsączanie i ewentualne lekkie prasowanie prowadź ostrożnie, aby nie wysuszyć sera. Wariant świeży lub krótko dojrzewający wymaga chłodniczego przechowywania.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 15, temp: 20, ink: 20, instruction: 'Doprowadź mleko do około 20°C. Przy mleku pasteryzowanym dodaj rozcieńczony CaCl₂, jeśli jest potrzebny.' },
+      { title: 'Dodanie kultury', min: 30, temp: 20, ink: 20, instruction: 'Dodaj kulturę mezofilną przeznaczoną do serów miękkich i pozostaw do uwodnienia.' },
+      { title: 'Koagulacja podpuszczkowa', min: 720, temp: 20, ink: 20, instruction: 'Dodaj rozcieńczoną podpuszczkę, krótko wymieszaj i pozostaw bez ruchu na około 10–14 godzin; oceniaj skrzep, nie tylko czas.' },
+      { title: 'Przekładanie i odsączanie', min: 360, temp: 20, ink: 20, instruction: 'Delikatnie przełóż skrzep do chusty lub perforowanych form. Odsączaj kilka godzin, obracając ostrożnie.' },
+      { title: 'Formowanie i lekkie dociskanie', min: 120, temp: 18, ink: 18, instruction: 'Uformuj niewielkie bochenki. Jeśli potrzeba, zastosuj jedynie lekki nacisk, aby wyrównać kształt.' },
+      { title: 'Solenie i chłodzenie', min: 60, temp: 8, ink: 8, instruction: 'Posól powierzchnię równomiernie, osusz i schłodź. Wariant świeży spożywaj szybko; dojrzewanie powierzchniowe wymaga osobnego, kontrolowanego planu.' }
+    ]
+  },
+  {
+    id: 123, category: 'Sery miękkie', name: 'Chhena (Chenna) – indyjski świeży ser',
+    baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
+    extra: 'Ocet 5–6% lub sok z cytryny rozcieńczony wodą; ilość kwasu zależy od mleka.',
+    notes: 'Ser kwasowo-termiczny z Indii, podobny do miękkiego paneer, ale zwykle delikatniejszy i bardziej wilgotny. Bez kultur i podpuszczki. Nie prasuj mocno: do deserów i słodyczy masa powinna pozostać miękka. Kwas dodawaj stopniowo do gorącego mleka, a po koagulacji można delikatnie przepłukać skrzep chłodną wodą, aby złagodzić kwasowość.',
+    stages: [
+      { title: 'Podgrzewanie mleka', min: 30, temp: 85, ink: 85, instruction: 'Podgrzej świeże pełne mleko do 85–90°C, mieszając przy dnie.' },
+      { title: 'Koagulacja kwasem', min: 5, temp: 85, ink: 85, instruction: 'Zmniejsz grzanie i dodawaj rozcieńczony kwas małymi porcjami, aż oddzieli się delikatny skrzep i żółtawozielona serwatka.' },
+      { title: 'Odpoczynek skrzepu', min: 10, temp: 80, ink: 80, instruction: 'Wyłącz grzanie i pozostaw na około 10 minut bez mieszania.' },
+      { title: 'Odsączanie i płukanie', min: 30, temp: 25, ink: 25, instruction: 'Przelej przez cienką chustę. Opcjonalnie delikatnie przepłucz chłodną wodą, następnie odsączaj 20–40 minut.' },
+      { title: 'Rozdrobnienie i chłodzenie', min: 10, temp: 8, ink: 8, instruction: 'Rozkrusz lub krótko zagnieć wilgotną masę zależnie od zastosowania. Nie prasuj; szybko schłodź.' }
+    ]
+  },
+  {
+    id: 124, category: 'Sery miękkie', name: 'Queso Fresco – świeży ser meksykański',
+    baseVol: 6, cultPerL: 0.05, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna opcjonalnie; podpuszczka według mocy preparatu; sól niejodowana do skrzepu.',
+    notes: 'Wariant podpuszczkowy Queso Fresco, odmienny od kwasowego Queso Blanco już obecnego w bazie. Daje biały, świeży, lekko kruchy ser. Użyj mleka pasteryzowanego, nie UHT. Przy mleku surowym pomiń CaCl₂. Kontroluj zakwaszenie i nie przesuszaj ziarna; przechowuj w lodówce.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C. Dodaj niewielką dawkę kultury mezofilnej, jeśli używasz, i pozostaw do uwodnienia.' },
+      { title: 'Dodanie CaCl₂ i podpuszczki', min: 2, temp: 32, ink: 32, instruction: 'Dodaj rozcieńczony CaCl₂, jeśli potrzebny, a następnie podpuszczkę. Wymieszaj krótko.' },
+      { title: 'Koagulacja', min: 40, temp: 32, ink: 32, instruction: 'Pozostaw bez ruchu do czystego przełomu, zwykle około 30–45 minut.' },
+      { title: 'Krojenie skrzepu', min: 10, temp: 32, ink: 32, instruction: 'Pokrój w kostkę około 2–2,5 cm i pozostaw na 5–10 minut.' },
+      { title: 'Łagodne dogrzewanie', min: 25, temp: 38, ink: 38, instruction: 'Powoli ogrzej do 38–40°C, delikatnie mieszając, aż ziarno lekko się obkurczy.' },
+      { title: 'Odsączanie i solenie', min: 60, temp: 25, ink: 25, instruction: 'Odlej serwatkę, odsącz ziarno w chuście i posól do smaku lub według masy skrzepu.' },
+      { title: 'Formowanie i chłodzenie', min: 120, temp: 8, ink: 8, instruction: 'Przełóż do formy, lekko dociśnij dla uzyskania kształtu, schłodź. Ser jest przeznaczony do spożycia na świeżo.' }
+    ]
+  },
+  {
+    id: 125, category: 'Sery miękkie', name: 'Wiejski serek drobnoziarnisty (cottage cheese)',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.2, caPerL: 0, saltPerL: 0,
+    extra: 'Kultura mezofilna do cottage cheese; śmietanka do zaprawy po odsączeniu; sól do smaku.',
+    notes: 'Wariant cottage cheese z małym ziarnem. Koagulacja kulturowa z niewielkim dodatkiem podpuszczki jest opcjonalna; dawki kultur dostosuj do producenta. Drobne cięcie i łagodne dogrzewanie tworzą małe, sprężyste ziarno. Po odsączeniu można przepłukać chłodną wodą i połączyć z lekko osoloną śmietanką. Produkt świeży – przechowywać w lodówce.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 30, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 22–23°C, dodaj kulturę mezofilną według etykiety.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw na około 10–14 godzin do uzyskania zwartego, lekko kwaśnego skrzepu. Niewielka ilość podpuszczki jest opcjonalna.' },
+      { title: 'Krojenie drobnego ziarna', min: 15, temp: 22, ink: 22, instruction: 'Pokrój skrzep najpierw w kostkę około 1 cm, następnie delikatnie do ziaren 5–7 mm. Pozostaw na 5 minut.' },
+      { title: 'Dogrzewanie ziarna', min: 45, temp: 38, ink: 38, instruction: 'Powoli ogrzej do 38°C przez około 30–45 minut, mieszając bardzo delikatnie, aby ziarno się nie rozpadło.' },
+      { title: 'Odsączanie i płukanie', min: 30, temp: 25, ink: 25, instruction: 'Odcedź serwatkę. Opcjonalnie przepłucz ziarno chłodną wodą, aby zatrzymać zakwaszanie i uzyskać łagodniejszy smak.' },
+      { title: 'Zaprawianie i chłodzenie', min: 15, temp: 8, ink: 8, instruction: 'Dodaj śmietankę i sól do smaku, delikatnie wymieszaj i schłodź.' }
+    ]
+  },
+  {
+    id: 126, category: 'Sery miękkie', name: 'Wiejski serek wielkoziarnisty (large-curd cottage cheese)',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 0.2, caPerL: 0, saltPerL: 0,
+    extra: 'Kultura mezofilna; niewielka dawka podpuszczki opcjonalnie; śmietanka do zaprawy.',
+    notes: 'Wariant cottage cheese z dużym ziarnem. W porównaniu z wersją drobnoziarnistą skrzep kroi się w większą kostkę (około 2 cm), a dogrzewanie prowadzi łagodniej, aby zachować wilgotne, miękkie ziarno. Po odsączeniu i płukaniu można dodać śmietankę. Produkt świeży, wymagający chłodniczego przechowywania.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 30, temp: 22, ink: 22, instruction: 'Doprowadź mleko do 22–23°C i dodaj kulturę mezofilną według dawki producenta.' },
+      { title: 'Koagulacja', min: 720, temp: 22, ink: 22, instruction: 'Pozostaw do uzyskania zwartego skrzepu; czas zależy od aktywności kultury i mleka.' },
+      { title: 'Krojenie dużego ziarna', min: 10, temp: 22, ink: 22, instruction: 'Pokrój skrzep w kostkę około 2 cm. Pozostaw na 5–10 minut, aby rozpoczął się odpływ serwatki.' },
+      { title: 'Łagodne dogrzewanie', min: 40, temp: 35, ink: 35, instruction: 'Powoli ogrzej do 35–36°C, delikatnie mieszając tylko tyle, by ziarno nie zlepiało się.' },
+      { title: 'Odsączanie i płukanie', min: 30, temp: 25, ink: 25, instruction: 'Odcedź serwatkę. Opcjonalnie przepłucz chłodną wodą, aby ograniczyć dalsze zakwaszanie.' },
+      { title: 'Zaprawianie i chłodzenie', min: 15, temp: 8, ink: 8, instruction: 'Dodaj śmietankę i sól do smaku, delikatnie wymieszaj i szybko schłodź.' }
+    ]
+  },
+  {
+    id: 127, category: 'Sery twarde', name: 'Derby – angielski ser półtwardy',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna; sól niejodowana do ziarna; opcjonalnie szałwia do wariantu Sage Derby.',
+    notes: 'Domowy wariant tradycyjnego Derby z Derbyshire. Jest łagodniejszy, bardziej wilgotny i dojrzewa krócej niż Cheddar. Proces przypomina cheddarowanie, ale bez intensywnego długiego cheddaryzowania; ziarno pozostaje wilgotniejsze. Dawkowanie kultur, CaCl₂ i podpuszczki dostosuj do etykiet. Orientacyjne dojrzewanie 2–3 miesiące w 10–12°C i wysokiej, kontrolowanej wilgotności.',
+    stages: [
+      { title: 'Podgrzanie i dodanie kultury', min: 45, temp: 29, ink: 29, instruction: 'Podgrzej mleko do 29°C, dodaj kulturę mezofilną i pozostaw na około 45 minut.' },
+      { title: 'Koagulacja', min: 60, temp: 29, ink: 29, instruction: 'Dodaj CaCl₂, jeśli potrzebny, oraz podpuszczkę. Pozostaw do czystego przełomu.' },
+      { title: 'Krojenie skrzepu', min: 10, temp: 29, ink: 29, instruction: 'Pokrój skrzep w kostkę około 1,2–1,5 cm i pozostaw na kilka minut.' },
+      { title: 'Powolne dogrzewanie', min: 30, temp: 34, ink: 34, instruction: 'Podnoś temperaturę stopniowo do 34°C, mieszając delikatnie, aby ziarno się nie sklejało.' },
+      { title: 'Odsączanie i scalanie', min: 60, temp: 32, ink: 32, instruction: 'Odlej serwatkę, przełóż ziarno do chusty i pozwól mu scalić się w ciepłej masie; obracaj co 15–20 minut.' },
+      { title: 'Krojenie i solenie', min: 15, temp: 25, ink: 25, instruction: 'Pokrój scalony skrzep na kawałki i równomiernie wymieszaj z solą niejodowaną.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Przełóż do formy i prasuj stopniowo, obracając; zakończ po uzyskaniu zwartej powierzchni i odpływie serwatki.' },
+      { title: 'Osuszanie i dojrzewanie', min: 43200, temp: 11, ink: 11, instruction: 'Osusz 2–5 dni, zabezpiecz powłoką lub dojrzewaj z naturalną skórką. Dojrzewaj orientacyjnie 60–90 dni w 10–12°C, regularnie obracając.' }
+    ]
+  },
+  {
+    id: 128, category: 'Sery twarde', name: 'Red Leicester – angielski ser z annatto',
+    baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
+    extra: 'Annatto/barwnik z nasion achiote według koncentracji producenta; kultura mezofilna; sól niejodowana.',
+    notes: 'Domowy wariant Red Leicester. Technologia zbliżona do Cheddara: krojenie, dogrzewanie, cheddaryzacja, mielenie, solenie i prasowanie. Annatto nadaje pomarańczowo-czerwoną barwę; dawkę dobierz do koncentracji preparatu, nie traktuj kropli/l jako uniwersalnej normy. Dojrzewanie zwykle 3–6 miesięcy w 10–12°C; obracaj i kontroluj skórkę.',
+    stages: [
+      { title: 'Podgrzanie i dodanie kultury', min: 40, temp: 30, ink: 30, instruction: 'Podgrzej mleko do 30°C. Dodaj kulturę mezofilną zgodnie z etykietą.' },
+      { title: 'Barwienie mleka', min: 5, temp: 30, ink: 30, instruction: 'Dodaj rozcieńczony annatto według instrukcji producenta, aby uzyskać równomierny kolor.' },
+      { title: 'Koagulacja', min: 45, temp: 30, ink: 30, instruction: 'Dodaj CaCl₂, jeśli potrzebny, oraz rozcieńczoną podpuszczkę. Pozostaw do czystego przełomu.' },
+      { title: 'Krojenie i dogrzewanie', min: 40, temp: 38, ink: 38, instruction: 'Pokrój skrzep w kostkę 6–8 mm. Powoli dogrzej do 38°C, delikatnie mieszając.' },
+      { title: 'Cheddaryzacja', min: 120, temp: 32, ink: 32, instruction: 'Odlej serwatkę. Uformuj bloki skrzepu, układaj i obracaj co 15–20 minut, aż masa stanie się plastyczna i osiągnie odpowiednie zakwaszenie (orientacyjnie pH 5,3–5,4).'},
+      { title: 'Mielenie i solenie', min: 20, temp: 25, ink: 25, instruction: 'Pokrój bloki na małe kawałki i wymieszaj z solą niejodowaną według masy skrzepu.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Umieść w formie, prasuj stopniowo przez noc, obracając zgodnie z planem.' },
+      { title: 'Osuszanie i dojrzewanie', min: 129600, temp: 11, ink: 11, instruction: 'Osusz 2–5 dni, zabezpiecz powłoką lub naturalną skórką. Dojrzewaj orientacyjnie 3–6 miesięcy w 10–12°C, regularnie obracając.' }
+    ]
+  }
 
 ];
 
