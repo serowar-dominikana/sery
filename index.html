@@ -1777,9 +1777,89 @@ var DEFAULT_RECIPES = [
       { title: 'Solenie i osuszanie', min: 1440, temp: 12, ink: 12, instruction: 'Sol w solance nasyconej, czas dobierz do masy sera. Następnie osusz przez 2–4 dni.' },
       { title: 'Dojrzewanie długie', min: 259200, temp: 12, ink: 12, instruction: 'Dojrzewaj co najmniej 6 miesięcy, a dla wersji Vecchio około 10–15 miesięcy, w 10–13°C i wilgotności 80–85%. Obracaj regularnie.' }
     ]
+  },
+  {
+    id: 137, category: 'Sery twarde', name: 'Gruyère-style – szwajcarski ser alpejski',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura termofilna lub mieszana oraz niewielki dodatek kultury propionowej tylko dla wariantu z drobnymi oczkami; solanka nasycona.',
+    notes: 'Domowy wariant inspirowany Gruyère, nie ser AOP. Receptura wymaga bardzo drobnego ziarna i dogrzewania do około 45–46°C. Dawkę kultur i podpuszczki dobierz do konkretnego preparatu; ilości w kalkulatorze są orientacyjne. Po solance prowadź wilgotne dojrzewanie i pielęgnację skórki lekką solanką. Klasyczny profil dojrzewa długo, około 8–14 miesięcy.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 60, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C. Dodaj kulturę termofilną/mieszaną zgodnie z etykietą; wariant z oczkami wymaga odpowiedniej kultury propionowej.' },
+      { title: 'Koagulacja', min: 35, temp: 32, ink: 32, instruction: 'Dodaj rozcieńczoną podpuszczkę w dawce producenta. Pozostaw do uzyskania sprężystego skrzepu i czystego przełomu.' },
+      { title: 'Krojenie i rozdrabnianie', min: 20, temp: 32, ink: 32, instruction: 'Najpierw pokrój na większą kostkę, po krótkim odpoczynku rozdrobnij do ziaren wielkości około 4–6 mm.' },
+      { title: 'Dogrzewanie ziarna', min: 40, temp: 46, ink: 46, instruction: 'Podnoś temperaturę powoli, około 0,5°C na 5 minut, stale mieszając. Ziarno ma być sprężyste, ale nie przesuszone.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 30, ink: 30, instruction: 'Odlej serwatkę, przełóż do formy i prasuj stopniowo z obracaniem. Nacisk dobierz do średnicy formy; dąż do zamknięcia powierzchni.' },
+      { title: 'Solankowanie i osuszanie', min: 1440, temp: 12, ink: 12, instruction: 'Solankuj w nasyconej, schłodzonej solance orientacyjnie około 18–24 h dla małego kręgu; czas skoryguj według masy i grubości. Osusz powierzchnię.' },
+      { title: 'Dojrzewanie i pielęgnacja skórki', min: 43200, temp: 12, ink: 12, instruction: 'Dojrzewaj w około 10–13°C i 85–90% RH. Regularnie obracaj; skórkę pielęgnuj lekką solanką. Długi profil: około 8–14 miesięcy.' }
+    ]
+  },
+  {
+    id: 138, category: 'Sery twarde', name: 'Manchego-style – hiszpański ser owczy',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0, saltPerL: 0,
+    extra: 'Mleko owcze; kultura mezofilna/termofilna dobrana do stylu; solanka lub sól sucha.',
+    notes: 'Domowy ser w stylu Manchego, nie Queso Manchego DOP. Autentyczne Queso Manchego wymaga mleka owiec rasy Manchega i produkcji w określonym regionie. Dla tej wersji stosuj świeże, higieniczne mleko owcze. Dawki kultur i podpuszczki według etykiety. Sól licz od masy sera/skrzepu albo czasu solankowania, nie od litrów mleka.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 45, temp: 30, ink: 30, instruction: 'Podgrzej mleko owcze do 30–32°C. Dodaj kulturę dobraną do mleka i stylu, zgodnie z dawką producenta.' },
+      { title: 'Koagulacja', min: 40, temp: 31, ink: 31, instruction: 'Dodaj rozcieńczoną podpuszczkę. Pozostaw do zwartego skrzepu i czystego przełomu.' },
+      { title: 'Krojenie drobnego ziarna', min: 20, temp: 31, ink: 31, instruction: 'Pokrój stopniowo do ziaren wielkości ryżu lub małego grochu; odczekaj, aby ziarno się obkurczyło.' },
+      { title: 'Dogrzewanie i mieszanie', min: 30, temp: 40, ink: 40, instruction: 'Powoli dogrzej do około 40°C, delikatnie mieszając, aż ziarno stanie się sprężyste.' },
+      { title: 'Formowanie i prasowanie', min: 480, temp: 25, ink: 25, instruction: 'Przełóż do formy, prasuj stopniowo z obracaniem, aż ser będzie zwarty i dobrze odprowadzi serwatkę.' },
+      { title: 'Solankowanie i osuszanie', min: 1440, temp: 12, ink: 12, instruction: 'Solankuj w chłodzie; czas dobierz do wielkości kręgu (dla małych domowych form zwykle kilkanaście do 24 h). Następnie osusz.' },
+      { title: 'Dojrzewanie', min: 86400, temp: 11, ink: 11, instruction: 'Dojrzewaj w 10–12°C i około 80–85% RH, regularnie obracając. Wariant domowy prowadź co najmniej 2 miesiące; dłuższe dojrzewanie daje twardszy, bardziej wyrazisty ser.' }
+    ]
+  },
+  {
+    id: 139, category: 'Sery twarde', name: 'Cantal-style – francuski ser prasowany',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 2.3, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura mezofilna; sól niejodowana 1,8–2,5% masy rozdrobnionego skrzepu.',
+    notes: 'Domowy wariant Cantal, nie Cantal AOP. Charakterystyczne jest wstępne odciskanie i dojrzewanie masy skrzepu, jej ponowne rozdrobnienie, solenie w masie i prasowanie. Nie przeliczaj soli na litry mleka: zważ skrzep po rozdrobnieniu i zastosuj 1,8–2,5% jego masy. Dawkę kultury i podpuszczki dostosuj do preparatu.',
+    stages: [
+      { title: 'Podgrzanie i kultura', min: 30, temp: 32, ink: 32, instruction: 'Podgrzej mleko do około 32°C, dodaj kulturę mezofilną zgodnie z etykietą i pozostaw do dojrzewania.' },
+      { title: 'Koagulacja', min: 60, temp: 32, ink: 32, instruction: 'Dodaj podpuszczkę w dawce producenta; celuj w skrzep odpowiedni do krojenia, nie kieruj się wyłącznie zegarem.' },
+      { title: 'Krojenie i mieszanie', min: 30, temp: 32, ink: 32, instruction: 'Pokrój w kostkę około 1–1,5 cm, mieszaj 20–30 minut, aż ziarno zacznie oddawać serwatkę.' },
+      { title: 'Wstępne odciskanie', min: 60, temp: 32, ink: 32, instruction: 'Odlej większość serwatki i wstępnie scal skrzep pod lekkim, stopniowo zwiększanym naciskiem. Utrzymuj masę ciepłą, około 27–32°C.' },
+      { title: 'Dojrzewanie masy skrzepu', min: 720, temp: 25, ink: 25, instruction: 'Po odciskaniu pokrój masę na bloki i pozostaw na kilka godzin, zwykle do następnego dnia, w kontrolowanej temperaturze. Kontroluj zakwaszenie i zapach.' },
+      { title: 'Mielenie i solenie', min: 20, temp: 25, ink: 25, instruction: 'Rozdrobnij masę na kawałki 2–3 cm. Dodaj 1,8–2,5% soli w stosunku do masy skrzepu i dokładnie wymieszaj.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Umieść w formie i prasuj stopniowo, obracając kilkukrotnie. Nacisk dostosuj do średnicy formy i odpływu serwatki.' },
+      { title: 'Dojrzewanie', min: 259200, temp: 12, ink: 12, instruction: 'Dojrzewaj w około 10–13°C i 80–85% RH przez 3–9 miesięcy. Regularnie obracaj i szczotkuj skórkę.' }
+    ]
+  },
+  {
+    id: 140, category: 'Sery twarde', name: 'Appenzeller-style – szwajcarski ser z pielęgnowaną skórką',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3.3, caPerL: 0.15, saltPerL: 0,
+    extra: 'Kultura termofilna lub mieszana; solanka do solenia i późniejszej pielęgnacji skórki. Mieszanka do mycia skórki według bezpiecznej, sprawdzonej receptury.',
+    notes: 'Domowy wariant Appenzeller-style, nie Appenzeller® pochodzący z chronionego regionu. Oryginalny ser jest regularnie nacierany specjalną solanką ziołową; jej oryginalna receptura jest chroniona tajemnicą. Nie stosuj przypadkowych mieszanek ziół ani alkoholu. Przygotuj czystą solankę pielęgnacyjną o znanym składzie, przechowuj ją chłodno i higienicznie. Dawki kultur i podpuszczki według etykiety.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 60, temp: 32, ink: 32, instruction: 'Podgrzej mleko do 32°C, dodaj kulturę termofilną lub mieszaną zgodnie z instrukcją producenta.' },
+      { title: 'Koagulacja', min: 45, temp: 32, ink: 32, instruction: 'Dodaj rozcieńczoną podpuszczkę i pozostaw do uzyskania zwartego skrzepu.' },
+      { title: 'Krojenie i osiadanie', min: 20, temp: 32, ink: 32, instruction: 'Pokrój skrzep w kostkę około 1 cm, odczekaj kilka minut i delikatnie mieszaj.' },
+      { title: 'Dogrzewanie ziarna', min: 40, temp: 45, ink: 45, instruction: 'Powoli dogrzej do około 45°C, mieszając do uzyskania sprężystego, średnio suchego ziarna.' },
+      { title: 'Formowanie i prasowanie', min: 720, temp: 25, ink: 25, instruction: 'Przełóż do formy i prasuj stopniowo, obracając kilka razy. Dąż do zamknięcia powierzchni.' },
+      { title: 'Solankowanie i osuszanie', min: 1440, temp: 12, ink: 12, instruction: 'Solankuj w schłodzonej solance; czas dobierz do masy i grubości kręgu. Osusz do powstania suchej powierzchni.' },
+      { title: 'Dojrzewanie i mycie skórki', min: 129600, temp: 12, ink: 12, instruction: 'Dojrzewaj w 10–13°C i około 90–95% RH przez 3–6 miesięcy. Obracaj i regularnie przecieraj skórkę czystą, lekko soloną solanką pielęgnacyjną.' }
+    ]
   }
 ];
 
+var RECIPE_AUDIT_NOTICES = {
+  1: 'AUDYT: Koryciński jest serem podpuszczkowym dojrzewającym, a nie typowym serem miękkim. Przenieś go do kategorii serów twardych/półtwardych. Dawki soli i CaCl₂ muszą być określone według masy sera i etykiety preparatu.',
+  2: 'AUDYT: Gouda wymaga sterowania zakwaszeniem i płukaniem ziarna. Solenie odbywa się w solance; kalkulator nie może traktować 0 g soli jako braku solenia. Czas solanki dobierz do masy i geometrii kręgu.',
+  115: 'AUDYT: Tomme jest zwykle serem półtwardym/firm, nie zawsze twardym. Receptura ma orientacyjny etap dojrzewania; kontroluj pH, wilgotność i skórkę. Sól licz z masy sera lub solanki.',
+  116: 'AUDYT: Edam – płukanie ziarna i solanka są kluczowe. Czas prasowania i solankowania zależy od wielkości formy; nie używaj stałego czasu bez kontroli masy i odpływu serwatki.',
+  117: 'AUDYT: Raclette nie jest automatycznie serem maziowym. Pielęgnacja skórki wymaga kontrolowanej kultury powierzchniowej i higienicznej solanki; bez nich prowadź czystą skórkę.',
+  118: 'AUDYT: Cheddar wymaga kontroli pH podczas cheddaryzacji i mielenia. Sól dodawaj jako procent masy skrzepu po zmieleniu, a nie jako g/L mleka. Prasowanie stopniowe; dojrzewanie 3 miesiące to młody wariant.',
+  119: 'AUDYT: Grana wymaga bardzo drobnego ziarna, wysokiego dogrzania i długiego dojrzewania. Solankowanie musi być proporcjonalne do masy i grubości kręgu. Wariant domowy nie jest Grana Padano ani Parmigiano Reggiano.',
+  120: 'AUDYT: Emmental wymaga kultury propionowej, kontrolowanego ciepłego dojrzewania i późniejszego chłodzenia. Oczka nie są gwarantowane; kontroluj pH, temperaturę i wilgotność.',
+  127: 'AUDYT: Derby jest serem półtwardym. Kontroluj zakwaszenie i wilgotność ziarna; prasowanie przez noc nie zastępuje kontroli odpływu serwatki. Sól określaj według masy skrzepu.',
+  128: 'AUDYT: Red Leicester wykorzystuje technikę zbliżoną do Cheddara. Annatto dawkuj według koncentracji barwnika. Sól licz jako procent masy skrzepu; kontroluj pH cheddaryzacji.',
+  134: 'AUDYT: Parmigiano-style: oryginał wymaga określonego mleka i procesu, a wariant domowy jest tylko inspiracją. Sprawdź odtłuszczenie mleka, pH, bardzo drobne ziarno, temperaturę dogrzania i czas solanki.',
+  135: 'AUDYT: Pecorino Romano-style wymaga mleka owczego. Nie wpisuj uniwersalnej dawki CaCl₂; dla mleka owczego nie jest standardowo konieczny. Sól i czas solanki dobierz do masy/formatu sera.',
+  136: 'AUDYT: Asiago d’Allevo jest długo dojrzewającym serem, a nie świeżym Asiago Pressato. Receptura domowa nie jest DOP. Doprecyzuj pH końcowe, sól względem masy i pielęgnację skórki.',
+  137: 'AUDYT: Gruyère-style – receptura domowa. Dogrzanie do 45–46°C i długie dojrzewanie wymagają dokładnego pomiaru temperatury, pH i wilgotności; kultura propionowa jest opcjonalna i zmienia profil oczek.',
+  138: 'AUDYT: Manchego-style – używaj mleka owczego. Nazwa Queso Manchego DOP dotyczy określonego regionu i rasy owiec. Sól dobieraj do masy kręgu lub parametrów solanki.',
+  139: 'AUDYT: Cantal-style – ważne jest dojrzewanie i ponowne mielenie skrzepu oraz solenie w masie. Zważ skrzep przed soleniem i zastosuj 1,8–2,5% jego masy; nie przeliczaj soli na litry mleka.',
+  140: 'AUDYT: Appenzeller-style – oryginalna mieszanka ziołowa jest tajemnicą producentów. Nie używaj niezweryfikowanych mieszanek do skórki; zachowaj higienę solanki i kontroluj wilgotność.'
+};
 var recipes = DEFAULT_RECIPES;
 try {
   var savedRec = localStorage.getItem('inkbird_cheese_recipes');
@@ -1794,6 +1874,7 @@ try {
         else if (!existing.category && defaultRecipe.category) existing.category = defaultRecipe.category;
       });
       recipes.forEach(function(item) {
+        if (!item.auditNotice && RECIPE_AUDIT_NOTICES[item.id]) item.auditNotice = RECIPE_AUDIT_NOTICES[item.id];
         if (!item.category) item.category = Number(item.id) === 2 ? 'Sery twarde' : 'Sery miękkie';
         if (Number(item.id) === 103) item.category = 'Włoskie zwarowe';
       });
@@ -2275,6 +2356,8 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
     }).join('');
 
     return '<div class="stage-item" style="background:#fff; margin-bottom:12px;">' +
+      (r.auditNotice ? '<div style="padding:9px 10px;margin:0 0 9px;border-left:4px solid #c28a32;background:var(--accent-bg);border-radius:8px;font-size:11px;line-height:1.45;"><strong>Kontrola technologiczna</strong><br>' + recipeEscape(r.auditNotice) + '</div>' : '') +
+      '<div style="font-size:10px;color:var(--muted);margin:0 0 8px;">Dawki kultur, podpuszczki i CaCl₂ są orientacyjne: stosuj instrukcję producenta konkretnego preparatu. Sól dobieraj do masy sera/skrzepu lub parametrów solanki, jeśli receptura tak wskazuje.</div>' +
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
         '<strong style="font-size:15px;">' + r.name + '</strong>' + (r.category ? '<span class="pill" style="margin-left:6px;">' + recipeEscape(r.category) + '</span>' : '') +
         '<div style="display:flex; gap:4px;">' +
