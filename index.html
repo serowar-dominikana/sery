@@ -1758,7 +1758,7 @@ function normalizeRecipeSearchText(value) {
   return String(value == null ? '' : value)
     .toLocaleLowerCase('pl')
     .normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/ł/g, 'l')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
@@ -1795,8 +1795,8 @@ function recipeMatchesSearch(recipe, query) {
   );
   if (searchable.indexOf(query) !== -1) return true;
 
-  var words = searchable.split(/\\s+/).filter(Boolean);
-  var terms = query.split(/\\s+/).filter(Boolean);
+  var words = searchable.split(/\s+/).filter(Boolean);
+  var terms = query.split(/\s+/).filter(Boolean);
   return terms.every(function(term) {
     return words.some(function(word) {
       if (word.indexOf(term) === 0 || term.indexOf(word) === 0) return true;
