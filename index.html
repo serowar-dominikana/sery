@@ -1199,7 +1199,6 @@ function toggleTimer() {
         btn.textContent = '▶ Start';
         btn.className = 'btn-success';
         if (timerAlertSettings.soundEnabled) playBeep(3);
-        if (timerAlertSettings.voiceEnabled) speakPolish('Etap warzenia zakończony.');
         var endBanner = document.getElementById('alertBanner');
         if (endBanner) {
           endBanner.textContent = '✅ ETAP ZAKOŃCZONY! Sprawdź temperaturę wsadu.';
@@ -1209,16 +1208,30 @@ function toggleTimer() {
           var activeRecipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
           var autoNext = !!activeRecipeRun.autoNext;
           if (autoNext && activeRecipe && activeRecipeRun.stageIndex < activeRecipe.stages.length - 1) {
-            alert('Etap zakończony. Za chwilę rozpocznie się kolejny etap receptury.');
-            advanceRecipeStage(true);
-          } else {
-            alert('Etap zakończony. Sprawdź wsad i temperaturę, a następnie zatwierdź przejście do kolejnego etapu.');
-            if (autoNext && activeRecipe && activeRecipeRun.stageIndex === activeRecipe.stages.length - 1) {
-              advanceRecipeStage(false);
+            if (endBanner) {
+              endBanner.textContent = '✅ ETAP ZAKOŃCZONY — uruchamiam następny etap receptury.';
+              endBanner.style.display = 'block';
             }
+            advanceRecipeStage(true);
+          } else if (autoNext && activeRecipe && activeRecipeRun.stageIndex === activeRecipe.stages.length - 1) {
+            if (endBanner) {
+              endBanner.textContent = '🏁 OSTATNI ETAP ZAKOŃCZONY — warzenie zakończone.';
+              endBanner.style.display = 'block';
+            }
+            advanceRecipeStage(false);
+          } else {
+            if (endBanner) {
+              endBanner.textContent = '✅ ETAP ZAKOŃCZONY. Sprawdź temperaturę i skrzep. W prowadzeniu warzenia zatwierdź przejście do kolejnego etapu.';
+              endBanner.style.display = 'block';
+            }
+            if (timerAlertSettings.voiceEnabled) speakPolish('Etap zakończony. Sprawdź wsad i temperaturę.');
           }
         } else {
-          alert('Etap zakończony! Osiągnięto zaplanowany czas. Sprawdź temperaturę wsadu przed dalszym działaniem.');
+          if (endBanner) {
+            endBanner.textContent = '✅ CZAS MINĄŁ. Sprawdź temperaturę wsadu przed dalszym działaniem.';
+            endBanner.style.display = 'block';
+          }
+          if (timerAlertSettings.voiceEnabled) speakPolish('Czas etapu minął. Sprawdź temperaturę wsadu.');
         }
       }
     }, 1000);
