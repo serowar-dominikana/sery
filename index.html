@@ -834,6 +834,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
         <label for="recipeSearch">Szukaj sera w bazie</label>
         <input id="recipeSearch" type="search" placeholder="Wpisz nazwę, np. mozzarella, cheddar…" oninput="renderRecipes()" />
+        <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
         <div id="recipeCategoryFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
       </div>
@@ -2182,13 +2183,16 @@ function saveNewRecipe() {
   if (!name) return alert('Wpisz nazwę sera.');
   var baseVol = Number(document.getElementById('recBaseVol').value);
   if (!Number.isFinite(baseVol) || baseVol <= 0) return alert('Bazowa ilość mleka musi być większa od zera.');
+  var cultureDose = document.getElementById('recCultPerL').value === '' ? 0 : Number(document.getElementById('recCultPerL').value);
+  var rennetDose = document.getElementById('recRennetPerL').value === '' ? 0 : Number(document.getElementById('recRennetPerL').value);
+  if (!Number.isFinite(cultureDose) || cultureDose < 0 || !Number.isFinite(rennetDose) || rennetDose < 0) return alert('Dawki kultur i podpuszczki muszą być liczbami nieujemnymi.');
   var newRec = {
     id: Date.now(),
     name: name,
     category: document.getElementById('recCategory').value,
     baseVol: baseVol,
-    cultPerL: parseFloat(document.getElementById('recCultPerL').value) || 0.1,
-    rennetPerL: parseFloat(document.getElementById('recRennetPerL').value) || 4,
+    cultPerL: cultureDose,
+    rennetPerL: rennetDose,
     caPerL: Math.max(0, parseFloat(document.getElementById('recCaPerL').value) || 0),
     saltPerL: Math.max(0, parseFloat(document.getElementById('recSaltPerL').value) || 0),
     qualityStatus: 'requires-trial', phTarget: document.getElementById('recPhTarget').value.trim(), personalNotes: '',
@@ -2628,7 +2632,9 @@ function renderRecipes() {
   var badge = document.getElementById('recipeMilkBadge');
   var list = document.getElementById('recipesList');
   if (!list) return;
-  var currVol = parseFloat(volumeInput ? volumeInput.value : '6') || 6;
+  var recipeVolInput = document.getElementById('recipeTargetVol');
+  var recipeVol = recipeVolInput ? Number(recipeVolInput.value) : NaN;
+  var currVol = Number.isFinite(recipeVol) && recipeVol > 0 ? recipeVol : (parseFloat(volumeInput ? volumeInput.value : '6') || 6);
   if (badge) badge.textContent = currVol;
   var safeRecipes = Array.isArray(recipes) ? recipes.filter(function(r) {
     return r && typeof r === 'object';
