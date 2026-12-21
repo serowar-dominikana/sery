@@ -3365,6 +3365,7 @@ renderAging();
 clearProductionForm();
 ['prodMilk','prodYield'].forEach(function(id) { document.getElementById(id).addEventListener('input', updateProductionYieldPreview); });
 renderProductionJournal();
+updateBackupReminder();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
