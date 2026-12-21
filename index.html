@@ -1656,7 +1656,128 @@ var DEFAULT_RECIPES = [
       { title: 'Osuszanie i dojrzewanie', min: 129600, temp: 11, ink: 11, instruction: 'Osusz 2–5 dni, zabezpiecz powłoką lub naturalną skórką. Dojrzewaj orientacyjnie 3–6 miesięcy w 10–12°C, regularnie obracając.' }
     ]
   }
-
+,
+  {
+    id: 129, category: 'Sery włoskie', name: 'Fior di Latte – świeża mozzarella z mleka krowiego',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Solanka 8–10%; kultura termofilna do pasta filata; CaCl₂ tylko do mleka pasteryzowanego, według etykiety.',
+    notes: 'Domowy wariant Fior di Latte. To świeży ser pasta filata; nie jest to chroniona Mozzarella di Bufala Campana DOP. Kluczowy jest pomiar pH skrzepu: rozciąganie zwykle rozpoczyna się w zakresie około 5,2–5,3. Nie kieruj się samym czasem. Mleko UHT się nie nadaje. Dawkę kultury, podpuszczki i CaCl₂ dopasuj do preparatu.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 15, temp: ั่ง35, ink: 35, instruction: 'Podgrzej 10 l mleka do 35°C. Dodaj kulturę termofilną, uwodnij i dokładnie, spokojnie wymieszaj.' },
+      { title: 'Dojrzewanie mleka', min: 30, temp: 35, ink: 35, instruction: 'Utrzymuj 35°C przez około 30 minut. Przy mleku pasteryzowanym dodaj rozcieńczony CaCl₂ zgodnie z etykietą.' },
+      { title: 'Koagulacja', min: 40, temp: 35, ink: 35, instruction: 'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko i pozostaw do czystego przełomu, zwykle 30–45 minut.' },
+      { title: 'Krojenie i osiadanie', min: 20, temp: 35, ink: 35, instruction: 'Pokrój skrzep w kostkę około 2 cm, odczekaj 5 minut, a następnie delikatnie mieszaj.' },
+      { title: 'Zakwaszanie skrzepu', min: 180, temp: 35, ink: 35, instruction: 'Pozostaw skrzep pod serwatką, kontrolując pH co 30–45 minut. Czas jest orientacyjny; rozciągaj dopiero, gdy próbka w gorącej wodzie daje elastyczne włókna, zwykle przy pH około 5,2–5,3.' },
+      { title: 'Rozciąganie i formowanie', min: 20, temp: 80, ink: 80, instruction: 'Pokrój skrzep, zalej wodą 75–80°C i rozciągaj delikatnie do uzyskania gładkiej, błyszczącej masy. Uformuj kule.' },
+      { title: 'Chłodzenie i solenie', min: 30, temp: 10, ink: 10, instruction: 'Schłodź kule w zimnej wodzie, następnie umieść w solance 8–10% na czas zależny od wielkości. Przechowuj w lodówce i spożyj świeże.' }
+    ]
+  },
+  {
+    id: 130, category: 'Sery włoskie', name: 'Scamorza – ser pasta filata krótko dojrzewający',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Solanka 18–20%; opcjonalnie naturalne wędzenie po osuszeniu. Kultura termofilna.',
+    notes: 'Domowy wariant Scamorzy, czyli sera z rodziny pasta filata o mniejszej wilgotności niż świeża mozzarella. Zakwaszenie skrzepu i próba rozciągania są ważniejsze niż czas. Dojrzewaj w kontrolowanych warunkach; wędzenie wykonuj dopiero po osuszeniu powierzchni.',
+    stages: [
+      { title: 'Podgrzanie i kultura', min: 30, temp: 35, ink: 35, instruction: 'Podgrzej mleko do 35°C, dodaj kulturę termofilną i pozostaw do dojrzewania.' },
+      { title: 'Koagulacja', min: 40, temp: 35, ink: 35, instruction: 'Dodaj CaCl₂, jeśli jest potrzebny, oraz podpuszczkę. Pozostaw do uzyskania czystego przełomu.' },
+      { title: 'Krojenie i osuszanie ziarna', min: 35, temp: 38, ink: 38, instruction: 'Pokrój skrzep w kostkę 1–1,5 cm. Delikatnie mieszaj i dogrzej do 38°C, aż ziarno stanie się sprężyste.' },
+      { title: 'Zakwaszanie pod serwatką', min: 180, temp: 35, ink: 35, instruction: 'Pozostaw ziarno pod serwatką i kontroluj pH. Rozpocznij rozciąganie po uzyskaniu odpowiedniej elastyczności, zwykle przy pH około 5,2–5,3.' },
+      { title: 'Rozciąganie i formowanie', min: 20, temp: 78, ink: 78, instruction: 'Rozciągnij skrzep w wodzie 75–80°C. Uformuj charakterystyczne gruszki i zawiąż szyjkę.' },
+      { title: 'Solanka i osuszanie', min: 1440, temp: 10, ink: 10, instruction: 'Schłodź, sol w solance 18–20% odpowiednio do wielkości. Osusz powierzchnię przez 1–2 dni.' },
+      { title: 'Dojrzewanie', min: 20160, temp: 12, ink: 12, instruction: 'Dojrzewaj około 1–3 tygodni w 10–12°C i wilgotności około 80–85%, obracając codziennie. Wędzenie jest opcjonalne.' }
+    ]
+  },
+  {
+    id: 131, category: 'Sery włoskie', name: 'Provolone – dojrzewający ser pasta filata',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Solanka 18–20%; opcjonalnie lipaza według zaleceń producenta; kultura termofilna.',
+    notes: 'Domowy wariant Provolone. Ser rozciągany i dojrzewający. Wersja łagodna dojrzewa krócej, pikantna dłużej; aromat zależy m.in. od mleka, kultury i ewentualnej lipazy. Kontroluj pH skrzepu przed rozciąganiem. Nie używaj mleka UHT.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 30, temp: 36, ink: 36, instruction: 'Podgrzej mleko do 36°C. Dodaj kulturę termofilną, a opcjonalną lipazę przygotuj zgodnie z instrukcją producenta.' },
+      { title: 'Koagulacja', min: 45, temp: 36, ink: 36, instruction: 'Dodaj CaCl₂, jeśli wymagany, oraz rozcieńczoną podpuszczkę. Pozostaw do czystego przełomu.' },
+      { title: 'Krojenie i dogrzewanie', min: 40, temp: 42, ink: 42, instruction: 'Pokrój skrzep w kostkę 1–1,5 cm. Mieszaj delikatnie i stopniowo dogrzej do 42°C.' },
+      { title: 'Zakwaszanie skrzepu', min: 240, temp: 36, ink: 36, instruction: 'Pozostaw skrzep pod serwatką. Sprawdzaj pH i próbę rozciągania co 30–45 minut; nie rozciągaj, dopóki skrzep nie osiągnie odpowiedniej elastyczności (orientacyjnie pH 5,2–5,3).' },
+      { title: 'Rozciąganie i formowanie', min: 25, temp: 80, ink: 80, instruction: 'Rozciągnij skrzep w wodzie 75–80°C, uformuj kulę lub gruszkę i wygładź powierzchnię.' },
+      { title: 'Solenie i osuszanie', min: 1440, temp: 10, ink: 10, instruction: 'Schłodź ser, sol w solance 18–20% zależnie od masy, a następnie osusz przez 1–2 dni.' },
+      { title: 'Dojrzewanie', min: 129600, temp: 12, ink: 12, instruction: 'Dojrzewaj orientacyjnie 3–6 miesięcy w 10–13°C i wilgotności 80–85%. Regularnie obracaj i kontroluj skórkę.' }
+    ]
+  },
+  {
+    id: 132, category: 'Sery włoskie', name: 'Caciocavallo – włoski ser w kształcie gruszki',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Solanka 18–20%; kultura mezofilna lub mieszana odpowiednia do pasta filata.',
+    notes: 'Domowy wariant Caciocavallo. To ser pasta filata formowany w gruszkę i dojrzewający w parach, zawieszony za szyjkę. Właściwe zakwaszenie skrzepu potwierdź pH i próbą rozciągania. Nie jest to produkt DOP.',
+    stages: [
+      { title: 'Podgrzanie mleka i kultura', min: 30, temp: 34, ink: 34, instruction: 'Podgrzej mleko do 34°C, dodaj kulturę odpowiednią do serów pasta filata i pozostaw do dojrzewania.' },
+      { title: 'Koagulacja', min: 45, temp: 34, ink: 34, instruction: 'Dodaj CaCl₂ w razie potrzeby oraz podpuszczkę. Pozostaw do uzyskania czystego przełomu.' },
+      { title: 'Krojenie i dogrzewanie', min: 40, temp: 40, ink: 40, instruction: 'Pokrój skrzep w kostkę 1–1,5 cm, mieszaj delikatnie i dogrzej do około 40°C.' },
+      { title: 'Zakwaszanie', min: 240, temp: 34, ink: 34, instruction: 'Pozostaw skrzep pod serwatką. Kontroluj pH; do rozciągania przejdź dopiero po uzyskaniu elastyczności, zwykle około pH 5,2–5,3.' },
+      { title: 'Rozciąganie i formowanie', min: 30, temp: 80, ink: 80, instruction: 'Rozciągnij skrzep w wodzie 75–80°C, uformuj gruszkę z wyraźną szyjką i schłodź w zimnej wodzie.' },
+      { title: 'Solenie i zawieszanie', min: 1440, temp: 10, ink: 10, instruction: 'Sol w solance 18–20% według masy. Po osuszeniu zwiąż szyjki i zawieś sery parami.' },
+      { title: 'Dojrzewanie', min: 86400, temp: 12, ink: 12, instruction: 'Dojrzewaj orientacyjnie 2–6 miesięcy w 10–13°C i wilgotności 80–85%. Obracaj i kontroluj powierzchnię.' }
+    ]
+  },
+  {
+    id: 133, category: 'Sery włoskie', name: 'Burrata – mozzarella z kremowym wnętrzem',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Nadzienie: śmietanka pasteryzowana 30–36% i paski mozzarelli (stracciatella); solanka do schłodzenia.',
+    notes: 'Burrata składa się z cienkiej osłonki z mozzarelli i kremowego nadzienia stracciatella (włókna mozzarelli ze śmietanką). Receptura wymaga wcześniejszego przygotowania skrzepu pasta filata. Produkt bardzo łatwo psujący się: utrzymuj higienę, użyj pasteryzowanej śmietanki i przechowuj w 0–4°C; spożyj najlepiej w ciągu 1–2 dni.',
+    stages: [
+      { title: 'Przygotowanie skrzepu', min: 60, temp: 35, ink: 35, instruction: 'Wykonaj etapy Fior di Latte: podgrzej mleko do 35°C, dodaj kulturę i podpuszczkę, uzyskaj skrzep i pokrój.' },
+      { title: 'Zakwaszanie i kontrola pH', min: 180, temp: 35, ink: 35, instruction: 'Pozostaw skrzep pod serwatką. Kontroluj pH; rozciągaj po uzyskaniu odpowiedniej elastyczności, zwykle około 5,2–5,3.' },
+      { title: 'Przygotowanie stracciatelli', min: 20, temp: 80, ink: 80, instruction: 'Część skrzepu rozciągnij w wodzie 75–80°C, uformuj cienkie pasma, schłodź i porwij na włókna. Wymieszaj z zimną pasteryzowaną śmietanką i solą.' },
+      { title: 'Formowanie sakiewek', min: 20, temp: 80, ink: 80, instruction: 'Z pozostałej mozzarelli uformuj cienkie płaty, ułóż w miseczce, napełnij stracciatellą i szczelnie zamknij.' },
+      { title: 'Chłodzenie i przechowywanie', min: 30, temp: 4, ink: 4, instruction: 'Schłodź w czystej zimnej solance lub wodzie. Przechowuj w lodówce 0–4°C i spożyj najlepiej w ciągu 1–2 dni.' }
+    ]
+  },
+  {
+    id: 134, category: 'Sery twarde', name: 'Parmigiano-style – twardy ser typu parmezan',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Solanka nasycona; mleko krowie częściowo odtłuszczone; kultura termofilna. Drobne ziarno skrzepu.',
+    notes: 'Domowy ser inspirowany technologią serów typu grana, nie Parmigiano Reggiano DOP. Oryginalny Parmigiano Reggiano ma określone pochodzenie, surowe mleko i minimum 12 miesięcy dojrzewania. Wariant domowy wykonuj z mleka odpowiedniego do serowarstwa; temperatury i pH kontroluj miernikiem. Dla twardej, kruchej struktury ważne są drobne ziarno, długie dogrzewanie i dobre odprowadzenie serwatki.',
+    stages: [
+      { title: 'Przygotowanie i kultura', min: 35, temp: 33, ink: 33, instruction: 'Użyj mleka pełnego lub częściowo odtłuszczonego. Podgrzej do 33°C, dodaj kulturę termofilną i dojrzewaj około 30 minut.' },
+      { title: 'Koagulacja', min: 35, temp: 33, ink: 33, instruction: 'Dodaj CaCl₂ tylko jeśli potrzebny oraz podpuszczkę. Pozostaw do czystego przełomu.' },
+      { title: 'Krojenie na drobne ziarno', min: 20, temp: 33, ink: 33, instruction: 'Pokrój skrzep najpierw w kostkę, następnie rozdrobnij do ziaren wielkości ryżu. Mieszaj ostrożnie, aby nie rozpylić ziarna.' },
+      { title: 'Dogrzewanie ziarna', min: 45, temp: 55, ink: 55, instruction: 'Powoli dogrzej ziarno do 54–56°C, stale i delikatnie mieszając. Utrzymuj do uzyskania sprężystego, zwartego ziarna.' },
+      { title: 'Osiadanie i formowanie', min: 40, temp: 50, ink: 50, instruction: 'Pozwól ziarnu osiąść pod serwatką. Zbierz masę, przełóż do formy wyłożonej chustą i rozpocznij prasowanie.' },
+      { title: 'Prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Prasuj stopniowo, obracając ser i zwiększając nacisk. Kontynuuj do zamknięcia powierzchni i prawidłowego odpływu serwatki.' },
+      { title: 'Solenie w solance', min: 1440, temp: 12, ink: 12, instruction: 'Sól w solance nasyconej; czas dobierz do masy i wysokości kręgu. Po soleniu dokładnie osusz powierzchnię.' },
+      { title: 'Dojrzewanie', min: 518400, temp: 12, ink: 12, instruction: 'Dojrzewaj minimum 6 miesięcy, a dla bardziej wyrazistego profilu 12 miesięcy lub dłużej, w 10–13°C i wilgotności około 80–85%. Regularnie obracaj.' }
+    ]
+  },
+  {
+    id: 135, category: 'Sery twarde', name: 'Pecorino Romano-style – twardy ser owczy',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0, saltPerL: 0,
+    extra: 'Mleko owcze; kultura termofilna; podpuszczka zwierzęca lub mikrobiologiczna według preferencji; solanka.',
+    notes: 'Domowy wariant inspirowany Pecorino Romano. Oryginalny ser DOP powstaje wyłącznie z mleka owczego z określonego obszaru i według ścisłej specyfikacji. W domu użyj świeżego, higienicznego mleka owczego. Ser jest twardy i wyrazisty; wersja do tarcia wymaga dłuższego dojrzewania. Dawki kultur i podpuszczki dostosuj do koncentracji preparatu.',
+    stages: [
+      { title: 'Podgrzanie i kultura', min: 30, temp: 39, ink: 39, instruction: 'Podgrzej mleko owcze do 38–40°C. Dodaj kulturę termofilną i wymieszaj.' },
+      { title: 'Koagulacja', min: 35, temp: 39, ink: 39, instruction: 'Dodaj rozcieńczoną podpuszczkę i pozostaw do uzyskania mocnego skrzepu z czystym przełomem.' },
+      { title: 'Krojenie skrzepu', min: 20, temp: 39, ink: 39, instruction: 'Pokrój skrzep i rozdrobnij do małych ziaren wielkości ziarna pszenicy. Mieszaj delikatnie.' },
+      { title: 'Dogrzewanie', min: 25, temp: 46, ink: 46, instruction: 'Powoli dogrzej do około 45–46°C, mieszając do uzyskania zwartego, sprężystego ziarna.' },
+      { title: 'Osiadanie i formowanie', min: 30, temp: 40, ink: 40, instruction: 'Pozwól ziarnu osiąść, zbierz masę i przełóż do formy. Odwróć kilka razy, aby uzyskać równą powierzchnię.' },
+      { title: 'Prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Prasuj stopniowo przez kilka godzin lub przez noc, obracając i kontrolując odpływ serwatki.' },
+      { title: 'Solenie', min: 1440, temp: 12, ink: 12, instruction: 'Sol w solance, dobierając czas do masy i rozmiaru kręgu. Następnie osusz.' },
+      { title: 'Dojrzewanie', min: 345600, temp: 12, ink: 12, instruction: 'Dojrzewaj około 5–8 miesięcy jako ser stołowy lub dłużej jako ser do tarcia, w 10–13°C i wilgotności 80–85%. Obracaj regularnie.' }
+    ]
+  },
+  {
+    id: 136, category: 'Sery twarde', name: 'Asiago d’Allevo – dojrzewający ser alpejski',
+    baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
+    extra: 'Mleko krowie; kultura termofilna lub mieszana; solanka nasycona. Wariant d’Allevo, nie świeże Asiago Pressato.',
+    notes: 'Domowy wariant Asiago d’Allevo. W odróżnieniu od świeżego Asiago Pressato jest przeznaczony do dłuższego dojrzewania. Dla wersji bardziej kruchej zastosuj drobniejsze ziarno i dokładniejsze osuszenie. Nazwa DOP jest zastrzeżona dla sera spełniającego wymagania pochodzenia i specyfikacji.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 30, temp: 35, ink: 35, instruction: 'Podgrzej mleko do 35°C, dodaj kulturę termofilną lub odpowiednią mieszankę i pozostaw do dojrzewania.' },
+      { title: 'Koagulacja', min: 40, temp: 35, ink: 35, instruction: 'Dodaj CaCl₂ w razie potrzeby i podpuszczkę. Pozostaw do czystego przełomu.' },
+      { title: 'Krojenie skrzepu', min: 20, temp: 35, ink: 35, instruction: 'Pokrój skrzep w kostkę, następnie rozdrobnij do ziaren wielkości ryżu lub drobnej kukurydzy.' },
+      { title: 'Dogrzewanie i mieszanie', min: 40, temp: 46, ink: 46, instruction: 'Stopniowo dogrzej do 45–46°C, mieszając, aż ziarno będzie sprężyste i nie będzie się łatwo sklejać.' },
+      { title: 'Osiadanie i formowanie', min: 30, temp: 40, ink: 40, instruction: 'Pozwól ziarnu osiąść, odlej część serwatki i przełóż masę do formy wyłożonej chustą.' },
+      { title: 'Prasowanie', min: 720, temp: 20, ink: 20, instruction: 'Prasuj stopniowo, obracając ser i zwiększając nacisk do zamknięcia powierzchni.' },
+      { title: 'Solenie i osuszanie', min: 1440, temp: 12, ink: 12, instruction: 'Sol w solance nasyconej, czas dobierz do masy sera. Następnie osusz przez 2–4 dni.' },
+      { title: 'Dojrzewanie długie', min: 259200, temp: 12, ink: 12, instruction: 'Dojrzewaj co najmniej 6 miesięcy, a dla wersji Vecchio około 10–15 miesięcy, w 10–13°C i wilgotności 80–85%. Obracaj regularnie.' }
+    ]
+  }
 ];
 
 var recipes = DEFAULT_RECIPES;
@@ -2125,7 +2246,7 @@ function renderRecipes() {
   var safeRecipes = Array.isArray(recipes) ? recipes.filter(function(r) {
     return r && typeof r === 'object';
   }) : [];
-  var categories = ['Wszystkie','Sery miękkie','Sery twarde','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'];
+  var categories = ['Wszystkie','Sery miękkie','Sery twarde','Sery włoskie','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'];
   var filterBox = document.getElementById('recipeCategoryFilters');
   if (filterBox) filterBox.innerHTML = categories.map(function(c) {
     var active = selectedRecipeCategory === c;
