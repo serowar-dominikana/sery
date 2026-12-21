@@ -678,6 +678,54 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
       </button>
     </div>
 
+    <div class="section-heading" style="margin-top:24px;">
+      <span class="section-kicker">OSOBNE OBLICZENIA</span>
+      <h2>Kalkulator solanki i soli</h2>
+      <p>Przygotowanie solanki oraz orientacyjne solenie na sucho.</p>
+    </div>
+
+    <div class="card">
+      <h3>1. Przygotowanie solanki</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px;">Stężenie oznacza procent masowy gotowego roztworu: sól ÷ (woda + sól) × 100. Kalkulator uwzględnia masę wody i soli, nie traktuje procentu jako gramów na litr.</p>
+      <div class="grid-2">
+        <div><label for="brineWater">Ilość wody (l)</label><input id="brineWater" type="number" min="0.1" max="100" step="0.1" value="5" oninput="recalcBrine()" /></div>
+        <div><label for="brineTarget">Docelowe stężenie solanki (%)</label><input id="brineTarget" type="number" min="1" max="26" step="0.1" value="18" oninput="recalcBrine()" /></div>
+      </div>
+      <div class="result-box" aria-live="polite">
+        <div class="result-row"><span>Dodaj soli:</span><strong class="result-big" id="brineSaltNeeded">1 097.6 g</strong></div>
+        <div class="result-row"><span>Masa gotowej solanki:</span><strong id="brineTotalMass">6.10 kg</strong></div>
+      </div>
+      <div class="stage-item" style="margin-top:12px;">
+        <h3>2. Oblicz stężenie gotowej solanki</h3>
+        <div class="grid-2">
+          <div><label for="brineWaterActual">Woda (l)</label><input id="brineWaterActual" type="number" min="0.1" step="0.1" value="5" oninput="recalcBrine()" /></div>
+          <div><label for="brineSaltActual">Dodana sól (g)</label><input id="brineSaltActual" type="number" min="0" step="1" value="1098" oninput="recalcBrine()" /></div>
+        </div>
+        <div class="result-row"><span>Rzeczywiste stężenie:</span><strong id="brineActualPct">18.0%</strong></div>
+      </div>
+      <div class="stage-item" style="margin-top:12px;">
+        <h3>3. Sól do solenia na sucho</h3>
+        <div class="grid-2">
+          <div><label for="dryCheeseWeight">Masa sera / skrzepu (g)</label><input id="dryCheeseWeight" type="number" min="1" step="1" value="1000" oninput="recalcBrine()" /></div>
+          <div><label for="drySaltPct">Sól względem masy (%)</label><input id="drySaltPct" type="number" min="0" max="10" step="0.1" value="2" oninput="recalcBrine()" /></div>
+        </div>
+        <div class="result-row"><span>Ilość soli do odważenia:</span><strong class="result-big" id="drySaltNeeded">20 g</strong></div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:8px 0 0;">To procent dodawanej soli względem masy sera/skrzepu, a nie gwarantowana końcowa zawartość soli w gotowym serze. Stosuj wartość z receptury; przy soleniu skrzepu ważna jest jego masa po odsączeniu.</p>
+      </div>
+      <div class="stage-item" style="margin-top:12px;">
+        <h3>Parametry kąpieli solankowej</h3>
+        <div class="grid-2">
+          <div><label for="brineTemp">Temperatura solanki (°C)</label><input id="brineTemp" type="number" min="0" max="25" step="0.5" value="12" /></div>
+          <div><label for="brineTime">Planowany czas (godz.)</label><input id="brineTime" type="number" min="0.1" max="168" step="0.5" placeholder="Wpisz z receptury" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label for="brineCheeseWeight">Masa sera (kg)</label><input id="brineCheeseWeight" type="number" min="0.01" step="0.01" placeholder="np. 1.2" /></div>
+          <div><label for="brineThickness">Grubość sera (cm)</label><input id="brineThickness" type="number" min="0.1" step="0.1" placeholder="np. 8" /></div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.5;margin:9px 0 0;">Temperatura, masa i grubość pomagają opisać kąpiel, ale aplikacja nie wyznacza automatycznie czasu. Czas zależy również od kształtu, składu sera, stężenia solanki i technologii receptury. Używaj soli niejodowanej odpowiedniej do żywności. Solankę przygotuj z czystej wody i schłodź do temperatury wymaganej przez recepturę.</p>
+      </div>
+    </div>
+
   </section>
 
   <!-- ZAKŁADKA 2: MINUTNIK I RAMPA -->
@@ -1329,6 +1377,36 @@ function sendCalcToTimer() {
   document.getElementById('customSec').value = totalSec % 60;
   updateTimerUI();
   switchTab('timer');
+}
+
+function recalcBrine() {
+  var water = parseFloat(document.getElementById('brineWater').value);
+  var target = parseFloat(document.getElementById('brineTarget').value);
+  var saltOut = document.getElementById('brineSaltNeeded');
+  var massOut = document.getElementById('brineTotalMass');
+  if (isFinite(water) && water > 0 && isFinite(target) && target > 0 && target < 100) {
+    // 1 litr wody przyjmujemy orientacyjnie jako 1 kg; procent dotyczy masy całego roztworu.
+    var waterGrams = water * 1000;
+    var saltGrams = waterGrams * target / (100 - target);
+    saltOut.textContent = saltGrams.toLocaleString('pl-PL', {maximumFractionDigits:1}) + ' g';
+    massOut.textContent = ((waterGrams + saltGrams) / 1000).toLocaleString('pl-PL', {maximumFractionDigits:2}) + ' kg';
+  } else {
+    saltOut.textContent = '—';
+    massOut.textContent = '—';
+  }
+  var actualWater = parseFloat(document.getElementById('brineWaterActual').value);
+  var actualSalt = parseFloat(document.getElementById('brineSaltActual').value);
+  var actualOut = document.getElementById('brineActualPct');
+  if (isFinite(actualWater) && actualWater > 0 && isFinite(actualSalt) && actualSalt >= 0) {
+    var pct = actualSalt / (actualWater * 1000 + actualSalt) * 100;
+    actualOut.textContent = pct.toLocaleString('pl-PL', {maximumFractionDigits:2}) + '%';
+  } else actualOut.textContent = '—';
+  var cheeseWeight = parseFloat(document.getElementById('dryCheeseWeight').value);
+  var dryPct = parseFloat(document.getElementById('drySaltPct').value);
+  var dryOut = document.getElementById('drySaltNeeded');
+  if (isFinite(cheeseWeight) && cheeseWeight > 0 && isFinite(dryPct) && dryPct >= 0) {
+    dryOut.textContent = (cheeseWeight * dryPct / 100).toLocaleString('pl-PL', {maximumFractionDigits:1}) + ' g';
+  } else dryOut.textContent = '—';
 }
 
 // DZIENNIK RECEPTUR
@@ -3055,6 +3133,7 @@ applyTheme(localStorage.getItem('zibiTheme') || 'light');
 loadTimerAlertSettings();
 
 recalc();
+recalcBrine();
 renderRecipes();
 renderAging();
 clearProductionForm();
