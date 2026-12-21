@@ -2259,16 +2259,20 @@ function recipeQualityStatus(recipe) { return recipe && recipe.qualityStatus ===
 function recipeQualityLabel(recipe) { return recipeQualityStatus(recipe) === 'tested' ? 'Sprawdzona w praktyce' : 'Wymaga próby'; }
 function recipeAuditFindings(recipe) {
   var issues = [];
-  if (!(Number(recipe.baseVol) > 0)) issues.push('brak prawidłowej ilości bazowej mleka');
+  function missingNumber(value) {
+    return value == null || String(value).trim() === '' || !Number.isFinite(Number(value));
+  }
+  if (missingNumber(recipe.baseVol) || !(Number(recipe.baseVol) > 0)) issues.push('brak prawidłowej ilości bazowej mleka');
   [{key:'cultPerL',label:'kultur (g/l)'},{key:'rennetPerL',label:'podpuszczki (krople/l)'},{key:'caPerL',label:'CaCl₂ (ml/l)'},{key:'saltPerL',label:'soli (g/l)'}].forEach(function(d) {
-    if (!Object.prototype.hasOwnProperty.call(recipe,d.key) || !Number.isFinite(Number(recipe[d.key]))) issues.push('brak dawki '+d.label);
+    if (!Object.prototype.hasOwnProperty.call(recipe,d.key) || missingNumber(recipe[d.key])) issues.push('brak dawki '+d.label);
   });
   if (!Array.isArray(recipe.stages) || !recipe.stages.length) issues.push('brak etapów technologicznych');
   else recipe.stages.forEach(function(st,i) {
-    if (!st || !String(st.title || '').trim()) issues.push('etap '+(i+1)+': brak nazwy');
-    if (!(Number(st.min)>0)) issues.push('etap '+(i+1)+': brak czasu');
-    if (!Number.isFinite(Number(st.temp))) issues.push('etap '+(i+1)+': brak temperatury wsadu');
-    if (!Number.isFinite(Number(st.ink))) issues.push('etap '+(i+1)+': brak nastawy regulatora');
+    var n=i+1;
+    if (!st || !String(st.title || '').trim()) issues.push('etap '+n+': brak nazwy');
+    if (!st || missingNumber(st.min) || !(Number(st.min)>0)) issues.push('etap '+n+': brak czasu');
+    if (!st || missingNumber(st.temp)) issues.push('etap '+n+': brak temperatury wsadu');
+    if (!st || missingNumber(st.ink)) issues.push('etap '+n+': brak nastawy regulatora');
   });
   if (recipe.phTarget == null || String(recipe.phTarget).trim()==='') issues.push('nie określono punktu kontrolnego pH');
   return issues;
