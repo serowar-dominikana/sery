@@ -191,7 +191,7 @@ body[data-theme="dark"] {
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding-top: 4px;
       padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 4px);
       z-index: 60;
@@ -848,6 +848,34 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
     </div>
   </section>
 
+  <!-- ZAKŁADKA: DZIENNIK PRODUKCJI -->
+  <section id="tab-production" class="tab-content">
+    <div class="card">
+      <h2>📋 Dziennik produkcji</h2>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">Zapisuj każdą wyprodukowaną partię. Wpisy pozostają na tym urządzeniu i są uwzględniane w kopii zapasowej.</p>
+      <div class="grid-2">
+        <div><label for="prodDate">Data produkcji</label><input type="date" id="prodDate" /></div>
+        <div><label for="prodBatch">Oznaczenie partii (opcjonalnie)</label><input type="text" id="prodBatch" placeholder="np. Gouda-07" /></div>
+      </div>
+      <div style="margin-top:8px;"><label for="prodCheese">Nazwa sera</label><input type="text" id="prodCheese" list="prodRecipeOptions" placeholder="Wpisz nazwę sera" /><datalist id="prodRecipeOptions"></datalist></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div><label for="prodMilk">Ilość mleka (l)</label><input type="number" id="prodMilk" min="0" step="0.1" placeholder="np. 10" /></div>
+        <div><label for="prodYield">Uzysk sera (g)</label><input type="number" id="prodYield" min="0" step="1" placeholder="np. 1200" /></div>
+      </div>
+      <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, pH, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
+      <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveProductionEntry()">💾 Zapisz partię</button>
+      <div id="prodEditHint" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;">Edytujesz istniejący wpis. Zapisz zmiany lub anuluj edycję.</div>
+      <button type="button" class="btn-outline btn-block btn-sm" id="prodCancelEdit" style="display:none;margin-top:6px;" onclick="cancelProductionEdit()">Anuluj edycję</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Historia partii</h2><span id="prodCount" class="pill">0 partii</span>
+      </div>
+      <input type="search" id="prodSearch" placeholder="Szukaj sera lub numeru partii..." oninput="renderProductionJournal()" style="margin:10px 0;" />
+      <div id="productionList"></div>
+    </div>
+  </section>
+
   <!-- ZAKŁADKA 4: DOJRZEWANIE SERÓW -->
   <section id="tab-aging" class="tab-content">
     <div class="card">
@@ -962,6 +990,9 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
   <button type="button" class="nav-btn-journal" onclick="switchTab('journal')">
     <span class="ico">📖</span>Przepisy
   </button>
+  <button type="button" class="nav-btn-production" onclick="switchTab('production')">
+    <span class="ico">📋</span>Produkcja
+  </button>
   <button type="button" class="nav-btn-aging" onclick="switchTab('aging')">
     <span class="ico">🧊</span>Dojrzewanie
   </button>
@@ -972,7 +1003,7 @@ function switchTab(id) {
   document.querySelectorAll('.tab-content').forEach(function(el) {
     el.classList.remove('active');
   });
-  document.querySelectorAll('.nav-btn-calc, .nav-btn-timer, .nav-btn-journal, .nav-btn-aging').forEach(function(btn) {
+  document.querySelectorAll('.nav-btn-calc, .nav-btn-timer, .nav-btn-journal, .nav-btn-production, .nav-btn-aging').forEach(function(btn) {
     btn.classList.remove('active');
   });
   var targetTab = document.getElementById('tab-' + id);
@@ -2552,6 +2583,126 @@ function saveVoiceSettings() {
   } catch (e) {}
 }
 
+
+var productionEntries = [];
+var editingProductionId = null;
+try {
+  var savedProduction = localStorage.getItem('zibi_production_journal');
+  if (savedProduction) {
+    var parsedProduction = JSON.parse(savedProduction);
+    if (Array.isArray(parsedProduction)) productionEntries = parsedProduction;
+  }
+} catch (e) {}
+
+function saveProductionStorage() {
+  try { localStorage.setItem('zibi_production_journal', JSON.stringify(productionEntries)); } catch (e) {}
+}
+
+function refreshProductionRecipeOptions() {
+  var options = document.getElementById('prodRecipeOptions');
+  if (!options) return;
+  options.innerHTML = (Array.isArray(recipes) ? recipes : []).map(function(r) {
+    return '<option value="' + agingEsc(r.name || '') + '"></option>';
+  }).join('');
+}
+
+function clearProductionForm() {
+  editingProductionId = null;
+  document.getElementById('prodDate').value = todayISO();
+  document.getElementById('prodBatch').value = '';
+  document.getElementById('prodCheese').value = '';
+  document.getElementById('prodMilk').value = '';
+  document.getElementById('prodYield').value = '';
+  document.getElementById('prodNotes').value = '';
+  document.getElementById('prodEditHint').style.display = 'none';
+  document.getElementById('prodCancelEdit').style.display = 'none';
+  document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz partię';
+}
+
+function saveProductionEntry() {
+  var cheese = document.getElementById('prodCheese').value.trim();
+  var milkText = document.getElementById('prodMilk').value;
+  var yieldText = document.getElementById('prodYield').value;
+  var milk = milkText === '' ? null : Number(milkText);
+  var yieldGrams = yieldText === '' ? null : Number(yieldText);
+  if (!cheese) return alert('Wpisz nazwę sera.');
+  if (milk !== null && (!isFinite(milk) || milk <= 0)) return alert('Ilość mleka musi być większa od zera.');
+  if (yieldGrams !== null && (!isFinite(yieldGrams) || yieldGrams <= 0)) return alert('Uzysk sera musi być większy od zera.');
+  var entry = {
+    id: editingProductionId || Date.now(),
+    date: document.getElementById('prodDate').value || todayISO(),
+    batch: document.getElementById('prodBatch').value.trim(),
+    cheese: cheese,
+    milkLiters: milk,
+    yieldGrams: yieldGrams,
+    notes: document.getElementById('prodNotes').value.trim()
+  };
+  if (editingProductionId) {
+    var index = productionEntries.findIndex(function(x) { return x.id === editingProductionId; });
+    if (index >= 0) productionEntries[index] = entry;
+  } else {
+    productionEntries.unshift(entry);
+  }
+  productionEntries.sort(function(a,b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  saveProductionStorage();
+  clearProductionForm();
+  renderProductionJournal();
+}
+
+function editProductionEntry(id) {
+  var entry = productionEntries.find(function(x) { return x.id === id; });
+  if (!entry) return;
+  editingProductionId = id;
+  document.getElementById('prodDate').value = entry.date || todayISO();
+  document.getElementById('prodBatch').value = entry.batch || '';
+  document.getElementById('prodCheese').value = entry.cheese || '';
+  document.getElementById('prodMilk').value = entry.milkLiters == null ? '' : entry.milkLiters;
+  document.getElementById('prodYield').value = entry.yieldGrams == null ? '' : entry.yieldGrams;
+  document.getElementById('prodNotes').value = entry.notes || '';
+  document.getElementById('prodEditHint').style.display = 'block';
+  document.getElementById('prodCancelEdit').style.display = 'block';
+  document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz zmiany';
+  document.getElementById('tab-production').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function cancelProductionEdit() {
+  clearProductionForm();
+}
+
+function deleteProductionEntry(id) {
+  if (!confirm('Usunąć ten wpis z dziennika produkcji?')) return;
+  productionEntries = productionEntries.filter(function(x) { return x.id !== id; });
+  saveProductionStorage();
+  if (editingProductionId === id) clearProductionForm();
+  renderProductionJournal();
+}
+
+function renderProductionJournal() {
+  var list = document.getElementById('productionList');
+  if (!list) return;
+  refreshProductionRecipeOptions();
+  var query = (document.getElementById('prodSearch') ? document.getElementById('prodSearch').value : '').trim().toLocaleLowerCase('pl');
+  var entries = productionEntries.filter(function(e) {
+    return !query || [e.cheese,e.batch,e.notes].join(' ').toLocaleLowerCase('pl').indexOf(query) !== -1;
+  }).slice().sort(function(a,b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  var count = document.getElementById('prodCount');
+  if (count) count.textContent = productionEntries.length + (productionEntries.length === 1 ? ' partia' : ' partii');
+  if (!entries.length) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:12px 0 0;">' + (productionEntries.length ? 'Brak wyników wyszukiwania.' : 'Nie ma jeszcze zapisanych partii. Dodaj pierwszą partię powyżej.') + '</p>';
+    return;
+  }
+  list.innerHTML = entries.map(function(e) {
+    return '<article class="stage-item" style="margin-top:10px;">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">' +
+        '<div><strong>' + agingEsc(e.cheese || 'Ser bez nazwy') + '</strong><div style="font-size:11px;color:var(--muted);margin-top:3px;">' + agingEsc(e.date || '') + (e.batch ? ' · Partia: ' + agingEsc(e.batch) : '') + '</div></div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-outline btn-sm" onclick="editProductionEntry(' + Number(e.id) + ')">✎ Edytuj</button><button type="button" class="btn-danger btn-sm" onclick="deleteProductionEntry(' + Number(e.id) + ')">Usuń</button></div>' +
+      '</div>' +
+      '<div style="font-size:12px;margin-top:8px;">' + (e.milkLiters != null ? 'Mleko: <strong>' + agingEsc(e.milkLiters) + ' l</strong>' : '') + (e.milkLiters != null && e.yieldGrams != null ? ' · ' : '') + (e.yieldGrams != null ? 'Uzysk: <strong>' + agingEsc(e.yieldGrams) + ' g</strong>' : '') + '</div>' +
+      (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
+    '</article>';
+  }).join('');
+}
+
 var agingBatches = [];
 try {
   var savedAging = localStorage.getItem('inkbird_cheese_aging');
@@ -2835,7 +2986,8 @@ function exportAllData() {
     version: 4,
     exportedAt: todayISO(),
     recipes: recipes,
-    agingBatches: agingBatches
+    agingBatches: agingBatches,
+    productionEntries: productionEntries
   };
   var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   var a = document.createElement('a');
@@ -2867,7 +3019,12 @@ function importAllData(e) {
           saveAgingStorage();
           renderAging();
         }
-        alert('Zaimportowano pełną kopię (przepisy + dziennik dojrzewania)!');
+        if (Array.isArray(imported.productionEntries)) {
+          productionEntries = imported.productionEntries;
+          saveProductionStorage();
+          renderProductionJournal();
+        }
+        alert('Zaimportowano pełną kopię (przepisy + dojrzewalnia + dziennik produkcji)!');
       }
     } catch (err) { alert('Nieprawidłowy plik JSON.'); }
   };
@@ -2900,6 +3057,8 @@ loadTimerAlertSettings();
 recalc();
 renderRecipes();
 renderAging();
+clearProductionForm();
+renderProductionJournal();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
