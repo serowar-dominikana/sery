@@ -464,7 +464,34 @@ body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-them
 @media (min-width:621px) and (max-width:760px) { .quick-action { grid-template-columns:30px 1fr; padding:9px; } .quick-action small { display:none; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 
- </style>
+ 
+    /* Recipe actions: wrap cleanly on narrow screens without horizontal page scrolling. */
+    .recipe-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .recipe-actions .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 8px;
+      white-space: normal;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .recipe-actions .btn-sm span { overflow-wrap: anywhere; }
+    @media (max-width: 520px) {
+      .recipe-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .recipe-actions .btn-sm { font-size: 12px; }
+    }
+</style>
 </head>
 <body>
 
@@ -2385,12 +2412,12 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
       '<div style="font-size:10px;color:var(--muted);margin:0 0 8px;">Dawki kultur, podpuszczki i CaCl₂ są orientacyjne: stosuj instrukcję producenta konkretnego preparatu. Sól dobieraj do masy sera/skrzepu lub parametrów solanki, jeśli receptura tak wskazuje.</div>' +
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
         '<strong style="font-size:15px;">' + r.name + '</strong>' + (r.category ? '<span class="pill" style="margin-left:6px;">' + recipeEscape(r.category) + '</span>' : '') +
-        '<div style="display:flex; gap:4px;">' +
-          '<button type="button" class="btn-success btn-sm" onclick="beginRecipeRun(' + r.id + ')">▶ Prowadź warzenie</button>' +
-          '<button type="button" class="btn-primary btn-sm" onclick="editRecipe(' + r.id + ')">✎ Edytuj</button>' +
-          '<button type="button" class="btn-primary btn-sm" onclick="applyRecipeToCalculator(' + r.id + ')">Użyj dawek</button>' +
-          '<button type="button" class="btn-info btn-sm" onclick="sendRecipeToAging(' + r.id + ')">🧊 Dojrzewaj</button>' +
-          '<button type="button" class="btn-outline btn-sm" onclick="deleteRecipe(' + r.id + ')">Usuń</button>' +
+        '<div class="recipe-actions">' +
+          '<button type="button" class="btn-success btn-sm" aria-label="Prowadź warzenie" title="Prowadź warzenie" onclick="beginRecipeRun(' + r.id + ')">▶ <span>Prowadź warzenie</span></button>' +
+          '<button type="button" class="btn-primary btn-sm" aria-label="Edytuj recepturę" title="Edytuj recepturę" onclick="editRecipe(' + r.id + ')">✎ <span>Edytuj</span></button>' +
+          '<button type="button" class="btn-primary btn-sm" aria-label="Użyj dawek w kalkulatorze" title="Użyj dawek" onclick="applyRecipeToCalculator(' + r.id + ')">⚖ <span>Użyj dawek</span></button>' +
+          '<button type="button" class="btn-info btn-sm" aria-label="Dodaj do dojrzewalni" title="Dojrzewaj" onclick="sendRecipeToAging(' + r.id + ')">🧊 <span>Dojrzewaj</span></button>' +
+          '<button type="button" class="btn-outline btn-sm" aria-label="Usuń recepturę" title="Usuń recepturę" onclick="deleteRecipe(' + r.id + ')">🗑 <span>Usuń</span></button>' +
         '</div>' +
       '</div>' +
       '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Receptura bazowa: ' + (Number(r.baseVol) || 10) + ' l mleka · przeliczenie dla bieżącej ilości: ' + currVol + ' l (współczynnik ×' + (currVol / (Number(r.baseVol) || 10)).toFixed(2) + ')</div>' +
