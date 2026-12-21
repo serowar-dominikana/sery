@@ -478,7 +478,6 @@ body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-them
     </div>
     <button type="button" id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Zmień motyw">🌙</button>
   </div>
-  <div class="header-device"><span class="device-dot"></span> ISV-200W · kąpiel wodna · garnek 25 × 20 cm</div>
 </header>
 
 <main>
@@ -660,13 +659,23 @@ body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-them
       <h2>Alerty dźwiękowe i przypomnienie o mieszaniu</h2>
       <div class="grid-2" style="align-items:end;">
         <div>
-          <label>Przypomnienie co (min, 0 = wył.)</label>
-          <input type="number" id="stirInterval" value="2" min="0" max="60" />
+          <label for="stirInterval">Przypomnienie co (min, 0 = wył.)</label>
+          <input type="number" id="stirInterval" value="2" min="0" max="60" step="1" onchange="saveTimerAlertSettings()" />
         </div>
-        <button type="button" class="btn-outline" onclick="playBeep(2)">🔊 Testuj dźwięk</button>
+        <button type="button" class="btn-outline" onclick="testTimerAlert()">🔊 Testuj alarm</button>
       </div>
-      <p style="font-size:11px; color:var(--muted); margin:8px 0 0;">
-        Na iPhonie wyłącz boczny przełącznik wyciszenia i kliknij „Testuj dźwięk” przed startem, aby odblokować dźwięk w Safari.
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:13px;">
+          <input type="checkbox" id="stirSoundEnabled" checked style="width:20px;min-height:20px;margin:0;" onchange="saveTimerAlertSettings()" />
+          Alarm dźwiękowy
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:13px;">
+          <input type="checkbox" id="stirVoiceEnabled" checked style="width:20px;min-height:20px;margin:0;" onchange="saveTimerAlertSettings()" />
+          Komunikat głosowy „Czas zamieszać skrzep”
+        </label>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.45;">
+        Ustawienia są zapamiętywane na tym urządzeniu. Przed rozpoczęciem warzenia użyj testu alarmu, aby zezwolić iPhone’owi na odtwarzanie dźwięku.
       </p>
     </div>
   </section>
@@ -1022,6 +1031,48 @@ var totalSec = 750;
 var remainingSec = 750;
 var timerInterval = null;
 var rampConfig = null;
+var timerAlertSettings = { stirInterval: 2, soundEnabled: true, voiceEnabled: true };
+
+try {
+  var savedTimerAlerts = localStorage.getItem('zibi_timer_alert_settings');
+  if (savedTimerAlerts) {
+    var parsedTimerAlerts = JSON.parse(savedTimerAlerts);
+    if (parsedTimerAlerts && typeof parsedTimerAlerts === 'object') {
+      timerAlertSettings.stirInterval = Math.max(0, Math.min(60, parseInt(parsedTimerAlerts.stirInterval, 10) || 0));
+      timerAlertSettings.soundEnabled = parsedTimerAlerts.soundEnabled !== false;
+      timerAlertSettings.voiceEnabled = parsedTimerAlerts.voiceEnabled !== false;
+    }
+  }
+} catch (e) {}
+
+function loadTimerAlertSettings() {
+  var intervalInput = document.getElementById('stirInterval');
+  var soundInput = document.getElementById('stirSoundEnabled');
+  var voiceInput = document.getElementById('stirVoiceEnabled');
+  if (intervalInput) intervalInput.value = timerAlertSettings.stirInterval;
+  if (soundInput) soundInput.checked = timerAlertSettings.soundEnabled;
+  if (voiceInput) voiceInput.checked = timerAlertSettings.voiceEnabled;
+}
+
+function saveTimerAlertSettings() {
+  var intervalInput = document.getElementById('stirInterval');
+  var soundInput = document.getElementById('stirSoundEnabled');
+  var voiceInput = document.getElementById('stirVoiceEnabled');
+  if (intervalInput) {
+    var value = parseInt(intervalInput.value, 10);
+    timerAlertSettings.stirInterval = Number.isFinite(value) ? Math.max(0, Math.min(60, value)) : 0;
+    intervalInput.value = timerAlertSettings.stirInterval;
+  }
+  if (soundInput) timerAlertSettings.soundEnabled = soundInput.checked;
+  if (voiceInput) timerAlertSettings.voiceEnabled = voiceInput.checked;
+  try { localStorage.setItem('zibi_timer_alert_settings', JSON.stringify(timerAlertSettings)); } catch (e) {}
+}
+
+function testTimerAlert() {
+  saveTimerAlertSettings();
+  playBeep(3);
+  if (timerAlertSettings.voiceEnabled) speakPolish('Test alarmu ZIBI. Czas zamieszać skrzep.');
+}
 
 function formatClock(sec) {
   var m = Math.floor(sec / 60);
@@ -1054,19 +1105,28 @@ function toggleTimer() {
         remainingSec--;
         updateTimerUI();
         var elapsed = totalSec - remainingSec;
-        var stirMin = parseInt(document.getElementById('stirInterval').value) || 0;
+        var stirMin = timerAlertSettings.stirInterval;
         if (stirMin > 0 && elapsed > 0 && remainingSec > 0 && elapsed % (stirMin * 60) === 0) {
-          playBeep(2);
-          speakPolish('Czas zamieszać skrzep.');
-          document.getElementById('alertBanner').style.display = 'block';
+          if (timerAlertSettings.soundEnabled) playBeep(3);
+          if (timerAlertSettings.voiceEnabled) speakPolish('Czas zamieszać skrzep.');
+          var stirBanner = document.getElementById('alertBanner');
+          if (stirBanner) {
+            stirBanner.textContent = '🔔 CZAS ZAMIESZAĆ SKRZEP! (Dotknij, aby zamknąć)';
+            stirBanner.style.display = 'block';
+          }
         }
       } else {
         clearInterval(timerInterval);
         timerInterval = null;
         btn.textContent = '▶ Start';
         btn.className = 'btn-success';
-        playBeep(3);
-        speakPolish('Etap warzenia zakończony.');
+        if (timerAlertSettings.soundEnabled) playBeep(3);
+        if (timerAlertSettings.voiceEnabled) speakPolish('Etap warzenia zakończony.');
+        var endBanner = document.getElementById('alertBanner');
+        if (endBanner) {
+          endBanner.textContent = '✅ ETAP ZAKOŃCZONY! Sprawdź temperaturę wsadu.';
+          endBanner.style.display = 'block';
+        }
         if (activeRecipeRun) {
           var activeRecipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
           var autoNext = !!activeRecipeRun.autoNext;
@@ -1982,7 +2042,6 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
         '<div style="display:flex; gap:4px;">' +
           '<button type="button" class="btn-success btn-sm" onclick="beginRecipeRun(' + r.id + ')">▶ Prowadź warzenie</button>' +
           '<button type="button" class="btn-primary btn-sm" onclick="editRecipe(' + r.id + ')">✎ Edytuj</button>' +
-          '<button type="button" class="btn-outline btn-sm" onclick="duplicateRecipe(' + r.id + ')">⧉ Kopiuj</button>' +
           '<button type="button" class="btn-primary btn-sm" onclick="applyRecipeToCalculator(' + r.id + ')">Użyj dawek</button>' +
           '<button type="button" class="btn-info btn-sm" onclick="sendRecipeToAging(' + r.id + ')">🧊 Dojrzewaj</button>' +
           '<button type="button" class="btn-outline btn-sm" onclick="deleteRecipe(' + r.id + ')">Usuń</button>' +
@@ -2377,6 +2436,7 @@ window.toggleTheme = function() {
 
 
 applyTheme(localStorage.getItem('zibiTheme') || 'light');
+loadTimerAlertSettings();
 
 recalc();
 renderRecipes();
