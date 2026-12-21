@@ -1858,6 +1858,30 @@ var RECIPE_AUDIT_NOTICES = {
   137: 'AUDYT: Gruyère-style – receptura domowa. Dogrzanie do 45–46°C i długie dojrzewanie wymagają dokładnego pomiaru temperatury, pH i wilgotności; kultura propionowa jest opcjonalna i zmienia profil oczek.',
   138: 'AUDYT: Manchego-style – używaj mleka owczego. Nazwa Queso Manchego DOP dotyczy określonego regionu i rasy owiec. Sól dobieraj do masy kręgu lub parametrów solanki.',
   139: 'AUDYT: Cantal-style – ważne jest dojrzewanie i ponowne mielenie skrzepu oraz solenie w masie. Zważ skrzep przed soleniem i zastosuj 1,8–2,5% jego masy; nie przeliczaj soli na litry mleka.',
+  101: 'AUDYT: Fromage blanc jest świeżym serem kulturowym. Długość koagulacji zależy od aktywności kultury i pH; odsączaj w chłodzie i szybko schłodź gotowy produkt.',
+  102: 'AUDYT: Queso Blanco jest koagulowany kwasem. Nie stosuj stałej objętości octu jako normy: dodawaj stopniowo do uzyskania skrzepu i wyraźnego oddzielenia serwatki.',
+  103: 'AUDYT: To wariant z pełnego mleka, a nie klasyczna ricotta z serwatki. Kwas dodawaj do reakcji, nie według sztywnej dawki; produkt szybko schłodź.',
+  104: 'AUDYT: Paneer jest serem kwasowo-termicznym. Ilość kwasu zależy od mleka; zakończ dodawanie po oddzieleniu serwatki. Czas prasowania decyduje o wilgotności.',
+  105: 'AUDYT: Cream cheese – kultura i podpuszczka zależą od preparatu. Koagulację prowadź do właściwej kwasowości i konsystencji, a odsączanie wyłącznie w chłodzie.',
+  106: 'AUDYT: Chèvre frais – używaj kultury odpowiedniej do mleka koziego. Delikatnego skrzepu nie tnij drobno; gotowy ser szybko schłodź.',
+  107: 'AUDYT: Mascarpone jest śmietanką koagulowaną kwasem, nie klasycznym serem podpuszczkowym. Kwas dodawaj kroplami; kontroluj temperaturę i konsystencję.',
+  108: 'AUDYT: Twaróg kulturowy powinien być prowadzony do docelowej kwasowości, orientacyjnie pH około 4,6–4,8 przed krojeniem/ogrzewaniem. Czas 15 h jest tylko orientacyjny.',
+  109: 'AUDYT: Ten przepis jest świeżym serem typu feta. Solankowanie 8–10% i 2 h nie oznacza długiej trwałości; przechowuj w 0–4°C i traktuj jako produkt świeży.',
+  110: 'AUDYT: To świeży wariant inspirowany Neufchâtel, a nie tradycyjny dojrzewający ser z pleśnią. Nie oczekuj typowej skórki ani profilu dojrzewania.',
+  111: 'AUDYT: Serek z ziołami jest produktem świeżym. Dodawaj tylko dokładnie umyte i osuszone zioła do schłodzonej masy; przechowuj w lodówce.',
+  113: 'AUDYT: Ricotta z serwatki wymaga świeżej serwatki i stopniowego zakwaszania na gorąco. Nie dodawaj kwasu według sztywnej dawki; szybko schłodź produkt.',
+  114: 'AUDYT: Camembert wymaga kultur powierzchniowych przeznaczonych do żywności, kontroli pH, wilgotności i czystości komory. Nie spożywaj sera z nietypową, barwną lub śluzowatą pleśnią.',
+  121: 'AUDYT: Gervais to świeży, delikatny serek. Koagulację prowadź do uzyskania skrzepu, a odsączanie wykonuj w lodówce; dawki kultur i podpuszczki według etykiety.',
+  122: 'AUDYT: Ta receptura jest domowym, świeżym wariantem Bondon, nie pełnym tradycyjnym procesem dojrzewania. Nie łącz jej z długim dojrzewaniem bez osobnego, kontrolowanego planu.',
+  123: 'AUDYT: Chhena jest serem kwasowo-termicznym. Kwas dodawaj małymi porcjami do wyraźnego oddzielenia skrzepu; nie prasuj mocno i szybko schłodź.',
+  124: 'AUDYT: Queso Fresco jest produktem świeżym. Dawka kultury jest opcjonalna i zależy od wybranego procesu; po wyrobie przechowuj w 0–4°C.',
+  125: 'AUDYT: Cottage cheese drobnoziarnisty – kontroluj zakwaszenie skrzepu przed krojeniem i nie przekraczaj temperatury dogrzewania, aby nie przesuszyć ziarna. Produkt świeży.',
+  126: 'AUDYT: Cottage cheese wielkoziarnisty – większe ziarno wymaga delikatnego mieszania i łagodnego dogrzewania. Po płukaniu i zaprawieniu szybko schłodź.',
+  129: 'AUDYT: Fior di Latte – rozciąganie potwierdź próbą w gorącej wodzie i pomiarem pH; zakres około 5,2–5,3 jest orientacyjny i zależy od mleka/kultury. Schłodź szybko.',
+  130: 'AUDYT: Scamorza – przed rozciąganiem potwierdź pH i elastyczność próbki. Solanka 18–20% wymaga dopasowania czasu do wielkości sera; dojrzewanie kontroluj pod kątem niepożądanej pleśni.',
+  131: 'AUDYT: Provolone – nie traktuj czasu zakwaszania jako celu. Rozciągaj dopiero po uzyskaniu właściwego pH i testu rozciągania; czas dojrzewania zależy od wielkości i stylu.',
+  132: 'AUDYT: Caciocavallo – kontroluj pH przed rozciąganiem, temperaturę wody i szybkie schłodzenie. Zawieszanie wymaga mocnego, równego zamknięcia szyjki sera.',
+  133: 'AUDYT: Burrata jest produktem wysokiego ryzyka ze względu na wilgotne nadzienie ze śmietanką. Używaj pasteryzowanej śmietanki, zachowaj ścisłą higienę i przechowuj w 0–4°C; spożyj bardzo szybko.',
   140: 'AUDYT: Appenzeller-style – oryginalna mieszanka ziołowa jest tajemnicą producentów. Nie używaj niezweryfikowanych mieszanek do skórki; zachowaj higienę solanki i kontroluj wilgotność.'
 };
 var recipes = DEFAULT_RECIPES;
@@ -1875,6 +1899,7 @@ try {
       });
       recipes.forEach(function(item) {
         if (!item.auditNotice && RECIPE_AUDIT_NOTICES[item.id]) item.auditNotice = RECIPE_AUDIT_NOTICES[item.id];
+        if (Number(item.id) === 1 && item.category === 'Sery miękkie') item.category = 'Sery twarde';
         if (!item.category) item.category = Number(item.id) === 2 ? 'Sery twarde' : 'Sery miękkie';
         if (Number(item.id) === 103) item.category = 'Włoskie zwarowe';
       });
