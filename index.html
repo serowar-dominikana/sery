@@ -1199,7 +1199,6 @@ function toggleTimer() {
         btn.textContent = '▶ Start';
         btn.className = 'btn-success';
         if (timerAlertSettings.soundEnabled) playBeep(3);
-        if (timerAlertSettings.voiceEnabled) speakPolish('Etap warzenia zakończony.');
         var endBanner = document.getElementById('alertBanner');
         if (endBanner) {
           endBanner.textContent = '✅ ETAP ZAKOŃCZONY! Sprawdź temperaturę wsadu.';
@@ -1232,6 +1231,7 @@ function toggleTimer() {
             endBanner.textContent = '✅ CZAS MINĄŁ. Sprawdź temperaturę wsadu przed dalszym działaniem.';
             endBanner.style.display = 'block';
           }
+          if (timerAlertSettings.voiceEnabled) speakPolish('Czas etapu minął. Sprawdź temperaturę wsadu.');
         }
       }
     }, 1000);
