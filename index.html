@@ -462,6 +462,23 @@ body[data-theme="dark"] .card h2,body[data-theme="dark"] .card h3,body[data-them
   nav.bottom-nav button { min-height:58px; font-size:10px; padding:6px 1px; }
 }
 @media (min-width:621px) and (max-width:760px) { .quick-action { grid-template-columns:30px 1fr; padding:9px; } .quick-action small { display:none; } }
+/* Czytelność ekranu minutnika w trybie ciemnym */
+body[data-theme="dark"] .timer-display {
+  background: #263b43 !important;
+  color: #f5f8f7 !important;
+  border: 1px solid #526b73;
+}
+body[data-theme="dark"] .timer-display #activeStageName {
+  color: #d3e2e5 !important;
+}
+body[data-theme="dark"] .timer-display .timer-meta {
+  color: #e4eeee !important;
+  border-top-color: #607780 !important;
+}
+body[data-theme="dark"] .timer-display .timer-meta strong {
+  color: #ffd166 !important;
+}
+
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 
  
@@ -1082,8 +1099,8 @@ function recalc() {
   document.getElementById('resRennet').textContent = drops + ' kropli (' + ml.toFixed(2) + ' ml)';
   document.getElementById('resCa').textContent = caMl.toFixed(2) + ' ml';
   document.getElementById('resSalt').textContent = saltG.toFixed(1) + ' g';
-  notice.textContent = 'Woda w kąpieli: ' + bathVol.toFixed(1) + ' l. Nastawa jest wartością orientacyjną: ' + tEnd.toFixed(1) + '°C (cel wsadu) + ' + bathOffset.toFixed(1) + '°C (Twoja korekta). Nie jest to automatyczny model bezwładności cieplnej.';
-  notice.style.color = 'var(--muted)';
+  notice.textContent = '';
+  notice.style.display = 'none';
   if (sendButton) sendButton.disabled = false;
   return res;
 }
