@@ -2285,6 +2285,57 @@ function updateRecipePersonalNotes(id,value) {
   var r=recipes.find(function(x){return String(x.id)===String(id);});
   if(r){r.personalNotes=value;saveToStorage();}
 }
+// RAPORT TECHNOLOGICZNY — generowany z danych zapisanych w recepturze.
+function recipeReportHtml(recipe) {
+  var findings = recipeAuditFindings(recipe);
+  var stages = Array.isArray(recipe.stages) ? recipe.stages.filter(function(st){return st && typeof st === 'object';}) : [];
+  var status = recipeQualityStatus(recipe);
+  var doseRows = [
+    ['Kultura', recipe.cultPerL, 'g/l'],
+    ['Podpuszczka', recipe.rennetPerL, 'krople/l'],
+    ['CaCl₂', recipe.caPerL, 'ml/l'],
+    ['Sól', recipe.saltPerL, 'g/l']
+  ].map(function(row) {
+    var present = row[1] != null && String(row[1]).trim() !== '' && Number.isFinite(Number(row[1]));
+    return '<div class="result-row"><span>'+row[0]+'</span><strong>'+(present ? recipeEscape(row[1])+' '+row[2] : 'brak danych')+'</strong></div>';
+  }).join('');
+  var stageRows = stages.map(function(st,i) {
+    var validTime = Number(st.min)>0;
+    var validTemp = st.temp != null && String(st.temp).trim() !== '' && Number.isFinite(Number(st.temp));
+    var validInk = st.ink != null && String(st.ink).trim() !== '' && Number.isFinite(Number(st.ink));
+    return '<div class="stage-item" style="margin:6px 0;padding:9px;">'+
+      '<strong>'+(i+1)+'. '+recipeEscape(st.title || 'Etap bez nazwy')+'</strong>'+
+      '<div style="font-size:12px;margin-top:4px;">Czas: '+(validTime?recipeEscape(st.min)+' min':'brak')+
+      ' · Temperatura wsadu: '+(validTemp?recipeEscape(st.temp)+'°C':'brak')+
+      ' · Nastawa regulatora: '+(validInk?recipeEscape(st.ink)+'°C':'brak')+'</div>'+
+      (st.instruction?'<div style="font-size:12px;margin-top:4px;">'+recipeEscape(st.instruction)+'</div>':'<div style="font-size:11px;color:var(--muted);margin-top:4px;">Brak opisu czynności dla tego etapu.</div>')+
+      '</div>';
+  }).join('');
+  var recommendations = findings.length ? findings.map(function(x){return '<li>'+recipeEscape(x)+'</li>';}).join('') :
+    '<li>Automatyczna kontrola podstawowych pól nie wykryła braków.</li>';
+  if (!recipe.auditNotice) recommendations += '<li>Brak dodatkowej, indywidualnej uwagi technologicznej przypisanej do tej receptury.</li>';
+  return '<details class="recipe-report" style="margin:10px 0;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card);">'+
+    '<summary style="font-weight:750;cursor:pointer;">📋 Raport technologiczny receptury</summary>'+
+    '<div style="font-size:12px;line-height:1.5;margin-top:10px;">'+
+      '<h3 style="margin:8px 0;">'+recipeEscape(recipe.name)+'</h3>'+
+      '<div><strong>Status praktyczny:</strong> '+recipeQualityLabel(recipe)+'</div>'+
+      '<div><strong>Grupa:</strong> '+recipeEscape(recipe.category || 'nie określono')+'</div>'+
+      '<div><strong>Baza receptury:</strong> '+(Number(recipe.baseVol)>0?recipeEscape(recipe.baseVol)+' l mleka':'brak prawidłowej wartości')+'</div>'+
+      '<div style="margin-top:8px;"><strong>Kontrola kompletności:</strong> '+(findings.length?'<span class="pill pill-warn">'+findings.length+' pozycji do sprawdzenia</span>':'<span class="pill pill-ok">podstawowe pola uzupełnione</span>')+'</div>'+
+      '<ul style="padding-left:19px;margin:6px 0;">'+recommendations+'</ul>'+
+      '<h4 style="margin:12px 0 5px;">Dawki bazowe — na 1 litr mleka</h4>'+doseRows+
+      '<h4 style="margin:12px 0 5px;">Punkt kontrolny pH</h4>'+
+      (recipe.phTarget && String(recipe.phTarget).trim()?'<div>Wpisany punkt kontrolny: <strong>'+recipeEscape(recipe.phTarget)+'</strong>. Zweryfikuj go z przebiegiem zakwaszania i charakterem sera.</div>':'<div>Nie podano punktu kontrolnego pH. Ustal go na podstawie technologii i pomiarów dla konkretnego sera.</div>')+
+      '<h4 style="margin:12px 0 5px;">Etapy technologiczne ('+stages.length+')</h4>'+
+      (stageRows || '<div>Brak etapów technologicznych.</div>')+
+      '<h4 style="margin:12px 0 5px;">Uwagi technologiczne</h4>'+
+      (recipe.auditNotice?'<div style="padding:9px;background:var(--accent-bg);border-radius:8px;">'+recipeEscape(recipe.auditNotice)+'</div>':'<div>Brak indywidualnej uwagi audytowej dla tej receptury.</div>')+
+      '<h4 style="margin:12px 0 5px;">Moje uwagi i wyniki prób</h4>'+
+      (recipe.personalNotes && String(recipe.personalNotes).trim()?'<div style="white-space:pre-wrap;">'+recipeEscape(recipe.personalNotes)+'</div>':'<div>Nie dodano jeszcze własnych uwag.</div>')+
+      '<p style="font-size:11px;color:var(--muted);margin-top:12px;">Raport jest kontrolą dokumentacji receptury, a nie potwierdzeniem bezpieczeństwa ani walidacją laboratoryjną. Status „Sprawdzona w praktyce” ustawiaj dopiero po własnej próbie i zapisaniu jej wyników.</p>'+
+    '</div></details>';
+}
+
 function recipeScaledDose(value,baseVol,targetVol,digits) {
   var n=Number(value)*targetVol; return Number.isFinite(n)?n.toFixed(digits):'—';
 }
@@ -2679,6 +2730,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
       '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><span class="pill '+(qualityStatus==='tested'?'pill-ok':'pill-warn')+'">'+(qualityStatus==='tested'?'✓ ':'⚗ ')+recipeQualityLabel(r)+'</span><span class="pill '+(auditFindings.length?'pill-warn':'pill-ok')+'">'+(auditFindings.length?'Kontrola: '+auditFindings.length+' uwag':'Kontrola podstawowych pól: OK')+'</span></div>' +
       (auditFindings.length ? '<details style="font-size:11px;margin:0 0 8px;"><summary>Brakujące / wymagające uzupełnienia dane</summary><ul style="margin:6px 0;padding-left:18px;">'+auditFindings.map(function(issue){return '<li>'+recipeEscape(issue)+'</li>';}).join('')+'</ul></details>' : '') +
       (r.auditNotice ? '<div style="padding:9px 10px;margin:0 0 9px;border-left:4px solid #c28a32;background:var(--accent-bg);border-radius:8px;font-size:11px;line-height:1.45;"><strong>Kontrola technologiczna</strong><br>' + recipeEscape(r.auditNotice) + '</div>' : '') +
+      recipeReportHtml(r) +
       '<div style="font-size:10px;color:var(--muted);margin:0 0 8px;">Dawki kultur, podpuszczki i CaCl₂ są orientacyjne: stosuj instrukcję producenta konkretnego preparatu. Sól dobieraj do masy sera/skrzepu lub parametrów solanki, jeśli receptura tak wskazuje.</div>' +
       '<div class="recipe-heading">' +
         '<strong style="font-size:15px;">' + recipeEscape(r.name) + '</strong>' + (r.category ? '<span class="pill">' + recipeEscape(r.category) + '</span>' : '') +
