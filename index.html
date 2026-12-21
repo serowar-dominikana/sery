@@ -1907,6 +1907,12 @@ try {
   }
 } catch (e) {}
 
+(Array.isArray(recipes) ? recipes : []).forEach(function(item) {
+  if (!item || typeof item !== 'object') return;
+  if (!item.auditNotice && RECIPE_AUDIT_NOTICES[item.id]) item.auditNotice = RECIPE_AUDIT_NOTICES[item.id];
+  if (Number(item.id) === 1 && item.category === 'Sery miękkie') item.category = 'Sery twarde';
+});
+
 if (recipes.length > 0) saveToStorage();
 
 var tempStages = [];
