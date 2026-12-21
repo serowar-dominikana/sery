@@ -834,6 +834,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
         <label for="recipeSearch">Szukaj sera w bazie</label>
         <input id="recipeSearch" type="search" placeholder="Wpisz nazwę, np. mozzarella, cheddar…" oninput="renderRecipes()" />
+        <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
         <div id="recipeCategoryFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
       </div>
@@ -897,6 +898,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
         </button>
       </div>
 
+      <div style="margin-top:8px;"><label for="recPhTarget">Punkt kontrolny pH (jeśli dotyczy, np. 5,2–5,3)</label><input type="text" id="recPhTarget" placeholder="Wpisz wartość lub zakres pH" /></div>
       <div style="margin-top:10px;">
         <label>Uwagi technologiczne / notatki z warzenia</label>
         <textarea id="recNotes" placeholder="Np. sposób krojenia skrzepu, czas ociekania, stężenie solanki..."></textarea>
@@ -2181,15 +2183,19 @@ function saveNewRecipe() {
   if (!name) return alert('Wpisz nazwę sera.');
   var baseVol = Number(document.getElementById('recBaseVol').value);
   if (!Number.isFinite(baseVol) || baseVol <= 0) return alert('Bazowa ilość mleka musi być większa od zera.');
+  var cultureDose = document.getElementById('recCultPerL').value === '' ? 0 : Number(document.getElementById('recCultPerL').value);
+  var rennetDose = document.getElementById('recRennetPerL').value === '' ? 0 : Number(document.getElementById('recRennetPerL').value);
+  if (!Number.isFinite(cultureDose) || cultureDose < 0 || !Number.isFinite(rennetDose) || rennetDose < 0) return alert('Dawki kultur i podpuszczki muszą być liczbami nieujemnymi.');
   var newRec = {
     id: Date.now(),
     name: name,
     category: document.getElementById('recCategory').value,
     baseVol: baseVol,
-    cultPerL: parseFloat(document.getElementById('recCultPerL').value) || 0.1,
-    rennetPerL: parseFloat(document.getElementById('recRennetPerL').value) || 4,
+    cultPerL: cultureDose,
+    rennetPerL: rennetDose,
     caPerL: Math.max(0, parseFloat(document.getElementById('recCaPerL').value) || 0),
     saltPerL: Math.max(0, parseFloat(document.getElementById('recSaltPerL').value) || 0),
+    qualityStatus: 'requires-trial', phTarget: document.getElementById('recPhTarget').value.trim(), personalNotes: '',
     extra: document.getElementById('recExtra').value.trim(),
     notes: document.getElementById('recNotes').value.trim(),
     stages: tempStages.length ? tempStages.slice() : [{ title: 'Warzenie główne', min: 30, temp: 33, ink: 35 }]
@@ -2203,6 +2209,7 @@ function saveNewRecipe() {
   document.getElementById('recCaPerL').value = '0';
   document.getElementById('recSaltPerL').value = '0';
   document.getElementById('recNotes').value = '';
+  document.getElementById('recPhTarget').value = '';
   renderRecipes();
 }
 
@@ -2247,6 +2254,41 @@ function recipeEscape(value) {
   });
 }
 
+// KONTROLA JAKOŚCI RECEPTUR — status domyślny jest ostrożny: wymaga próby.
+function recipeQualityStatus(recipe) { return recipe && recipe.qualityStatus === 'tested' ? 'tested' : 'requires-trial'; }
+function recipeQualityLabel(recipe) { return recipeQualityStatus(recipe) === 'tested' ? 'Sprawdzona w praktyce' : 'Wymaga próby'; }
+function recipeAuditFindings(recipe) {
+  var issues = [];
+  function missingNumber(value) {
+    return value == null || String(value).trim() === '' || !Number.isFinite(Number(value));
+  }
+  if (missingNumber(recipe.baseVol) || !(Number(recipe.baseVol) > 0)) issues.push('brak prawidłowej ilości bazowej mleka');
+  [{key:'cultPerL',label:'kultur (g/l)'},{key:'rennetPerL',label:'podpuszczki (krople/l)'},{key:'caPerL',label:'CaCl₂ (ml/l)'},{key:'saltPerL',label:'soli (g/l)'}].forEach(function(d) {
+    if (!Object.prototype.hasOwnProperty.call(recipe,d.key) || missingNumber(recipe[d.key])) issues.push('brak dawki '+d.label);
+  });
+  if (!Array.isArray(recipe.stages) || !recipe.stages.length) issues.push('brak etapów technologicznych');
+  else recipe.stages.forEach(function(st,i) {
+    var n=i+1;
+    if (!st || !String(st.title || '').trim()) issues.push('etap '+n+': brak nazwy');
+    if (!st || missingNumber(st.min) || !(Number(st.min)>0)) issues.push('etap '+n+': brak czasu');
+    if (!st || missingNumber(st.temp)) issues.push('etap '+n+': brak temperatury wsadu');
+    if (!st || missingNumber(st.ink)) issues.push('etap '+n+': brak nastawy regulatora');
+  });
+  if (recipe.phTarget == null || String(recipe.phTarget).trim()==='') issues.push('nie określono punktu kontrolnego pH');
+  return issues;
+}
+function updateRecipeQuality(id,value) {
+  var r=recipes.find(function(x){return String(x.id)===String(id);});
+  if(!r)return; r.qualityStatus=value==='tested'?'tested':'requires-trial'; saveToStorage(); renderRecipes();
+}
+function updateRecipePersonalNotes(id,value) {
+  var r=recipes.find(function(x){return String(x.id)===String(id);});
+  if(r){r.personalNotes=value;saveToStorage();}
+}
+function recipeScaledDose(value,baseVol,targetVol,digits) {
+  var n=Number(value)*targetVol; return Number.isFinite(n)?n.toFixed(digits):'—';
+}
+
 function duplicateRecipe(recId) {
   var r = recipes.find(function(x) { return x.id === recId; });
   if (!r) return;
@@ -2283,8 +2325,10 @@ function renderRecipeEditor(r) {
       '<div><label>Chlorek wapnia (ml/l)</label><input id="editRecCa" type="number" min="0" step="0.01" value="' + (Number(r.caPerL)||0) + '"></div>' +
       '<div><label>Sól (g/l)</label><input id="editRecSalt" type="number" min="0" step="0.1" value="' + (Number(r.saltPerL)||0) + '"></div>' +
     '</div>' +
+    '<div class="grid-2" style="margin-top:8px;"><div><label>Status receptury</label><select id="editRecQuality"><option value="requires-trial" '+(recipeQualityStatus(r)==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(recipeQualityStatus(r)==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div><div><label>Punkt kontrolny pH (opcjonalnie)</label><input id="editRecPH" value="'+recipeEscape(r.phTarget||'')+'" placeholder="np. 5,2–5,3"></div></div>' +
     '<label style="margin-top:6px;">Dodatkowe składniki</label><input id="editRecExtra" value="' + recipeEscape(r.extra || '') + '">' +
     '<label style="margin-top:6px;">Notatki technologiczne</label><textarea id="editRecNotes">' + recipeEscape(r.notes || '') + '</textarea>' +
+    '<label style="margin-top:6px;">Moje uwagi do receptury</label><textarea id="editRecPersonalNotes" placeholder="Własne obserwacje, korekty i wyniki prób">'+recipeEscape(r.personalNotes||'')+'</textarea>' +
     '<h4>Etapy receptury</h4><div id="editStagesList"></div>' +
     '<div class="grid-2" style="margin-top:8px;"><input id="editStageTitle" placeholder="Nazwa nowego etapu"><input id="editStageMin" type="number" min="1" value="15" placeholder="Czas (min)"></div>' +
     '<div class="grid-2" style="margin-top:6px;"><input id="editStageTemp" type="number" step="0.5" value="33" placeholder="Temp. wsadu"><input id="editStageInk" type="number" step="0.5" value="35" placeholder="Nastawa Inkbird"></div>' +
@@ -2367,6 +2411,9 @@ function saveEditedRecipe() {
   r.rennetPerL = Math.max(0, Number(document.getElementById('editRecRennet').value)||0);
   r.caPerL = Math.max(0, Number(document.getElementById('editRecCa').value)||0);
   r.saltPerL = Math.max(0, Number(document.getElementById('editRecSalt').value)||0);
+  r.qualityStatus = document.getElementById('editRecQuality').value;
+  r.phTarget = document.getElementById('editRecPH').value.trim();
+  r.personalNotes = document.getElementById('editRecPersonalNotes').value;
   r.extra = document.getElementById('editRecExtra').value.trim();
   r.notes = document.getElementById('editRecNotes').value.trim();
   r.stages = JSON.parse(JSON.stringify(editingStages));
@@ -2589,7 +2636,9 @@ function renderRecipes() {
   var badge = document.getElementById('recipeMilkBadge');
   var list = document.getElementById('recipesList');
   if (!list) return;
-  var currVol = parseFloat(volumeInput ? volumeInput.value : '6') || 6;
+  var recipeVolInput = document.getElementById('recipeTargetVol');
+  var recipeVol = recipeVolInput ? Number(recipeVolInput.value) : NaN;
+  var currVol = Number.isFinite(recipeVol) && recipeVol > 0 ? recipeVol : (parseFloat(volumeInput ? volumeInput.value : '6') || 6);
   if (badge) badge.textContent = currVol;
   var safeRecipes = Array.isArray(recipes) ? recipes.filter(function(r) {
     return r && typeof r === 'object';
@@ -2610,11 +2659,15 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
   var count = document.getElementById('recipeCount');
   if (count) count.textContent = 'Widoczne: ' + visibleRecipes.length + ' z ' + safeRecipes.length + ' receptur. Wybierz ser z listy poniżej.';
   list.innerHTML = visibleRecipes.map(function(r) {
-    var cult = (currVol * r.cultPerL).toFixed(2);
-    var drops = Math.round(currVol * r.rennetPerL);
+    var baseVol = Number(r.baseVol)>0 ? Number(r.baseVol) : 10;
+    var targetVol = currVol;
+    var cult = recipeScaledDose(r.cultPerL,baseVol,targetVol,2);
+    var drops = Math.round(targetVol * Number(r.rennetPerL || 0));
     var ml = (drops / 20).toFixed(2);
-    var caMl = (currVol * (Number(r.caPerL) || 0)).toFixed(2);
-    var saltG = (currVol * (Number(r.saltPerL) || 0)).toFixed(1);
+    var caMl = recipeScaledDose(r.caPerL||0,baseVol,targetVol,2);
+    var saltG = recipeScaledDose(r.saltPerL||0,baseVol,targetVol,1);
+    var qualityStatus = recipeQualityStatus(r);
+    var auditFindings = recipeAuditFindings(r);
    var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).filter(function(st) { return st && typeof st === 'object'; }).map(function(st, i) {
       return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
         '<span>' + (i + 1) + '. ' + st.title + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
@@ -2623,6 +2676,8 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
     }).join('');
 
     return '<div class="stage-item" style="background:#fff; margin-bottom:12px;">' +
+      '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><span class="pill '+(qualityStatus==='tested'?'pill-ok':'pill-warn')+'">'+(qualityStatus==='tested'?'✓ ':'⚗ ')+recipeQualityLabel(r)+'</span><span class="pill '+(auditFindings.length?'pill-warn':'pill-ok')+'">'+(auditFindings.length?'Kontrola: '+auditFindings.length+' uwag':'Kontrola podstawowych pól: OK')+'</span></div>' +
+      (auditFindings.length ? '<details style="font-size:11px;margin:0 0 8px;"><summary>Brakujące / wymagające uzupełnienia dane</summary><ul style="margin:6px 0;padding-left:18px;">'+auditFindings.map(function(issue){return '<li>'+recipeEscape(issue)+'</li>';}).join('')+'</ul></details>' : '') +
       (r.auditNotice ? '<div style="padding:9px 10px;margin:0 0 9px;border-left:4px solid #c28a32;background:var(--accent-bg);border-radius:8px;font-size:11px;line-height:1.45;"><strong>Kontrola technologiczna</strong><br>' + recipeEscape(r.auditNotice) + '</div>' : '') +
       '<div style="font-size:10px;color:var(--muted);margin:0 0 8px;">Dawki kultur, podpuszczki i CaCl₂ są orientacyjne: stosuj instrukcję producenta konkretnego preparatu. Sól dobieraj do masy sera/skrzepu lub parametrów solanki, jeśli receptura tak wskazuje.</div>' +
       '<div class="recipe-heading">' +
@@ -2638,7 +2693,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
           '<button type="button" class="btn-outline btn-sm" aria-label="Usuń recepturę" onclick="this.closest(\'details\').open=false;deleteRecipe(' + r.id + ')">🗑 <span>Usuń</span></button>' +
         '</div>' +
       '</details>' +
-      '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Receptura bazowa: ' + (Number(r.baseVol) || 10) + ' l mleka · przeliczenie dla bieżącej ilości: ' + currVol + ' l (współczynnik ×' + (currVol / (Number(r.baseVol) || 10)).toFixed(2) + ')</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin:4px 0;">Dawki w jednostkach na 1 l mleka · ilość docelowa: '+targetVol+' l</div>' +
       '<div style="margin:6px 0; font-size:12px;">' +
         '<span class="pill">Kultura (orient.): ' + cult + ' g</span>' +
         '<span class="pill">Podpuszczka (orient.): ' + drops + ' kr. (' + ml + ' ml)</span>' +
@@ -2647,10 +2702,9 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
       '</div>' +
       (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + r.extra + '</div>' : '') +
       '<div>' + stagesHtml + '</div>' +
-      '<div style="margin-top:8px;">' +
-        '<label>Uwagi z warzenia (zapisują się automatycznie):</label>' +
-        '<textarea oninput="updateRecipeNotes(' + r.id + ', this.value)">' + (r.notes || '') + '</textarea>' +
-      '</div>' +
+      '<div style="margin-top:8px;"><label>Uwagi technologiczne receptury</label><div style="font-size:12px;white-space:pre-wrap;">'+recipeEscape(r.notes||'Brak opisu technologicznego.')+'</div>' +
+      '<label style="margin-top:8px;">Moje uwagi (zapisują się automatycznie)</label><textarea oninput="updateRecipePersonalNotes('+r.id+',this.value)" placeholder="Własne obserwacje, korekty i wyniki prób">'+recipeEscape(r.personalNotes||'')+'</textarea>' +
+      '<label style="margin-top:8px;">Status sprawdzenia</label><select aria-label="Status sprawdzenia receptury" onchange="updateRecipeQuality('+r.id+',this.value)"><option value="requires-trial" '+(qualityStatus==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(qualityStatus==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div>' +
     '</div>';
   }).join('') || '<p style="font-size:13px;color:var(--muted);">Nie znaleziono sera. Zmień nazwę lub kategorię.</p>';
   renderRecipeGuide();
