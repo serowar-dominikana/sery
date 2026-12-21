@@ -910,7 +910,13 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
         <div><label for="prodMilk">Ilość mleka (l)</label><input type="number" id="prodMilk" min="0" step="0.1" placeholder="np. 10" /></div>
         <div><label for="prodYield">Uzysk sera (g)</label><input type="number" id="prodYield" min="0" step="1" placeholder="np. 1200" /></div>
       </div>
-      <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, pH, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label for="prodPH">pH (opcjonalnie)</label><input type="number" id="prodPH" min="0" max="14" step="0.01" placeholder="np. 5.3" /></div>
+        <div><label for="prodTemp">Temp. procesu (°C)</label><input type="number" id="prodTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
+        <div><label for="prodDuration">Czas produkcji (min)</label><input type="number" id="prodDuration" min="0" step="1" placeholder="np. 240" /></div>
+      </div>
+      <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
+      <div id="prodYieldPreview" class="result-box" style="margin-top:10px;font-size:12px;">Wpisz ilość mleka i uzysk sera, aby zobaczyć wydajność partii.</div>
       <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveProductionEntry()">💾 Zapisz partię</button>
       <div id="prodEditHint" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;">Edytujesz istniejący wpis. Zapisz zmiany lub anuluj edycję.</div>
       <button type="button" class="btn-outline btn-block btn-sm" id="prodCancelEdit" style="display:none;margin-top:6px;" onclick="cancelProductionEdit()">Anuluj edycję</button>
@@ -920,7 +926,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
         <h2 style="margin:0;">Historia partii</h2><span id="prodCount" class="pill">0 partii</span>
       </div>
       <input type="search" id="prodSearch" placeholder="Szukaj sera lub numeru partii..." oninput="renderProductionJournal()" style="margin:10px 0;" />
-      <div id="productionList"></div>
+      <div id="prodComparison" style="margin:10px 0 14px;"></div><div id="productionList"></div>
     </div>
   </section>
 
@@ -2686,15 +2692,53 @@ function refreshProductionRecipeOptions() {
 
 function clearProductionForm() {
   editingProductionId = null;
+  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
   document.getElementById('prodDate').value = todayISO();
-  document.getElementById('prodBatch').value = '';
-  document.getElementById('prodCheese').value = '';
-  document.getElementById('prodMilk').value = '';
-  document.getElementById('prodYield').value = '';
-  document.getElementById('prodNotes').value = '';
   document.getElementById('prodEditHint').style.display = 'none';
   document.getElementById('prodCancelEdit').style.display = 'none';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz partię';
+  updateProductionYieldPreview();
+}
+
+function productionNumber(id) {
+  var el = document.getElementById(id);
+  if (!el || el.value.trim() === '') return null;
+  var n = Number(el.value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function productionMetrics(milkLiters, yieldGrams) {
+  if (!(Number(milkLiters) > 0) || !(Number(yieldGrams) > 0)) return null;
+  return {
+    gramsPerLiter: Number(yieldGrams) / Number(milkLiters),
+    percent: Number(yieldGrams) / (Number(milkLiters) * 1000) * 100
+  };
+}
+
+function updateProductionYieldPreview() {
+  var box = document.getElementById('prodYieldPreview');
+  if (!box) return;
+  var m = productionMetrics(productionNumber('prodMilk'), productionNumber('prodYield'));
+  box.textContent = m
+    ? 'Uzysk: ' + m.gramsPerLiter.toFixed(1) + ' g sera/l mleka · ' + m.percent.toFixed(2) + '% masy mleka (przybliżenie: 1 l mleka ≈ 1 kg).'
+    : 'Wpisz ilość mleka i uzysk sera, aby zobaczyć wydajność partii.';
+}
+
+function productionSnapshot(entry) {
+  return {
+    changedAt: new Date().toISOString(),
+    date: entry.date || '',
+    batch: entry.batch || '',
+    cheese: entry.cheese || '',
+    milkLiters: entry.milkLiters == null ? null : entry.milkLiters,
+    yieldGrams: entry.yieldGrams == null ? null : entry.yieldGrams,
+    ph: entry.ph == null ? null : entry.ph,
+    tempC: entry.tempC == null ? null : entry.tempC,
+    durationMin: entry.durationMin == null ? null : entry.durationMin,
+    notes: entry.notes || ''
+  };
 }
 
 function saveProductionEntry() {
@@ -2703,9 +2747,15 @@ function saveProductionEntry() {
   var yieldText = document.getElementById('prodYield').value;
   var milk = milkText === '' ? null : Number(milkText);
   var yieldGrams = yieldText === '' ? null : Number(yieldText);
+  var ph = productionNumber('prodPH');
+  var tempC = productionNumber('prodTemp');
+  var durationMin = productionNumber('prodDuration');
   if (!cheese) return alert('Wpisz nazwę sera.');
   if (milk !== null && (!isFinite(milk) || milk <= 0)) return alert('Ilość mleka musi być większa od zera.');
   if (yieldGrams !== null && (!isFinite(yieldGrams) || yieldGrams <= 0)) return alert('Uzysk sera musi być większy od zera.');
+  if (ph !== null && (ph < 0 || ph > 14)) return alert('pH musi mieścić się w zakresie 0–14.');
+  if (tempC !== null && (tempC < -10 || tempC > 120)) return alert('Sprawdź temperaturę procesu.');
+  if (durationMin !== null && durationMin < 0) return alert('Czas produkcji nie może być ujemny.');
   var entry = {
     id: editingProductionId || Date.now(),
     date: document.getElementById('prodDate').value || todayISO(),
@@ -2713,11 +2763,20 @@ function saveProductionEntry() {
     cheese: cheese,
     milkLiters: milk,
     yieldGrams: yieldGrams,
-    notes: document.getElementById('prodNotes').value.trim()
+    ph: ph,
+    tempC: tempC,
+    durationMin: durationMin,
+    notes: document.getElementById('prodNotes').value.trim(),
+    changeHistory: []
   };
   if (editingProductionId) {
     var index = productionEntries.findIndex(function(x) { return x.id === editingProductionId; });
-    if (index >= 0) productionEntries[index] = entry;
+    if (index >= 0) {
+      var old = productionEntries[index];
+      entry.changeHistory = Array.isArray(old.changeHistory) ? old.changeHistory.slice() : [];
+      entry.changeHistory.unshift(productionSnapshot(old));
+      productionEntries[index] = entry;
+    }
   } else {
     productionEntries.unshift(entry);
   }
@@ -2736,16 +2795,18 @@ function editProductionEntry(id) {
   document.getElementById('prodCheese').value = entry.cheese || '';
   document.getElementById('prodMilk').value = entry.milkLiters == null ? '' : entry.milkLiters;
   document.getElementById('prodYield').value = entry.yieldGrams == null ? '' : entry.yieldGrams;
+  document.getElementById('prodPH').value = entry.ph == null ? '' : entry.ph;
+  document.getElementById('prodTemp').value = entry.tempC == null ? '' : entry.tempC;
+  document.getElementById('prodDuration').value = entry.durationMin == null ? '' : entry.durationMin;
   document.getElementById('prodNotes').value = entry.notes || '';
   document.getElementById('prodEditHint').style.display = 'block';
   document.getElementById('prodCancelEdit').style.display = 'block';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz zmiany';
+  updateProductionYieldPreview();
   document.getElementById('tab-production').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function cancelProductionEdit() {
-  clearProductionForm();
-}
+function cancelProductionEdit() { clearProductionForm(); }
 
 function deleteProductionEntry(id) {
   if (!confirm('Usunąć ten wpis z dziennika produkcji?')) return;
@@ -2753,6 +2814,28 @@ function deleteProductionEntry(id) {
   saveProductionStorage();
   if (editingProductionId === id) clearProductionForm();
   renderProductionJournal();
+}
+
+function renderProductionComparison() {
+  var box = document.getElementById('prodComparison');
+  if (!box) return;
+  var groups = {};
+  productionEntries.forEach(function(e) {
+    var metric = productionMetrics(e.milkLiters, e.yieldGrams);
+    if (!metric) return;
+    var key = String(e.cheese || '').trim().toLocaleLowerCase('pl');
+    if (!key) return;
+    if (!groups[key]) groups[key] = {name:e.cheese, count:0, sum:0, min:Infinity, max:-Infinity};
+    var g = groups[key]; g.count++; g.sum += metric.gramsPerLiter;
+    g.min = Math.min(g.min,metric.gramsPerLiter); g.max = Math.max(g.max,metric.gramsPerLiter);
+  });
+  var rows = Object.keys(groups).map(function(k) { return groups[k]; }).sort(function(a,b) { return a.name.localeCompare(b.name,'pl'); });
+  box.innerHTML = '<strong style="font-size:13px;">Porównanie uzysku tego samego sera</strong>' +
+    (rows.length ? rows.map(function(g) {
+      return '<div class="stage-item" style="margin-top:7px;padding:9px;">' +
+        '<strong>' + agingEsc(g.name) + '</strong><div style="font-size:12px;margin-top:4px;">Partii: ' + g.count +
+        ' · Średnio: <strong>' + (g.sum/g.count).toFixed(1) + ' g/l</strong> · Zakres: ' + g.min.toFixed(1) + '–' + g.max.toFixed(1) + ' g/l</div></div>';
+    }).join('') : '<p style="font-size:12px;color:var(--muted);">Porównanie pojawi się po zapisaniu co najmniej jednej partii z ilością mleka i uzyskiem.</p>');
 }
 
 function renderProductionJournal() {
@@ -2765,18 +2848,32 @@ function renderProductionJournal() {
   }).slice().sort(function(a,b) { return String(b.date || '').localeCompare(String(a.date || '')); });
   var count = document.getElementById('prodCount');
   if (count) count.textContent = productionEntries.length + (productionEntries.length === 1 ? ' partia' : ' partii');
+  renderProductionComparison();
   if (!entries.length) {
     list.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:12px 0 0;">' + (productionEntries.length ? 'Brak wyników wyszukiwania.' : 'Nie ma jeszcze zapisanych partii. Dodaj pierwszą partię powyżej.') + '</p>';
     return;
   }
   list.innerHTML = entries.map(function(e) {
+    var m = productionMetrics(e.milkLiters,e.yieldGrams);
+    var history = Array.isArray(e.changeHistory) ? e.changeHistory : [];
     return '<article class="stage-item" style="margin-top:10px;">' +
       '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">' +
         '<div><strong>' + agingEsc(e.cheese || 'Ser bez nazwy') + '</strong><div style="font-size:11px;color:var(--muted);margin-top:3px;">' + agingEsc(e.date || '') + (e.batch ? ' · Partia: ' + agingEsc(e.batch) : '') + '</div></div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-outline btn-sm" onclick="editProductionEntry(' + Number(e.id) + ')">✎ Edytuj</button><button type="button" class="btn-danger btn-sm" onclick="deleteProductionEntry(' + Number(e.id) + ')">Usuń</button></div>' +
       '</div>' +
       '<div style="font-size:12px;margin-top:8px;">' + (e.milkLiters != null ? 'Mleko: <strong>' + agingEsc(e.milkLiters) + ' l</strong>' : '') + (e.milkLiters != null && e.yieldGrams != null ? ' · ' : '') + (e.yieldGrams != null ? 'Uzysk: <strong>' + agingEsc(e.yieldGrams) + ' g</strong>' : '') + '</div>' +
+      (m ? '<div style="font-size:12px;margin-top:5px;">Wydajność: <strong>' + m.gramsPerLiter.toFixed(1) + ' g/l</strong> · <strong>' + m.percent.toFixed(2) + '%</strong></div>' : '') +
+      '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
       (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
+      (history.length ? '<details style="margin-top:8px;"><summary style="font-size:12px;cursor:pointer;">Historia zmian (' + history.length + ')</summary>' + history.map(function(h) {
+        var hm = productionMetrics(h.milkLiters,h.yieldGrams);
+        return '<div style="font-size:11px;border-top:1px solid var(--border);padding:7px 0;margin-top:5px;">' +
+          '<strong>Poprzednia wersja</strong> · ' + agingEsc(h.changedAt || '') + '<br>' +
+          agingEsc(h.date || '') + ' · ' + agingEsc(h.cheese || '') + ' · mleko: ' + agingEsc(h.milkLiters == null ? '—' : h.milkLiters + ' l') +
+          ' · uzysk: ' + agingEsc(h.yieldGrams == null ? '—' : h.yieldGrams + ' g') +
+          (hm ? ' · ' + hm.gramsPerLiter.toFixed(1) + ' g/l' : '') +
+          (h.notes ? '<br>' + agingEsc(h.notes) : '') + '</div>';
+      }).join('') + '</details>' : '') +
     '</article>';
   }).join('');
 }
@@ -3137,6 +3234,7 @@ recalcBrine();
 renderRecipes();
 renderAging();
 clearProductionForm();
+['prodMilk','prodYield'].forEach(function(id) { document.getElementById(id).addEventListener('input', updateProductionYieldPreview); });
 renderProductionJournal();
 </script>
 <script>
