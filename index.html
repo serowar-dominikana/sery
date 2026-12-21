@@ -808,6 +808,18 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
 
   <!-- ZAKŁADKA 3: DZIENNIK RECEPTUR -->
   <section id="tab-journal" class="tab-content">
+    <div class="card" id="backupProtectionCard" style="border-color:var(--primary);">
+      <h2>🛡️ Kopie zapasowe i ochrona danych</h2>
+      <p id="backupReminderText" style="font-size:13px;line-height:1.5;margin:0 0 10px;">Sprawdzam datę ostatniej kopii…</p>
+      <div class="grid-2">
+        <button type="button" class="btn-primary" onclick="exportAllData()">⬇ Utwórz kopię całej bazy</button>
+        <label class="btn-outline" style="display:flex;align-items:center;justify-content:center;text-align:center;margin:0;cursor:pointer;">
+          ⬆ Sprawdź i przywróć kopię
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importAllData(event)" />
+        </label>
+      </div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Kopia obejmuje receptury, dziennik produkcji i dojrzewalnię. Przywracanie domyślnie scala dane: zachowuje obecne wpisy i dodaje tylko brakujące, więc starsza kopia nie nadpisze nowszych danych.</p>
+    </div>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
         <h2 style="margin:0;">Baza receptur (<span id="recipeMilkBadge">6</span> l mleka)</h2>
@@ -2789,6 +2801,7 @@ function saveProductionEntry() {
   saveProductionStorage();
   clearProductionForm();
   renderProductionJournal();
+updateBackupReminder();
 }
 
 function editProductionEntry(id) {
@@ -3160,53 +3173,164 @@ function renderAging() {
   }).join('');
 }
 
-// EKSPORT / IMPORT CAŁEJ BAZY (PRZEPISY + DOJRZEWALNIA)
+// KOPIE ZAPASOWE — eksport pełny, walidacja i bezpieczne scalanie
+var BACKUP_REMINDER_DAYS = 7;
+
+function updateBackupReminder() {
+  var el = document.getElementById('backupReminderText');
+  if (!el) return;
+  var last = localStorage.getItem('zibi_last_backup_at');
+  if (!last) {
+    el.textContent = 'Nie zapisano jeszcze kopii na tym urządzeniu. Wykonaj pierwszą kopię teraz i przechowuj plik poza telefonem/komputerem.';
+    return;
+  }
+  var date = new Date(last);
+  if (isNaN(date.getTime())) {
+    el.textContent = 'Nie można odczytać daty ostatniej kopii. Dla bezpieczeństwa wykonaj nową kopię.';
+    return;
+  }
+  var days = Math.floor((Date.now() - date.getTime()) / 86400000);
+  el.textContent = days >= BACKUP_REMINDER_DAYS
+    ? '⚠️ Ostatnia kopia ma ' + days + ' dni. Zalecane jest wykonanie nowej kopii.'
+    : '✓ Ostatnia kopia: ' + date.toLocaleString('pl-PL') + '. Przypomnienie ponowi się po ' + BACKUP_REMINDER_DAYS + ' dniach.';
+}
+
 function exportAllData() {
   var backup = {
-    version: 4,
-    exportedAt: todayISO(),
+    app: 'ZIBI Asystent Serowarski',
+    format: 'zibi-full-backup',
+    version: 5,
+    exportedAt: new Date().toISOString(),
     recipes: recipes,
     agingBatches: agingBatches,
     productionEntries: productionEntries
   };
-  var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'serowar_inkbird_kopia_' + todayISO() + '.json';
-  a.click();
+  try {
+    var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'zibi-kopia-calej-bazy-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    localStorage.setItem('zibi_last_backup_at', new Date().toISOString());
+    updateBackupReminder();
+    alert('Przygotowano kopię całej bazy: receptury, dziennik produkcji i dojrzewalnia.');
+  } catch (err) {
+    alert('Nie udało się utworzyć kopii. Sprawdź wolne miejsce i uprawnienia przeglądarki.');
+  }
+}
+
+function validateBackupArray(value, label, keyName) {
+  if (!Array.isArray(value)) return { ok:false, message:'Sekcja „' + label + '” nie jest listą.' };
+  for (var i = 0; i < value.length; i++) {
+    var item = value[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return { ok:false, message:'Nieprawidłowy wpis nr ' + (i + 1) + ' w sekcji „' + label + '”.' };
+    if (item[keyName] == null || String(item[keyName]).trim() === '') return { ok:false, message:'Wpis nr ' + (i + 1) + ' w sekcji „' + label + '” nie ma identyfikatora/nazwy.' };
+  }
+  return { ok:true };
+}
+
+function backupMergeKey(item, keyName) {
+  if (item[keyName] != null && String(item[keyName]).trim() !== '') return String(item[keyName]);
+  return '';
+}
+
+function mergeBackupRecords(current, incoming, keyName) {
+  var result = current.slice();
+  var known = {};
+  result.forEach(function(item) {
+    var key = backupMergeKey(item, keyName);
+    if (key) known[key] = true;
+  });
+  var added = 0;
+  incoming.forEach(function(item) {
+    var key = backupMergeKey(item, keyName);
+    if (!known[key]) {
+      result.push(item);
+      known[key] = true;
+      added++;
+    }
+  });
+  return { data:result, added:added };
 }
 
 function importAllData(e) {
-  var file = e.target.files[0];
+  var input = e && e.target;
+  var file = input && input.files && input.files[0];
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function(ev) {
+    var imported;
     try {
-      var imported = JSON.parse(ev.target.result);
-      if (Array.isArray(imported)) {
-        recipes = imported;
-        saveToStorage();
-        renderRecipes();
-        alert('Zaimportowano bazę receptur!');
-      } else if (imported && typeof imported === 'object') {
-        if (Array.isArray(imported.recipes)) {
-          recipes = imported.recipes;
-          saveToStorage();
-          renderRecipes();
+      imported = JSON.parse(ev.target.result);
+    } catch (err) {
+      alert('Plik nie jest poprawnym JSON-em. Żadne dane nie zostały zmienione.');
+      input.value = '';
+      return;
+    }
+
+    // Starszy eksport zawierający samą tablicę receptur.
+    if (Array.isArray(imported)) imported = { recipes: imported };
+    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+      alert('Nie rozpoznano formatu kopii ZIBI. Żadne dane nie zostały zmienione.');
+      input.value = '';
+      return;
+    }
+
+    var sections = [
+      { name:'recipes', label:'receptury', key:'id', current:recipes },
+      { name:'agingBatches', label:'dojrzewalnia', key:'id', current:agingBatches },
+      { name:'productionEntries', label:'dziennik produkcji', key:'id', current:productionEntries }
+    ];
+    var present = 0;
+    for (var i = 0; i < sections.length; i++) {
+      var section = sections[i];
+      if (Object.prototype.hasOwnProperty.call(imported, section.name)) {
+        present++;
+        var check = validateBackupArray(imported[section.name], section.label, section.key);
+        if (!check.ok) {
+          alert('Kopia nie przeszła kontroli: ' + check.message + ' Żadne dane nie zostały zmienione.');
+          input.value = '';
+          return;
         }
-        if (Array.isArray(imported.agingBatches)) {
-          agingBatches = imported.agingBatches;
-          saveAgingStorage();
-          renderAging();
-        }
-        if (Array.isArray(imported.productionEntries)) {
-          productionEntries = imported.productionEntries;
-          saveProductionStorage();
-          renderProductionJournal();
-        }
-        alert('Zaimportowano pełną kopię (przepisy + dojrzewalnia + dziennik produkcji)!');
       }
-    } catch (err) { alert('Nieprawidłowy plik JSON.'); }
+    }
+    if (!present) {
+      alert('Kopia nie zawiera rozpoznawalnych danych (receptur, dojrzewalni ani dziennika). Żadne dane nie zostały zmienione.');
+      input.value = '';
+      return;
+    }
+
+    var summary = sections.map(function(section) {
+      var count = Array.isArray(imported[section.name]) ? imported[section.name].length : 0;
+      return section.label + ': ' + count;
+    }).join('\n');
+    if (!confirm('Kopia przeszła kontrolę struktury. Zawartość pliku:\n' + summary +
+      '\n\nPrzywracanie będzie BEZPIECZNYM SCALENIEM: obecne wpisy pozostaną bez zmian, a dodane zostaną tylko brakujące identyfikatory. Kontynuować?')) {
+      input.value = '';
+      return;
+    }
+
+    var added = { recipes:0, agingBatches:0, productionEntries:0 };
+    sections.forEach(function(section) {
+      if (!Array.isArray(imported[section.name])) return;
+      var merged = mergeBackupRecords(section.current, imported[section.name], section.key);
+      added[section.name] = merged.added;
+      if (section.name === 'recipes') { recipes = merged.data; saveToStorage(); renderRecipes(); }
+      if (section.name === 'agingBatches') { agingBatches = merged.data; saveAgingStorage(); renderAging(); }
+      if (section.name === 'productionEntries') { productionEntries = merged.data; saveProductionStorage(); renderProductionJournal(); }
+    });
+    alert('Przywracanie zakończone. Dodano brakujące wpisy:\nReceptury: ' + added.recipes +
+      '\nDojrzewalnia: ' + added.agingBatches + '\nDziennik produkcji: ' + added.productionEntries +
+      '\n\nIstniejące wpisy nie zostały nadpisane.');
+    input.value = '';
+  };
+  reader.onerror = function() {
+    alert('Nie udało się odczytać pliku. Żadne dane nie zostały zmienione.');
+    input.value = '';
   };
   reader.readAsText(file);
 }
