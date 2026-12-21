@@ -1253,7 +1253,7 @@ function saveTimerAlertSettings() {
 
 function testTimerAlert() {
   saveTimerAlertSettings();
-  playBeep(3);
+  if (timerAlertSettings.soundEnabled) playBeep(3);
   if (timerAlertSettings.voiceEnabled) speakPolish('Test alarmu ZIBI. Czas zamieszać skrzep.');
 }
 
@@ -1359,19 +1359,31 @@ function adjustSeconds(delta) {
 }
 
 function applyCustomTime() {
-  var m = parseInt(document.getElementById('customMin').value) || 0;
-  var s = parseInt(document.getElementById('customSec').value) || 0;
+  var minInput = document.getElementById('customMin');
+  var secInput = document.getElementById('customSec');
+  var m = minInput.value === '' ? NaN : Number(minInput.value);
+  var s = secInput.value === '' ? NaN : Number(secInput.value);
+  if (!Number.isInteger(m) || m < 0 || m > 600 || !Number.isInteger(s) || s < 0 || s > 59 || m * 60 + s <= 0) {
+    alert('Ustaw czas od 1 sekundy do 600 minut; sekundy muszą mieścić się w zakresie 0–59.');
+    return;
+  }
   totalSec = m * 60 + s;
   remainingSec = totalSec;
+  document.getElementById('alertBanner').style.display = 'none';
   updateTimerUI();
 }
 
 function setupRamp() {
-  var start = parseFloat(document.getElementById('rampStart').value) || 27;
-  var end = parseFloat(document.getElementById('rampEnd').value) || 38;
-  var rate = parseFloat(document.getElementById('rampRate').value) || 0.4;
-  var vol = parseFloat(document.getElementById('calcVol').value) || 6;
-  var res = calcInkbirdSetting(vol, start, end, rate, 'curd', readNumber('calcBathOffset')); 
+  var start = readNumber('rampStart');
+  var end = readNumber('rampEnd');
+  var rate = readNumber('rampRate');
+  var vol = readNumber('calcVol');
+  var bathOffset = readNumber('calcBathOffset');
+  if (![start,end,rate,vol,bathOffset].every(Number.isFinite) || start < 0 || end <= start || end > 90 || rate <= 0 || rate > 2 || vol <= 0 || !Number.isFinite(bathOffset)) {
+    alert('Sprawdź dane rampy: temperatura końcowa musi być wyższa od początkowej, tempo 0–2°C/min, a pola nie mogą być puste.');
+    return;
+  }
+  var res = calcInkbirdSetting(vol, start, end, rate, 'curd', bathOffset); 
 
   totalSec = Math.round(res.timeMin * 60);
   remainingSec = totalSec;
@@ -2568,8 +2580,8 @@ function advanceRecipeStage(shouldStart) {
   var nextStage = recipe.stages[activeRecipeRun.stageIndex];
   loadStageToTimer(recipe.id, activeRecipeRun.stageIndex);
   renderRecipeGuide();
-  playBeep(2);
-  speakPolish('Następny etap: ' + nextStage.title + '. Temperatura wsadu ' + nextStage.temp + ' stopni. Nastawa Inkbirda ' + nextStage.ink + ' stopni.');
+  if (timerAlertSettings.soundEnabled) playBeep(2);
+  if (timerAlertSettings.voiceEnabled) speakPolish('Następny etap: ' + nextStage.title + '. Temperatura wsadu ' + nextStage.temp + ' stopni. Nastawa Inkbirda ' + nextStage.ink + ' stopni.');
   if (shouldStart) toggleTimer();
 }
 
@@ -3111,6 +3123,15 @@ function addAgingBatch() {
   if (!name) return alert('Wpisz nazwę sera / partii.');
   var madeDate = document.getElementById('agDate').value || todayISO();
   var w = parseFloat(document.getElementById('agWeight').value) || 0;
+  var tempText = document.getElementById('agTemp').value;
+  var humText = document.getElementById('agHum').value;
+  var targetText = document.getElementById('agTargetDays').value;
+  var tempTarget = tempText === '' ? null : Number(tempText);
+  var humTarget = humText === '' ? null : Number(humText);
+  var targetDays = targetText === '' ? null : Number(targetText);
+  if (!Number.isFinite(w) || w < 0 || (tempTarget !== null && (!Number.isFinite(tempTarget) || tempTarget < -5 || tempTarget > 30)) || (humTarget !== null && (!Number.isFinite(humTarget) || humTarget < 0 || humTarget > 100)) || (targetDays !== null && (!Number.isInteger(targetDays) || targetDays < 1))) {
+    return alert('Sprawdź masę, temperaturę (-5–30°C), wilgotność (0–100%) i czas dojrzewania (pełne dni większe od zera).');
+  }
   var batch = {
     id: Date.now(),
     name: name,
@@ -3118,9 +3139,9 @@ function addAgingBatch() {
     madeDate: madeDate,
     weightStart: w,
     weightCurrent: w,
-    tempTarget: document.getElementById('agTemp').value === '' ? null : parseFloat(document.getElementById('agTemp').value),
-    humTarget: document.getElementById('agHum').value === '' ? null : parseFloat(document.getElementById('agHum').value),
-    targetDays: document.getElementById('agTargetDays').value === '' ? null : parseInt(document.getElementById('agTargetDays').value),
+    tempTarget: tempTarget,
+    humTarget: humTarget,
+    targetDays: targetDays,
     turnEvery: parseInt(document.getElementById('agTurnEvery').value) || 0,
     washEvery: parseInt(document.getElementById('agWashEvery').value) || 0,
     washSolution: document.getElementById('agWashSolution').value.trim() || 'Na sucho / przetarcie ściereczką',
@@ -3189,9 +3210,12 @@ function addAgingCondition(id) {
   var t = document.getElementById('condition-temp-' + id).value;
   var h = document.getElementById('condition-hum-' + id).value;
   var note = document.getElementById('condition-note-' + id).value.trim();
+  var tempValue = t === '' ? null : Number(t);
+  var humidityValue = h === '' ? null : Number(h);
   if (t === '' && h === '' && !note) return alert('Wpisz temperaturę, wilgotność lub uwagę.');
+  if ((tempValue !== null && (!Number.isFinite(tempValue) || tempValue < -10 || tempValue > 60)) || (humidityValue !== null && (!Number.isFinite(humidityValue) || humidityValue < 0 || humidityValue > 100))) return alert('Temperatura musi mieścić się w zakresie -10–60°C, a wilgotność 0–100%.');
   if (!Array.isArray(b.conditionHistory)) b.conditionHistory = [];
-  var entry = { date: todayISO(), temp: t === '' ? null : parseFloat(t), humidity: h === '' ? null : parseFloat(h), note: note };
+  var entry = { date: todayISO(), temp: tempValue, humidity: humidityValue, note: note };
   b.conditionHistory.unshift(entry);
   b.logs = b.logs || [];
   b.logs.unshift(todayISO() + ': Kontrola warunków' +
