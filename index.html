@@ -2358,6 +2358,110 @@ var DEFAULT_RECIPES = [
     ]}
 
 
+  ,
+  {
+    id: 153, category: 'Sery maziowe', name: 'Tilsit – ser półtwardy z mytą skórką',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'pH po fermentacji około 5,2–5,4; kontroluj także przed soleniem',
+    extra: 'Mieszanka kultury mezofilnej i termofilnej; Brevibacterium linens do skórki. Solanka nasycona. Opcjonalnie zioła.',
+    notes: 'Receptura domowa typu Tilsit, opracowana na 7,5 l na podstawie tradycyjnego schematu powolnego zakwaszania i mytej skórki. Dawki kultur dobierz do koncentracji i instrukcji producenta – 0,1 g/l jest wyłącznie wartością orientacyjną, nie uniwersalną. Przy mleku pasteryzowanym dodaj CaCl₂ zgodnie z etykietą preparatu. Po prasowaniu sol w solance; rozwijaj skórkę przez regularne przecieranie solanką z B. linens. Nie jest to receptura chroniona ani certyfikowana.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 32, ink: 34, instruction: 'Powoli ogrzej 7,5 l mleka do 32°C. Dodaj CaCl₂ rozcieńczony w wodzie, jeśli wymaga tego mleko i preparat.' },
+      { title: 'Dodanie kultur', min: 60, temp: 32, ink: 34, instruction: 'Dodaj kulturę mezofilną z niewielkim dodatkiem termofilnej oraz B. linens według instrukcji producenta. Utrzymuj temperaturę i pozwól kulturze pracować przez około godzinę.' },
+      { title: 'Koagulacja podpuszczką', min: 35, temp: 32, ink: 34, instruction: 'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko i pozostaw do uzyskania czystego przełomu. Czas zależy od mocy podpuszczki.' },
+      { title: 'Krojenie i osuszanie ziarna', min: 20, temp: 32, ink: 34, instruction: 'Pokrój skrzep w kostkę około 1–1,5 cm. Delikatnie mieszaj 15–20 minut.' },
+      { title: 'Płukanie i dogrzewanie', min: 60, temp: 38, ink: 40, instruction: 'Odlej około 30–40% serwatki. Stopniowo zastąp ją ciepłą wodą, podnosząc temperaturę ziarna do około 38°C. Mieszaj do uzyskania sprężystego ziarna.' },
+      { title: 'Formowanie i prasowanie', min: 360, temp: 30, ink: 32, instruction: 'Przenieś ziarno do formy. Prasuj lekko, obracając co godzinę; orientacyjnie 4–6 godzin, aż powierzchnia się zamknie.' },
+      { title: 'Solankowanie', min: 300, temp: 12, ink: 12, instruction: 'Sól w chłodnej solance nasyconej. Około 5 godzin to punkt wyjścia dla małego krążka; dostosuj do masy i grubości sera.' },
+      { title: 'Rozwój mytej skórki', min: 10080, temp: 14, ink: 14, instruction: 'Przez pierwsze 5–7 dni utrzymuj wysoką wilgotność, obracaj codziennie i przecieraj powierzchnię lekką solanką z B. linens. Następnie dojrzewaj w 10–13°C, regularnie obracając i kontrolując skórkę.' }
+    ]
+  },
+  {
+    id: 154, category: 'Sery maziowe', name: 'Port Salut / Saint-Paulin – łagodny ser z mytą skórką',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'pH około 5,2–5,4 po fermentacji; sprawdź przed solanką',
+    extra: 'Kultura mezofilna; B. linens do skórki; solanka nasycona z dodatkiem CaCl₂ według potrzeb.',
+    notes: 'Domowa wersja typu Saint-Paulin na 7,5 l. Charakterystyczne jest łagodne zakwaszanie, płukanie ziarna i pielęgnacja skórki. Dawki kultur oraz podpuszczki dopasuj do preparatów i mleka. Utrzymanie ciepła podczas fermentacji po formowaniu jest ważne; nie traktuj samych czasów jako zamiennika pomiaru pH. Wariant domowy, nie oryginalny ser AOP.',
+    stages: [
+      { title: 'Podgrzanie i dodanie kultur', min: 30, temp: 31, ink: 33, instruction: 'Ogrzej mleko do 31°C. Dodaj małą dawkę kultury mezofilnej oraz B. linens zgodnie z etykietą. Dojrzewaj około 30 minut.' },
+      { title: 'Koagulacja', min: 40, temp: 31, ink: 33, instruction: 'Dodaj rozcieńczoną podpuszczkę i pozostaw do czystego przełomu; orientacyjnie 30–40 minut.' },
+      { title: 'Krojenie skrzepu', min: 15, temp: 31, ink: 33, instruction: 'Pokrój w kostkę około 1,5 cm i delikatnie mieszaj, aby ziarno zaczęło oddawać serwatkę.' },
+      { title: 'Płukanie ziarna', min: 25, temp: 34, ink: 36, instruction: 'Odlej część serwatki i zastąp ją podobną ilością ciepłej wody, aby podnieść temperaturę do około 34°C i ograniczyć dalsze zakwaszanie.' },
+      { title: 'Formowanie i prasowanie', min: 480, temp: 30, ink: 32, instruction: 'Przełóż ziarno do formy. Prasuj stopniowo: lekko przez pierwsze 1,5 godziny, następnie umiarkowanie przez 4–6 godzin, obracając ser.' },
+      { title: 'Ciepła fermentacja', min: 600, temp: 26, ink: 27, instruction: 'Po wyjęciu z prasy utrzymuj ser w cieple około 16–20 godzin łącznie od formowania, kontrolując pH. Nie dopuść do przesuszenia.' },
+      { title: 'Solankowanie', min: 240, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance nasyconej. Około 4 godziny to orientacja dla małego krążka; dostosuj czas do jego masy i grubości.' },
+      { title: 'Dojrzewanie i mycie skórki', min: 20160, temp: 12, ink: 12, instruction: 'Osusz dobę. Przez pierwsze dni utrzymuj 18–20°C tylko jeśli schemat pielęgnacji tego wymaga, potem dojrzewaj w 10–12°C i wysokiej wilgotności. Myj powierzchnię lekką solanką z B. linens; obracaj regularnie. Dojrzewanie zwykle 3–6 tygodni.' }
+    ]
+  },
+  {
+    id: 155, category: 'Sery twarde', name: 'Morbier – ser z linią węgla roślinnego',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przy formowaniu i przed solanką; orientacyjnie 5,2–5,4',
+    extra: 'Kultura mezofilno-termofilna; drobny jadalny węgiel roślinny do utworzenia cienkiej linii; solanka.',
+    notes: 'Domowy ser inspirowany Morbier. Uwaga: chronione oznaczenie AOP Morbier wymaga określonego regionu i surowego mleka; ta receptura jest jedynie serem w stylu Morbier, nie produktem AOP. Węgiel musi być spożywczy, przeznaczony do żywności – nie używaj popiołu z grilla ani drewna. Oryginalny Morbier ma tradycyjne parametry większego kręgu; mała partia 7,5 l będzie się zachowywać inaczej. Kontroluj pH, nie tylko czas.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 90, temp: 32, ink: 34, instruction: 'Podgrzej mleko do 32°C, dodaj kulturę mezofilno-termofilną według dawki producenta i pozostaw na około 60–90 minut.' },
+      { title: 'Koagulacja', min: 45, temp: 32, ink: 34, instruction: 'Dodaj podpuszczkę, wymieszaj i pozostaw do uzyskania mocnego skrzepu.' },
+      { title: 'Krojenie i osuszanie', min: 25, temp: 32, ink: 34, instruction: 'Pokrój skrzep w kostkę około 1 cm. Odczekaj 5 minut, następnie mieszaj delikatnie około 10–15 minut.' },
+      { title: 'Łagodne dogrzewanie', min: 30, temp: 38, ink: 40, instruction: 'Podnieś temperaturę ziarna stopniowo do około 38°C, mieszając do uzyskania sprężystych ziaren. Nie gotuj ziarna.' },
+      { title: 'Odsączenie i prasowanie wstępne', min: 30, temp: 30, ink: 32, instruction: 'Odlej serwatkę, uformuj zwartą masę i lekko ją dociśnij, aby uzyskać jednolity placek.' },
+      { title: 'Utworzenie linii węgla', min: 10, temp: 22, ink: 22, instruction: 'Przetnij placek poziomo na dwie części. Bardzo cienko oprósz jedną powierzchnię spożywczym węglem roślinnym i złóż obie części.' },
+      { title: 'Prasowanie', min: 300, temp: 22, ink: 22, instruction: 'Prasuj umiarkowanie 3–5 godzin, obracając kilka razy, aż ser będzie zwarty i powierzchnia zamknięta.' },
+      { title: 'Solankowanie', min: 240, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance; czas dostosuj do masy i grubości krążka. Po soleniu osusz powierzchnię.' },
+      { title: 'Dojrzewanie', min: 64800, temp: 10, ink: 10, instruction: 'Dojrzewaj w 10–12°C i wilgotności około 90–95%, obracając regularnie i przecierając skórkę lekką solanką. Minimalny okres domowego dojrzewania przyjmij 6–8 tygodni; dłużej dla pełniejszego smaku.' }
+    ]
+  },
+  {
+    id: 156, category: 'Sery włoskie', name: 'Bel Paese – włoski ser łagodny',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'kontroluj zakwaszenie przed solanką; orientacyjnie pH 5,2–5,4',
+    extra: 'Kultura mezofilna z dodatkiem termofilnej; Geotrichum candidum do powierzchni; solanka.',
+    notes: 'Domowa receptura typu Bel Paese. Oryginalny profil kultur może obejmować kilka szczepów w bardzo małych dawkach; dawkuj według instrukcji producenta, a nie przez mechaniczne przeliczanie łyżeczek. Wersja z mlekiem pasteryzowanym wymaga ewentualnego CaCl₂ według zaleceń preparatu. Mycie skórki i kontrola wilgotności wpływają na rezultat.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 39, ink: 41, instruction: 'Powoli podgrzej mleko do około 39°C. Dodaj CaCl₂, jeśli jest potrzebny dla mleka pasteryzowanego.' },
+      { title: 'Dodanie kultur', min: 30, temp: 39, ink: 41, instruction: 'Dodaj dobraną kulturę mezofilną i termofilną oraz niewielką ilość Geotrichum candidum zgodnie z etykietami. Pozostaw na około 20–30 minut.' },
+      { title: 'Koagulacja', min: 35, temp: 39, ink: 41, instruction: 'Dodaj rozcieńczoną podpuszczkę i pozostaw do uzyskania zwartego skrzepu.' },
+      { title: 'Krojenie i mieszanie', min: 20, temp: 39, ink: 41, instruction: 'Pokrój skrzep w kostkę około 1–1,5 cm. Mieszaj delikatnie, aby ziarno się obkurczyło.' },
+      { title: 'Dogrzewanie ziarna', min: 20, temp: 42, ink: 44, instruction: 'Stopniowo dogrzej do około 42°C, cały czas delikatnie mieszając. Ziarno powinno być elastyczne, ale nie przesuszone.' },
+      { title: 'Formowanie i lekkie prasowanie', min: 360, temp: 30, ink: 32, instruction: 'Przenieś do formy i prasuj bardzo lekko, często obracając na początku, aż powierzchnia się wygładzi i zamknie.' },
+      { title: 'Solankowanie', min: 180, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance; około 1–1,25 godziny na kilogram sera to punkt wyjścia, nie sztywna reguła.' },
+      { title: 'Dojrzewanie', min: 30240, temp: 12, ink: 12, instruction: 'Osusz 1–2 dni. Dojrzewaj w 10–13°C i 90–95% wilgotności. W razie rozwoju maziowej powierzchni przecieraj lekką solanką. Orientacyjnie 4–6 tygodni.' }
+    ]
+  },
+  {
+    id: 157, category: 'Sery twarde', name: 'Double Gloucester – angielski ser półtwardy',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przed prasowaniem i soleniem; orientacyjnie 5,2–5,4',
+    extra: 'Kultura mezofilna; opcjonalnie naturalny barwnik annatto spożywczy, wyłącznie zgodnie z dawką producenta; solanka.',
+    notes: 'Domowa receptura w stylu Double Gloucester, opracowana jako wariant półtwardy. Barwa tradycyjnie może być wzmacniana annatto, ale dodatek jest opcjonalny i musi być przeznaczony do żywności. Nie ma jednej uniwersalnej dawki kultur – stosuj zalecenia producenta. Wymaga próby i korekty czasu prasowania oraz dojrzewania dla konkretnej formy.',
+    stages: [
+      { title: 'Podgrzanie i zaszczepienie', min: 45, temp: 32, ink: 34, instruction: 'Podgrzej mleko do 32°C, dodaj kulturę mezofilną według dawki producenta. Opcjonalnie dodaj rozcieńczony annatto spożywczy.' },
+      { title: 'Koagulacja', min: 40, temp: 32, ink: 34, instruction: 'Dodaj podpuszczkę i pozostaw do mocnego skrzepu.' },
+      { title: 'Krojenie skrzepu', min: 15, temp: 32, ink: 34, instruction: 'Pokrój w kostkę około 1 cm i pozostaw na 5 minut do zagojenia powierzchni.' },
+      { title: 'Dogrzewanie i mieszanie', min: 40, temp: 38, ink: 40, instruction: 'Powoli podnieś temperaturę do 38°C, mieszając. Utrzymuj ziarno do uzyskania sprężystej, średnio suchej struktury.' },
+      { title: 'Odsączanie i formowanie', min: 20, temp: 32, ink: 34, instruction: 'Odlej serwatkę, pozostaw ziarno do osiadania, a następnie przełóż do wyłożonej chustą formy.' },
+      { title: 'Prasowanie', min: 480, temp: 22, ink: 22, instruction: 'Prasuj stopniowo przez około 6–8 godzin, zwiększając nacisk i obracając ser co 1–2 godziny.' },
+      { title: 'Solankowanie', min: 360, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance. Czas dobierz do wielkości krążka; po soleniu osusz.' },
+      { title: 'Dojrzewanie', min: 129600, temp: 12, ink: 12, instruction: 'Dojrzewaj w 10–13°C przy wilgotności 85–90%, obracając kilka razy w tygodniu. Orientacyjnie 2–4 miesiące.' }
+    ]
+  },
+  {
+    id: 158, category: 'Sery włoskie', name: 'Fontina – ser półmiękki do topienia',
+    baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
+    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przed solanką i podczas dojrzewania; orientacyjnie 5,2–5,4',
+    extra: 'Kultura mezofilna; opcjonalnie lipaza łagodna według etykiety; chlorek wapnia w razie potrzeby; solanka.',
+    notes: 'Domowa Fontina-style na 7,5 l. Opracowanie bazuje na schemacie niskotemperaturowym: mezofilna kultura, opcjonalna łagodna lipaza i umiarkowane dogrzanie ziarna. Dawki lipazy, kultur i podpuszczki zawsze według producenta. Młodszy ser można spożywać wcześniej; dłuższe dojrzewanie daje wyraźniejszy smak. Nie jest to ser AOP Fontina.',
+    stages: [
+      { title: 'Podgrzanie mleka', min: 20, temp: 31, ink: 33, instruction: 'Powoli ogrzej mleko do 31°C. Dodaj CaCl₂, jeśli wymaga tego mleko i instrukcja preparatu.' },
+      { title: 'Dodanie kultur i lipazy', min: 45, temp: 31, ink: 33, instruction: 'Dodaj kulturę mezofilną, opcjonalnie niewielką ilość łagodnej lipazy rozpuszczonej w chłodnej wodzie. Pozostaw do dojrzewania około 30–45 minut.' },
+      { title: 'Koagulacja', min: 40, temp: 31, ink: 33, instruction: 'Dodaj rozcieńczoną podpuszczkę i pozostaw do uzyskania czystego przełomu.' },
+      { title: 'Krojenie i osuszanie', min: 20, temp: 31, ink: 33, instruction: 'Pokrój skrzep w kostkę około 1 cm. Mieszaj delikatnie, aż ziarno zacznie się obkurczać.' },
+      { title: 'Dogrzewanie ziarna', min: 30, temp: 38, ink: 40, instruction: 'Stopniowo dogrzej do około 38°C, mieszając. Zakończ, gdy ziarno jest elastyczne i nie skleja się w dużą masę.' },
+      { title: 'Formowanie i prasowanie', min: 360, temp: 30, ink: 32, instruction: 'Przenieś do formy i prasuj umiarkowanie przez około 4–6 godzin, obracając kilkukrotnie.' },
+      { title: 'Solankowanie', min: 300, temp: 12, ink: 12, instruction: 'Solankuj w chłodnej solance; orientacyjny czas 4–5 godzin dla niewielkiego krążka. Dopasuj do masy i grubości.' },
+      { title: 'Dojrzewanie', min: 86400, temp: 12, ink: 12, instruction: 'Osusz dobę. Dojrzewaj w 10–13°C i wysokiej wilgotności, regularnie obracając i przecierając skórkę solanką. Młody ser po około 6–8 tygodniach; pełniejszy profil po 2–3 miesiącach.' }
+    ]
+  }
 ];
 
 var RECIPE_AUDIT_NOTICES = {
