@@ -2516,6 +2516,87 @@ var RECIPE_AUDIT_NOTICES = {
 ,
   140: 'AUDYT: Appenzeller-style – oryginalna mieszanka ziołowa jest tajemnicą producentów. Nie używaj niezweryfikowanych mieszanek do skórki; zachowaj higienę solanki i kontroluj wilgotność.'
 };
+
+/* KULTURY STARTOWE I DOJRZEWANIA — przewodnik przypisany do receptur bazowych.
+   Opisy wskazują typ i typowe mikroorganizmy, nie markę ani uniwersalną dawkę. */
+var RECIPE_CULTURE_GUIDE = {
+  1:{starter:'Mezofilna, aromatyzująca (typ LD/O): Lactococcus lactis subsp. lactis i cremoris; wariant aromatyczny może zawierać Leuconostoc.',ripening:'Brak obowiązkowej kultury dojrzewania; zioła są dodatkiem, nie kulturą.'},
+  2:{starter:'Mezofilna aromatyzująca (LD): Lactococcus lactis subsp. lactis/cremoris; korzystna frakcja aromatyczna Leuconostoc lub Lactococcus biovar diacetylactis.',ripening:'Zwykle bez dodatkowej kultury; opcjonalne szczepy aromatyczne zależnie od profilu.'},
+  101:{starter:'Mezofilna do serów świeżych: Lactococcus lactis subsp. lactis/cremoris; można wybrać kulturę łagodną, wolno zakwaszającą.',ripening:'Nie dotyczy — ser świeży.'},
+  102:{starter:'Nie wymaga kultury startowej — koagulacja kwasem (ocet lub sok cytrynowy).',ripening:'Nie dotyczy — ser świeży.'},
+  103:{starter:'Nie wymaga kultury startowej — koagulacja kwasem pełnego mleka.',ripening:'Nie dotyczy — produkt świeży.'},
+  104:{starter:'Nie wymaga kultury startowej — koagulacja kwasowo-termiczna.',ripening:'Nie dotyczy — produkt świeży.'},
+  105:{starter:'Mezofilna aromatyzująca do cream cheese: Lactococcus lactis subsp. lactis/cremoris; dopuszczalna mieszanka z Leuconostoc dla nut maślanych.',ripening:'Nie dotyczy — ser świeży.'},
+  106:{starter:'Mezofilna do serów kozich: Lactococcus lactis subsp. lactis/cremoris; wybierz kulturę przeznaczoną do mleka koziego i łagodnego skrzepu.',ripening:'Nie dotyczy — ser świeży.'},
+  107:{starter:'Nie wymaga kultury startowej — mascarpone koaguluje się kwasem w śmietance.',ripening:'Nie dotyczy — produkt świeży.'},
+  108:{starter:'Mezofilna do twarogów: Lactococcus lactis subsp. lactis/cremoris; kultura do kontrolowanego, kwaśnego skrzepu.',ripening:'Nie dotyczy — twaróg świeży.'},
+  109:{starter:'Mezofilna lub mieszana mezofilno-termofilna do sera solankowego; dobierz preparat według temperatury prowadzenia i tempa zakwaszania.',ripening:'Bez obowiązkowej kultury powierzchniowej; dojrzewanie/solankowanie prowadź chłodniczo.'},
+  110:{starter:'Mezofilna do miękkich serów świeżych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'W tej recepturze świeżej brak Penicillium candidum; to nie jest wariant pleśniowy.'},
+  111:{starter:'Mezofilna do serów świeżych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Nie dotyczy — zioła dodaje się do gotowego sera, nie są kulturą.'},
+  112:{starter:'Termofilna do pasta filata: Streptococcus thermophilus, często w mieszance z Lactobacillus helveticus lub L. delbrueckii subsp. bulgaricus.',ripening:'Zwykle bez kultury powierzchniowej; kluczowe jest zakwaszenie skrzepu do pH odpowiedniego do rozciągania.'},
+  113:{starter:'Nie wymaga kultury startowej — ricotta tradycyjna powstaje z serwatki przez ogrzewanie i koagulację kwasem.',ripening:'Nie dotyczy — produkt świeży.'},
+  114:{starter:'Mezofilna do serów pleśniowych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Penicillium camemberti/candidum do białej skórki; Geotrichum candidum jako zalecany dodatek wspomagający dojrzewanie powierzchni.'},
+  115:{starter:'Mezofilna lub mieszana mezofilno-termofilna — wybór zależy od wariantu Tomme i temperatury dogrzewania.',ripening:'Naturalna skórka; Geotrichum candidum może wspomagać rozwój skórki, ale nie jest obowiązkowe.'},
+  116:{starter:'Mezofilna aromatyzująca (LD): Lactococcus lactis subsp. lactis/cremoris, opcjonalnie Leuconostoc/diacetylactis.',ripening:'Bez obowiązkowej kultury dojrzewania.'},
+  117:{starter:'Mezofilna lub mieszana mezofilno-termofilna — zgodnie z wariantem Raclette i temperaturą procesu.',ripening:'Dla mytej skórki: Debaryomyces hansenii/Geotrichum candidum oraz bakterie maziowe, np. Brevibacterium aurantiacum (dawniej B. linens). Propionibakterie tylko dla wariantu z oczkami, nie są standardem.'},
+  118:{starter:'Mezofilna typu O, niegazująca: Lactococcus lactis subsp. lactis i cremoris; kultura cheddarowa o kontrolowanym zakwaszaniu.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  119:{starter:'Termofilna do serów grana: Streptococcus thermophilus, często z Lactobacillus helveticus lub L. delbrueckii subsp. lactis.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  120:{starter:'Termofilna: Streptococcus thermophilus z Lactobacillus helveticus i/lub L. delbrueckii.',ripening:'Propionibacterium freudenreichii (kultura propionowa) do oczek i nut orzechowych; stosować razem z kulturą podstawową.'},
+  121:{starter:'Mezofilna do świeżych serów śmietankowych: Lactococcus lactis subsp. lactis/cremoris; opcjonalnie kultura aromatyczna.',ripening:'Nie dotyczy — ser świeży.'},
+  122:{starter:'Mezofilna do miękkiego skrzepu: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Jeśli prowadzisz krótki etap dojrzewania powierzchniowego: Geotrichum candidum; w wariancie świeżym nie dodawaj pleśni.'},
+  123:{starter:'Nie wymaga kultury startowej — koagulacja kwasowo-termiczna (kwas dodawany do gorącego mleka).',ripening:'Nie dotyczy — produkt świeży.'},
+  124:{starter:'Mezofilna opcjonalnie: Lactococcus lactis subsp. lactis/cremoris; w wariancie szybkiej koagulacji kwasowej kultura może być pominięta.',ripening:'Nie dotyczy — ser świeży.'},
+  125:{starter:'Mezofilna do cottage cheese: Lactococcus lactis subsp. lactis/cremoris; kultura aromatyczna z Leuconostoc/diacetylactis może wzbogacić smak.',ripening:'Nie dotyczy — produkt świeży.'},
+  126:{starter:'Mezofilna do cottage cheese: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Nie dotyczy — produkt świeży.'},
+  127:{starter:'Mezofilna typu O/LD: Lactococcus lactis subsp. lactis/cremoris; kultura do serów angielskich półtwardych.',ripening:'Bez obowiązkowej kultury powierzchniowej; szałwia w Sage Derby jest dodatkiem spożywczym.'},
+  128:{starter:'Mezofilna typu O: Lactococcus lactis subsp. lactis/cremoris, kultura do cheddarowanych serów półtwardych.',ripening:'Annatto jest barwnikiem spożywczym, nie kulturą dojrzewania.'},
+  129:{starter:'Termofilna do pasta filata: Streptococcus thermophilus, ewentualnie w mieszance z Lactobacillus helveticus.',ripening:'Bez kultury dojrzewania — ser świeży.'},
+  130:{starter:'Termofilna do pasta filata: Streptococcus thermophilus z opcjonalnym Lactobacillus helveticus.',ripening:'Zwykle bez kultury powierzchniowej; kontrolowane osuszenie/dojrzewanie, ewentualnie wędzenie po osuszeniu.'},
+  131:{starter:'Termofilna do pasta filata: Streptococcus thermophilus, często z Lactobacillus helveticus.',ripening:'Bez obowiązkowej kultury powierzchniowej; lipaza jest enzymem, nie kulturą startową.'},
+  132:{starter:'Mezofilna lub mieszana mezofilno-termofilna do pasta filata; wybór według temperatury zakwaszania i profilu sera.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  133:{starter:'Termofilna do mozzarelli (osłonka pasta filata): Streptococcus thermophilus, opcjonalnie Lactobacillus helveticus.',ripening:'Nie dotyczy — świeże nadzienie i osłonka; używaj pasteryzowanej śmietanki i chłodniczego przechowywania.'},
+  134:{starter:'Termofilna do serów typu grana: Streptococcus thermophilus oraz Lactobacillus helveticus i/lub L. delbrueckii subsp. lactis.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  135:{starter:'Termofilna do twardych serów owczych: Streptococcus thermophilus; możliwy dodatek Lactobacillus helveticus zależnie od profilu.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  136:{starter:'Termofilna lub mieszana mezofilno-termofilna — dobór zależy od wariantu Asiago d’Allevo i krzywej dogrzewania.',ripening:'Naturalna skórka; bez obowiązkowej kultury powierzchniowej.'},
+  137:{starter:'Termofilna lub mieszana mezofilno-termofilna: Streptococcus thermophilus i Lactobacillus helveticus.',ripening:'Propionibacterium freudenreichii tylko jeśli celowo chcesz drobne oczka; klasyczny Gruyère nie wymaga ich tak jak Emmental.'},
+  138:{starter:'Mezofilna lub mieszana mezofilno-termofilna; dla mleka owczego i konkretnego przebiegu dobierz kulturę według temperatury procesu.',ripening:'Naturalna skórka; bez obowiązkowej kultury dodatkowej.'},
+  139:{starter:'Mezofilna: Lactococcus lactis subsp. lactis/cremoris, do serów prasowanych i zakwaszanych w niższej temperaturze.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  140:{starter:'Termofilna lub mieszana mezofilno-termofilna: Streptococcus thermophilus z Lactobacillus helveticus zależnie od wariantu.',ripening:'Pielęgnowana skórka: Debaryomyces hansenii/Geotrichum candidum oraz bakterie maziowe, np. Brevibacterium aurantiacum. Nie stosuj przypadkowych mieszanek mikroorganizmów.'},
+  141:{starter:'Opcjonalna mezofilna w małej dawce do mleka pasteryzowanego; Halloumi może być wykonany bez kultury, jeśli proces opiera się na koagulacji podpuszczkowej.',ripening:'Nie wymaga kultury dojrzewania; mięta jest dodatkiem spożywczym.'},
+  142:{starter:'Mezofilna lub mieszana mezofilno-termofilna do sera solankowego; Lactococcus lactis subsp. lactis/cremoris jako baza.',ripening:'Dojrzewanie w solance; bez obowiązkowej kultury powierzchniowej.'},
+  143:{starter:'Mezofilna do serów angielskich: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  144:{starter:'Mezofilna do serów angielskich: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  145:{starter:'Mezofilna do serów angielskich: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  146:{starter:'Mezofilna lub mieszana mezofilno-termofilna, dobrana do szybkiego zakwaszania i wilgotnej tekstury Caerphilly.',ripening:'Naturalna skórka; bez obowiązkowej kultury powierzchniowej.'},
+  147:{starter:'Termofilna do pasta filata: Streptococcus thermophilus, opcjonalnie Lactobacillus helveticus.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  148:{starter:'Mezofilna do sera płukanego: Lactococcus lactis subsp. lactis/cremoris; kultura o łagodnym zakwaszaniu.',ripening:'Bez obowiązkowej kultury powierzchniowej; annatto jest barwnikiem, nie kulturą.'},
+  149:{starter:'Mezofilna aromatyzująca (LD): Lactococcus lactis subsp. lactis/cremoris z Leuconostoc lub Lactococcus diacetylactis dla maślanego aromatu.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  150:{starter:'Mezofilna do sera półtwardego: Lactococcus lactis subsp. lactis/cremoris; kultura łagodna, niegazująca lub lekko aromatyczna.',ripening:'Bez obowiązkowej kultury powierzchniowej.'},
+  151:{starter:'Mezofilna do serów pleśniowych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Penicillium roqueforti — niebieska pleśń wewnętrzna; Geotrichum candidum może być użyte jako kultura pomocnicza powierzchni, jeśli przewiduje to technologia.'},
+  152:{starter:'Mezofilna do serów pleśniowych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Penicillium roqueforti — niebieska pleśń wewnętrzna; dobierz szczep do kremowego stylu i stosuj wyłącznie kulturę serowarską.'},
+  153:{starter:'Mieszana mezofilno-termofilna: kultura mezofilna Lactococcus lactis + komponent termofilny (np. Streptococcus thermophilus), zgodnie z recepturą i temperaturą procesu.',ripening:'Do mytej skórki: Debaryomyces hansenii/Geotrichum candidum oraz Brevibacterium aurantiacum (dawniej B. linens).'},
+  154:{starter:'Mezofilna do łagodnego sera półmiękkiego: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Do skórki: Geotrichum candidum i drożdże deacidifikujące, następnie bakterie maziowe Brevibacterium aurantiacum (dawniej B. linens); dobierz gotową kulturę powierzchniową.'},
+  155:{starter:'Mieszana mezofilno-termofilna, dobrana do powolnego zakwaszania i umiarkowanego dogrzewania; dokładny skład zależy od stylu.',ripening:'Naturalna skórka; węgiel roślinny spożywczy nie jest kulturą. Nie dodawaj pleśni bez odrębnej technologii.'},
+  156:{starter:'Mieszana mezofilno-termofilna: Lactococcus lactis jako baza mezofilna oraz niewielki komponent termofilny, zgodnie z preparatem.',ripening:'Geotrichum candidum do powierzchni; opcjonalnie drożdże deacidifikujące. To kultura dojrzewania, nie starter zakwaszający.'},
+  157:{starter:'Mezofilna do angielskich serów półtwardych: Lactococcus lactis subsp. lactis/cremoris.',ripening:'Bez obowiązkowej kultury powierzchniowej; annatto jest opcjonalnym barwnikiem spożywczym.'},
+  158:{starter:'Mezofilna do sera półmiękkiego: Lactococcus lactis subsp. lactis/cremoris; opcjonalny komponent aromatyczny zależnie od szczepu.',ripening:'Naturalna skórka lub delikatna pielęgnacja zależnie od wariantu. Lipaza jest enzymem, nie kulturą.'}
+};
+var RECIPE_CULTURE_SOURCES = [
+  {label:'Tetra Pak — Dairy Processing Handbook, Cheese',url:'https://dairyprocessinghandbook.tetrapak.com/chapter/cheese'},
+  {label:'Rodem — Cheese Technology Guide, rozdział Starter Cultures',url:'https://www.rodem.com/wp-content/uploads/2023/08/Cheese-technology-guide-2nd.pdf'},
+  {label:'Lallemand — kultury powierzchniowe, pleśniowe i propionowe',url:'https://www.lallemandspecialtycultures.com/en/our-solutions/dairy-cultures/cheese-surface-ripening-cultures/'},
+  {label:'Optiferm — kultury białej i niebieskiej pleśni oraz propionowe',url:'https://www.optiferm.de/en/produkt/surface-and-ripening-cultures/'},
+  {label:'Cheesemaking Australia — tabela kultur i zastosowań',url:'https://www.cheesemaking.com.au/wp-content/uploads/2020/11/Cultures-Reference-Chart-11-20.pdf'}
+];
+function recipeCultureData(recipe) {
+  var mapped = recipe && RECIPE_CULTURE_GUIDE[String(recipe.id)];
+  return {
+    starter: recipe && recipe.starterCulture || (mapped && mapped.starter) || 'Nie określono — uzupełnij dobór kultury dla tej receptury.',
+    ripening: recipe && recipe.ripeningCultures || (mapped && mapped.ripening) || 'Nie określono — sprawdź, czy ser wymaga kultury dojrzewania powierzchniowego lub wewnętrznego.',
+    note: recipe && recipe.cultureNotes || 'Dobór wskazuje typ mikroorganizmów, a nie konkretną markę. Dawkuj wyłącznie według etykiety producenta; różne preparaty mają różną koncentrację.'
+  };
+}
+
 var recipes = DEFAULT_RECIPES;
 try {
   var savedRec = localStorage.getItem('inkbird_cheese_recipes');
@@ -2543,6 +2624,17 @@ try {
   if (!item || typeof item !== 'object') return;
   if (!item.auditNotice && RECIPE_AUDIT_NOTICES[item.id]) item.auditNotice = RECIPE_AUDIT_NOTICES[item.id];
   if (Number(item.id) === 1 && item.category === 'Sery miękkie') item.category = 'Sery twarde';
+});
+
+
+/* Uzupełnij również receptury już zapisane w localStorage, nie nadpisując własnych korekt. */
+(Array.isArray(recipes) ? recipes : []).forEach(function(item) {
+  if (!item || typeof item !== 'object') return;
+  var culture = RECIPE_CULTURE_GUIDE[String(item.id)];
+  if (!culture) return;
+  if (!item.starterCulture) item.starterCulture = culture.starter;
+  if (!item.ripeningCultures) item.ripeningCultures = culture.ripening;
+  if (!item.cultureNotes) item.cultureNotes = 'Dobór orientacyjny na podstawie źródeł technologicznych. Sprawdź kartę producenta, temperaturę pracy szczepu i zalecaną dawkę.';
 });
 
 if (recipes.length > 0) saveToStorage();
@@ -2750,6 +2842,11 @@ function recipeReportHtml(recipe) {
       '<h4 style="margin:12px 0 5px;">Dawki bazowe — na 1 litr mleka</h4>'+doseRows+
       '<h4 style="margin:12px 0 5px;">Punkt kontrolny pH</h4>'+
       (recipe.phTarget && String(recipe.phTarget).trim()?'<div>Wpisany punkt kontrolny: <strong>'+recipeEscape(recipe.phTarget)+'</strong>. Zweryfikuj go z przebiegiem zakwaszania i charakterem sera.</div>':'<div>Nie podano punktu kontrolnego pH. Ustal go na podstawie technologii i pomiarów dla konkretnego sera.</div>')+
+      '<h4 style="margin:12px 0 5px;">Kultury startowe i dojrzewania</h4>'+
+      '<div><strong>Kultura zakwaszająca:</strong> '+recipeEscape(recipeCultureData(recipe).starter)+'</div>'+
+      '<div style="margin-top:5px;"><strong>Kultury dojrzewania / powierzchni:</strong> '+recipeEscape(recipeCultureData(recipe).ripening)+'</div>'+
+      '<div style="margin-top:5px;font-size:11px;color:var(--muted);">'+recipeEscape(recipeCultureData(recipe).note)+'</div>'+
+      '<div style="margin-top:6px;font-size:11px;"><strong>Źródła doboru:</strong> '+RECIPE_CULTURE_SOURCES.map(function(src){return '<a href="'+recipeEscape(src.url)+'" target="_blank" rel="noopener noreferrer">'+recipeEscape(src.label)+'</a>';}).join(' · ')+'</div>'+
       '<h4 style="margin:12px 0 5px;">Etapy technologiczne ('+stages.length+')</h4>'+
       (stageRows || '<div>Brak etapów technologicznych.</div>')+
       '<h4 style="margin:12px 0 5px;">Uwagi technologiczne</h4>'+
@@ -3201,6 +3298,8 @@ function renderRecipes() {
         '<span class="pill">' + (Number(r.saltPerL) > 0 ? 'Sól (orient.): ' + saltG + ' g' : 'Sól: według masy sera / solanki') + '</span>' +
       '</div>' +
       (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + recipeEscape(r.extra) + '</div>' : '') +
+      '<div style="margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:12px;line-height:1.45;"><strong>🧫 Kultura startowa</strong><div>'+recipeEscape(recipeCultureData(r).starter)+'</div><strong style="display:block;margin-top:6px;">Kultury dojrzewania / skórki</strong><div>'+recipeEscape(recipeCultureData(r).ripening)+'</div><div style="font-size:10px;color:var(--muted);margin-top:5px;">'+recipeEscape(recipeCultureData(r).note)+'</div></div>' +
+
       '<div>' + stagesHtml + '</div>' +
       '<div style="margin-top:8px;"><label>Uwagi technologiczne receptury</label><div style="font-size:12px;white-space:pre-wrap;">'+recipeEscape(r.notes||'Brak opisu technologicznego.')+'</div>' +
       '<label style="margin-top:8px;">Moje uwagi (zapisują się automatycznie)</label><textarea oninput="updateRecipePersonalNotes('+r.id+',this.value)" placeholder="Własne obserwacje, korekty i wyniki prób">'+recipeEscape(r.personalNotes||'')+'</textarea>' +
