@@ -549,6 +549,36 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
       .recipe-actions-menu:hover .recipe-action-list { display:none; }
       .recipe-actions-menu[open] .recipe-action-list { display:flex; }
     }
+
+/* Czytelność panelu alarmu głosowego w dojrzewalni */
+.voice-box label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.voice-box .grid-2 > div:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+body[data-theme="dark"] .voice-box {
+  background: #304653 !important;
+  color: #f4f0e8 !important;
+  border: 1px solid #718795 !important;
+}
+body[data-theme="dark"] .voice-box label,
+body[data-theme="dark"] .voice-box .grid-2 > div:last-child {
+  color: #f4f0e8 !important;
+}
+body[data-theme="dark"] .voice-box input[type="time"] {
+  background: #1d2b36 !important;
+  color: #ffffff !important;
+  border-color: #718795 !important;
+}
+body[data-theme="dark"] .voice-box input[type="checkbox"] {
+  accent-color: #f0b84b;
+}
+
 </style>
 </head>
 <body>
@@ -971,7 +1001,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
       <!-- PANEL ALARMU GŁOSOWEGO DOJRZEWALNI -->
       <div class="voice-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <label style="margin:0; display:flex; align-items:center; gap:6px; color:#9a3412; font-size:13px;">
+          <label style="margin:0; display:flex; align-items:center; gap:8px; color:var(--text); font-size:14px; font-weight:700;">
             <input type="checkbox" id="voiceAlarmToggle" checked onchange="saveVoiceSettings()" style="width:18px; height:18px;" />
             🗣️ Alarm głosowy (lektorka PL)
           </label>
@@ -984,7 +1014,7 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
             <label style="font-size:11px; margin-bottom:2px;">Codzienne przypomnienie o godz.:</label>
             <input type="time" id="voiceDailyTime" value="18:00" onchange="saveVoiceSettings()" style="padding:6px 8px; font-size:14px;" />
           </div>
-          <div style="font-size:11px; color:#7c2d12; line-height:1.35;">
+          <div style="font-size:12px; color:var(--muted); line-height:1.45;">
             Odczytuje na głos, które sery trzeba dziś obrócić lub umyć (przy wejściu do zakładki i o wybranej godzinie).
           </div>
         </div>
