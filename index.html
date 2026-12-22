@@ -2288,6 +2288,75 @@ var DEFAULT_RECIPES = [
       {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Schłodź, następnie solankuj w schłodzonej solance; czas dopasuj do masy i grubości. Osusz powierzchnię.'},
       {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Dojrzewaj w 10–12°C i 80–85% RH przez 2–4 miesiące lub dłużej, regularnie obracając.'}
     ]}
+  ,
+  { id:148, category:'Sery twarde', name:'Colby – amerykański ser półtwardy', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Barwnik annatto opcjonalnie, wyłącznie według stężenia i instrukcji producenta. Sól do skrzepu po odsączeniu: orientacyjnie 1,5–1,8% masy skrzepu.',
+    notes:'Domowa receptura Colby na 7,5 l mleka. Użyj mleka pasteryzowanego, nie UHT. Charakterystyczne płukanie ziarna chłodną wodą ogranicza laktozę i łagodzi zakwaszenie. Dawki kultur i podpuszczki są orientacyjne — preparaty różnią się aktywnością. Kontroluj pH; docelowo po prasowaniu około 5,2–5,4. Młody ser dojrzewa zwykle 1–3 miesiące.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:45,temp:31,ink:31,instruction:'Podgrzej mleko do 31°C. Dodaj kulturę mezofilną zgodnie z etykietą i pozostaw na około 45 minut.'},
+      {title:'Koagulacja',min:40,temp:31,ink:31,instruction:'Dodaj rozcieńczoną podpuszczkę, wymieszaj krótko i pozostaw do uzyskania czystego przełomu.'},
+      {title:'Krojenie i osiadanie',min:10,temp:31,ink:31,instruction:'Pokrój skrzep w kostkę około 1–1,5 cm. Pozostaw na 5–10 minut, aby ziarno się obkurczyło.'},
+      {title:'Delikatne mieszanie',min:20,temp:31,ink:31,instruction:'Mieszaj delikatnie, nie rozbijając ziarna. Utrzymuj temperaturę około 31°C.'},
+      {title:'Dogrzewanie ziarna',min:30,temp:38,ink:38,instruction:'Powoli dogrzej do 38°C, stale i delikatnie mieszając. Ziarno powinno stać się sprężyste.'},
+      {title:'Płukanie ziarna',min:20,temp:27,ink:27,instruction:'Odlej część serwatki, dodaj czystą wodę pitną o temperaturze około 20–25°C, stopniowo obniżając temperaturę masy do około 27°C. Nie dopuść do sklejania ziarna.'},
+      {title:'Odsączenie i solenie',min:20,temp:27,ink:27,instruction:'Odcedź ziarno. Dodaj sól w ilości około 1,5–1,8% masy odsączonego skrzepu, dokładnie, równomiernie wymieszaj.'},
+      {title:'Formowanie i prasowanie',min:720,temp:20,ink:20,instruction:'Przełóż do formy wyłożonej tkaniną. Prasuj stopniowo przez około 8–12 godzin, obracając i kontrolując odpływ serwatki.'},
+      {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz powierzchnię 1–2 dni. Dojrzewaj w 10–12°C i 85–90% RH przez 4–12 tygodni; obracaj regularnie. Kontroluj pH i stan skórki.'}
+    ]},
+  { id:149, category:'Sery twarde', name:'Havarti – duński ser maślany', baseVol:7.5, cultPerL:0.08, rennetPerL:3.0, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Opcjonalnie koperek lub inne suszone zioła przeznaczone do żywności. Solanka nasycona do końcowego solenia; czas dobierz do wielkości kręgu.',
+    notes:'Domowa receptura Havarti na 7,5 l mleka. Mleko pasteryzowane, nie UHT. Ser jest wilgotny i elastyczny; kontrola zakwaszenia jest ważniejsza niż sztywne czasy. Po prasowaniu tradycyjny wariant może być moczony w chłodnej wodzie, ale ten etap pomiń, jeśli pH nie jest mierzone. Cel orientacyjny przed solanką: pH około 5,2–5,4. Dojrzewanie 5–10 tygodni dla młodego sera lub dłużej dla mocniejszego smaku.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:45,temp:30,tempMilk:30,ink:30,instruction:'Podgrzej mleko do 30°C. Dodaj kulturę mezofilną i pozostaw na około 45 minut.'},
+      {title:'Koagulacja',min:36,temp:30,ink:30,instruction:'Dodaj rozcieńczoną podpuszczkę i pozostaw bez poruszania do uzyskania czystego przełomu.'},
+      {title:'Krojenie skrzepu',min:10,temp:30,ink:30,instruction:'Pokrój skrzep na kostkę około 1 cm. Pozostaw na 5 minut.'},
+      {title:'Mieszanie i odlanie serwatki',min:30,temp:30,ink:30,instruction:'Mieszaj delikatnie 15 minut, odlej około 1/3 serwatki i mieszaj kolejne 15 minut.'},
+      {title:'Płukanie i dogrzewanie',min:25,temp:37,ink:37,instruction:'Dodawaj stopniowo czystą wodę pitną o temperaturze około 54°C, aby podnieść temperaturę masy do 35–37°C. Mieszaj delikatnie.'},
+      {title:'Odsączenie i dodatki',min:20,temp:35,ink:35,instruction:'Odcedź ziarno. Jeśli używasz ziół, dodaj niewielką ilość suszonych, przeznaczonych do żywności i równomiernie wymieszaj.'},
+      {title:'Formowanie i prasowanie',min:180,temp:20,ink:20,instruction:'Przełóż do formy. Prasuj lekko przez 20 minut, obróć; zwiększ nacisk i kontynuuj około 2–3 godziny, obracając co 30–45 minut.'},
+      {title:'Kontrola pH i solankowanie',min:360,temp:12,ink:12,instruction:'Sprawdź pH sera; cel orientacyjny 5,2–5,4. Solankuj w schłodzonej solance nasyconej, czas dobierz do masy i grubości kręgu.'},
+      {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz 1–2 dni. Dojrzewaj w 10–12°C i 85–90% RH przez 5–10 tygodni, obracając codziennie w pierwszym tygodniu.'}
+    ]},
+  { id:150, category:'Sery twarde', name:'Monterey Jack – łagodny ser amerykański', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Sól do skrzepu po odsączeniu: orientacyjnie 1,5–1,8% masy skrzepu. Wariant Pepper Jack: dodaj wyłącznie czyste, przygotowane papryczki do żywności.',
+    notes:'Domowa receptura Monterey Jack na 7,5 l mleka. Mleko pasteryzowane, nie UHT. Ser półtwardy, kremowy i dobrze topiący się. Płukanie ziarna ogranicza laktozę. Kontroluj pH końcowe około 5,2–5,4. Młody wariant dojrzewa około 3–6 tygodni; dłuższe dojrzewanie daje bardziej wyrazisty smak. Dawki kultur i podpuszczki dopasuj do etykiety preparatu.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:45,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C. Dodaj kulturę mezofilną i pozostaw na 30–45 minut.'},
+      {title:'Koagulacja',min:40,temp:32,ink:32,instruction:'Dodaj rozcieńczoną podpuszczkę, delikatnie wymieszaj i pozostaw do czystego przełomu.'},
+      {title:'Krojenie i osiadanie',min:10,temp:32,ink:32,instruction:'Pokrój skrzep w kostkę około 1–1,5 cm. Odczekaj kilka minut.'},
+      {title:'Mieszanie i dogrzewanie',min:35,temp:38,ink:38,instruction:'Mieszaj delikatnie i stopniowo dogrzej ziarno do 38°C. Utrzymuj ziarno w ruchu, aby się nie sklejało.'},
+      {title:'Płukanie ziarna',min:20,temp:27,ink:27,instruction:'Odlej część serwatki i dodaj czystą, chłodną wodę pitną, obniżając temperaturę do około 27°C. Delikatnie mieszaj.'},
+      {title:'Odsączenie i solenie',min:20,temp:27,ink:27,instruction:'Odcedź ziarno i dodaj sól w ilości około 1,5–1,8% masy skrzepu. Wymieszaj równomiernie.'},
+      {title:'Formowanie i prasowanie',min:360,temp:20,ink:20,instruction:'Przełóż do formy. Prasuj stopniowo przez 4–6 godzin, obracając kilka razy i zwiększając nacisk.'},
+      {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz 1–2 dni, następnie dojrzewaj w 10–12°C i 85–90% RH przez 3–6 tygodni. Obracaj codziennie.'}
+    ]},
+  { id:151, category:'Sery pleśniowe', name:'Blue Cheese – domowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Penicillium roqueforti: dawkuj wyłącznie według etykiety producenta; nie przeliczaj łyżeczek między różnymi preparatami. Sól do suchego solenia około 2–2,5% masy sera.',
+    notes:'Receptura próbna na 7,5 l mleka pasteryzowanego, nie UHT. Niezbędna jest kultura Penicillium roqueforti przeznaczona do serów oraz czysta, kontrolowana dojrzewalnia. Nie używaj przypadkowej pleśni z pieczywa ani innych produktów. Skrzep nakładaj luźno, bez mocnego prasowania, aby pozostawić przestrzeń dla rozwoju żyłek. Po wstępnym osuszeniu nakłuwaj wyłącznie czystym, zdezynfekowanym narzędziem. Utrzymuj oddzielne, higieniczne warunki dojrzewania; przy nietypowym zapachu, barwie lub śluzie partię odrzuć. Dojrzewanie orientacyjnie 6–10 tygodni.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:60,temp:30,ink:30,instruction:'Podgrzej mleko do 30°C. Dodaj kulturę mezofilną oraz Penicillium roqueforti według instrukcji producenta; dobrze rozprowadź.'},
+      {title:'Koagulacja',min:45,temp:30,ink:30,instruction:'Dodaj rozcieńczoną podpuszczkę. Pozostaw bez poruszania do delikatnego, ale stabilnego skrzepu.'},
+      {title:'Krojenie i odpoczynek',min:15,temp:30,ink:30,instruction:'Pokrój skrzep w kostkę około 2 cm i pozostaw, aby ziarno zaczęło się obkurczać.'},
+      {title:'Delikatne mieszanie i odsączanie',min:30,temp:30,ink:30,instruction:'Mieszaj bardzo delikatnie przez kilka minut, następnie odcedź. Nie przesuszaj ziarna.'},
+      {title:'Luźne formowanie',min:720,temp:20,ink:20,instruction:'Nakładaj skrzep luźno do formy, bez prasowania. Obracaj ostrożnie kilka razy w ciągu pierwszej doby, aby ser odciekał równomiernie.'},
+      {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Sól powierzchnię cienkimi warstwami przez 1–2 dni, łącznie około 2–2,5% masy sera. Następnie osusz powierzchnię w chłodzie.'},
+      {title:'Nakłuwanie',min:10080,temp:10,ink:10,instruction:'Po wstępnym osuszeniu nakłuj ser czystym, zdezynfekowanym stalowym szpikulcem, tworząc kanały powietrzne. Nie nakłuwaj, jeśli powierzchnia jest mokra lub zanieczyszczona.'},
+      {title:'Dojrzewanie z niebieską pleśnią',min:86400,temp:10,ink:10,instruction:'Dojrzewaj w 8–10°C i 90–95% RH przez około 6–10 tygodni. Zapewnij delikatną wymianę powietrza, obracaj i kontroluj rozwój wyłącznie właściwej niebiesko-zielonej pleśni.'}
+    ]},
+  { id:152, category:'Sery pleśniowe', name:'Gorgonzola Dolce-style – kremowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Penicillium roqueforti: dawkuj zgodnie z etykietą. Sól do suchego solenia około 2% masy sera. Wariant domowy nie jest Gorgonzola PDO.',
+    notes:'Domowy wariant inspirowany młodą, kremową Gorgonzolą Dolce, na 7,5 l mleka krowiego pasteryzowanego. Nie jest serem chronionym PDO. W porównaniu z wytrawnym serem blue utrzymuj wilgotniejszy skrzep, delikatne obchodzenie się z ziarnem i krótsze dojrzewanie. Wymaga kultury P. roqueforti, czystej formy z odpływem i osobnej higienicznej dojrzewalni. Dawki kultur i podpuszczki dopasuj do etykiety. Kontroluj pH, wilgotność i zapach; nie spożywaj partii z niepożądaną pleśnią lub oznakami zepsucia.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:45,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C. Dodaj kulturę mezofilną oraz P. roqueforti według zaleceń producenta.'},
+      {title:'Koagulacja',min:40,temp:32,ink:32,instruction:'Dodaj podpuszczkę i pozostaw do uzyskania delikatnego skrzepu.'},
+      {title:'Krojenie skrzepu',min:10,temp:32,ink:32,instruction:'Pokrój na większą kostkę około 2 cm, aby zachować wilgotność miąższu.'},
+      {title:'Delikatne mieszanie',min:15,temp:32,ink:32,instruction:'Bardzo delikatnie przemieszaj ziarno, unikając jego rozdrobnienia.'},
+      {title:'Odsączenie i formowanie',min:720,temp:20,ink:20,instruction:'Odcedź i przełóż skrzep do formy luźnymi warstwami. Nie prasuj. Obracaj kilka razy w ciągu pierwszej doby.'},
+      {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Posól powierzchnię w kilku dawkach w ciągu 1–2 dni, łącznie około 2% masy sera. Osusz w chłodzie.'},
+      {title:'Nakłuwanie',min:10080,temp:10,ink:10,instruction:'Po osuszeniu nakłuj równomiernie czystym, zdezynfekowanym szpikulcem, aby doprowadzić tlen do wnętrza.'},
+      {title:'Dojrzewanie',min:57600,temp:8,ink:8,instruction:'Dojrzewaj w 7–9°C i 92–95% RH przez około 4–8 tygodni. Obracaj i obserwuj rozwój niebieskiej pleśni; po uzyskaniu odpowiedniej dojrzałości zapakuj i przechowuj w lodówce.'}
+    ]}
+
 
 ];
 
