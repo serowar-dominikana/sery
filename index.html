@@ -874,9 +874,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
         <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
         <button type="button" class="btn-primary btn-block" style="margin-top:10px;min-height:48px;" onclick="openNewRecipePanel()">🧀 ＋ Nowa receptura</button>
-        <label for="recipeSearch">Szukaj sera w bazie</label>
-        <input id="recipeSearch" type="search" placeholder="Kliknij, aby wybrać ser lub wpisz nazwę…" onfocus="openRecipeChooser()" oninput="openRecipeChooser();renderRecipes()" onblur="closeRecipeChooserSoon()" autocomplete="off" />
-        <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
+        <p style="font-size:11px;color:var(--muted);margin:8px 0 0;">Wybierz kategorię, a następnie ser z listy. Przelicznik dawek pojawi się przy wybranej recepturze.</p>
         
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
         <div id="recipeChooser" style="margin-top:12px;"></div>
@@ -2948,25 +2946,10 @@ function sendRecipeToAging(recId) {
 var selectedRecipeCategory = 'Wszystkie';
 var selectedRecipeId = null;
 var recipeChooserOpen = false;
-var recipeChooserCloseTimer = null;
-function openRecipeChooser() {
-  if (recipeChooserCloseTimer) clearTimeout(recipeChooserCloseTimer);
-  recipeChooserOpen = true;
-  renderRecipes();
-}
-function closeRecipeChooserSoon() {
-  if (recipeChooserCloseTimer) clearTimeout(recipeChooserCloseTimer);
-  recipeChooserCloseTimer = setTimeout(function() {
-    recipeChooserOpen = false;
-    renderRecipes();
-  }, 180);
-}
 function setRecipeCategory(category) {
   selectedRecipeCategory = category;
   selectedRecipeId = null;
   recipeChooserOpen = true;
-  var search = document.getElementById('recipeSearch');
-  if (search) search.value = '';
   renderRecipes();
 }
 function selectRecipeFromChooser(id) {
@@ -3051,25 +3034,23 @@ function renderRecipes() {
     var active = selectedRecipeCategory === c;
     return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" style="min-height:48px;white-space:normal;line-height:1.25;" onclick="setRecipeCategory(&quot;'+recipeEscape(c)+'&quot;)"><span style="font-size:18px;margin-right:5px;">'+categoryIcons[c]+'</span>'+recipeEscape(c)+'</button>';
   }).join('');
-  var searchInput = document.getElementById('recipeSearch');
-  var query = normalizeRecipeSearchText(searchInput ? searchInput.value : '');
   var categoryRecipes = safeRecipes.filter(function(r) {
     var recipeCategory = r.category || 'Sery miękkie';
     var italianGroup = selectedRecipeCategory === 'Sery włoskie' || selectedRecipeCategory === 'Włoskie zwarowe';
     var catOk = selectedRecipeCategory === 'Wszystkie' || (italianGroup ? (recipeCategory === 'Sery włoskie' || recipeCategory === 'Włoskie zwarowe') : recipeCategory === selectedRecipeCategory);
-    return catOk && recipeMatchesSearch(r, query);
+    return catOk;
   }).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'pl');});
   var chooser = document.getElementById('recipeChooser');
   var count = document.getElementById('recipeCount');
-  if (count) count.textContent = 'Dostępne sery: ' + categoryRecipes.length + '. Wybierz kategorię, a następnie konkretny ser.';
+  if (count) count.textContent = 'Dostępne sery: ' + categoryRecipes.length + (selectedRecipeId === null ? '. Wybierz ser z listy.' : '. Wybrana receptura.');
   if (chooser) {
     chooser.innerHTML = (selectedRecipeId === null && recipeChooserOpen
       ? '<div class="recipe-search-dropdown" role="listbox" aria-label="Dostępne receptury"><div style="font-weight:700;font-size:13px;margin-bottom:8px;">Wybierz ser — ' + recipeEscape(selectedRecipeCategory) + '</div>'
-      : (selectedRecipeId !== null ? '<button type="button" class="btn-outline btn-sm" onclick="clearRecipeSelection()" style="margin-bottom:10px;">← Wróć do listy serów</button>' : '')) +
+      : (selectedRecipeId !== null ? '<button type="button" class="btn-outline btn-sm" onclick="clearRecipeSelection()" style="margin-bottom:10px;">← Wróć do listy serów</button><div class="stage-item" style="margin:0 0 10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="' + currVol + '" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie do wpisanej ilości mleka.</p></div>' : '')) +
       (selectedRecipeId === null && recipeChooserOpen ? categoryRecipes.map(function(r) {
         return '<button type="button" class="btn-outline" style="display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:0 0 6px;padding:12px;min-height:46px;" onclick="selectRecipeFromChooser('+Number(r.id)+')"><span>'+recipeEscape(r.name||'Ser bez nazwy')+'</span><span aria-hidden="true">›</span></button>';
-      }).join('') || '<p style="font-size:13px;color:var(--muted);">Brak serów w tej kategorii. Wybierz inną kategorię lub zmień wyszukiwanie.</p>'
-      : (selectedRecipeId !== null ? '<p style="font-size:12px;color:var(--muted);">Wybrana receptura jest poniżej.</p>' : ''));
+      }).join('') || '<p style="font-size:13px;color:var(--muted);">Brak serów w tej kategorii. Wybierz inną kategorię.</p>'
+      : (selectedRecipeId !== null ? '<p style="font-size:12px;color:var(--muted);">Dawki poniżej dotyczą wpisanej ilości mleka.</p>' : ''));
   }
   var visibleRecipes = selectedRecipeId === null ? [] : categoryRecipes.filter(function(r){return Number(r.id) === selectedRecipeId;});
   list.innerHTML = visibleRecipes.map(function(r) {
