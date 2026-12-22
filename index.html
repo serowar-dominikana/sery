@@ -873,6 +873,8 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
       </div>
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
         <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
+        <button type="button" class="btn-outline btn-block" style="margin-top:9px;min-height:46px;" onclick="toggleRecipeAuditOverview()">🔎 Audyt całej bazy receptur</button>
+        <div id="recipeAuditOverview" style="display:none;margin-top:10px;"></div>
         <button type="button" class="btn-primary btn-block" style="margin-top:10px;min-height:48px;" onclick="openNewRecipePanel()">🧀 ＋ Nowa receptura</button>
         <p style="font-size:11px;color:var(--muted);margin:8px 0 0;">Wybierz kategorię, a następnie ser z listy. Przelicznik dawek pojawi się przy wybranej recepturze.</p>
         
@@ -2959,7 +2961,89 @@ function recipeAuditFindings(recipe) {
 
   if (!String(recipe.notes || '').trim()) addOnce('brak ogólnego opisu technologii receptury');
   if (!recipe.auditNotice && !recipe.personalNotes) addOnce('brak indywidualnej uwagi technologicznej lub notatki z próby');
+
+  // Kontrola zgodności preparatów wybranych z katalogu kultur.
+  function cultureIsNotRequired(description) {
+    return /(nie dotyczy|nie wymaga|brak obowiązkowej|bez obowiązkowej|bez dodatkowej|nie jest wymag|ser świeży|produkt świeży)/i.test(String(description || ''));
+  }
+  function checkSelectedCulture(productId, purpose, label, recommendation) {
+    if (!productId) {
+      if (!cultureIsNotRequired(recommendation)) addOnce('nie wybrano konkretnego preparatu: ' + label + ' — sprawdź zalecenie i katalog kultur');
+      return;
+    }
+    var product = Array.isArray(cultureProducts) ? cultureProducts.find(function(p) { return p && String(p.id) === String(productId); }) : null;
+    if (!product) {
+      addOnce('wybrany preparat ' + label + ' nie istnieje już w katalogu kultur');
+      return;
+    }
+    if (typeof cultureTypeMatchesPurpose === 'function' && !cultureTypeMatchesPurpose(product.type, purpose)) {
+      addOnce('niezgodny rodzaj preparatu w polu: ' + label);
+    }
+    if (!(Number(product.doseValue) > 0) || !(Number(product.baseMilk) > 0)) {
+      addOnce('brak prawidłowej dawki lub bazowej ilości mleka w katalogu dla: ' + label);
+    }
+  }
+  checkSelectedCulture(recipe.starterCultureProductId, 'starter', 'kultura startowa', recipe.starterCulture);
+  checkSelectedCulture(recipe.ripeningCultureProductId, 'ripening', 'kultura dojrzewania / skórki', recipe.ripeningCultures);
+
   return issues;
+}
+function toggleRecipeAuditOverview() {
+  var panel = document.getElementById('recipeAuditOverview');
+  if (!panel) return;
+  var opening = panel.style.display === 'none' || !panel.style.display;
+  panel.style.display = opening ? 'block' : 'none';
+  if (opening) renderRecipeAuditOverview();
+}
+function renderRecipeAuditOverview() {
+  var panel = document.getElementById('recipeAuditOverview');
+  if (!panel) return;
+  var all = Array.isArray(recipes) ? recipes.filter(function(r) { return r && typeof r === 'object'; }) : [];
+  var audited = all.map(function(recipe) {
+    return { recipe: recipe, findings: recipeAuditFindings(recipe) };
+  });
+  var attention = audited.filter(function(item) { return item.findings.length > 0; });
+  var clean = audited.length - attention.length;
+  var totalFindings = audited.reduce(function(sum, item) { return sum + item.findings.length; }, 0);
+  audited.sort(function(a, b) {
+    if (!!a.findings.length !== !!b.findings.length) return a.findings.length ? -1 : 1;
+    return String(a.recipe.name || '').localeCompare(String(b.recipe.name || ''), 'pl');
+  });
+  var rows = audited.map(function(item) {
+    var r = item.recipe;
+    var name = recipeEscape(r.name || 'Receptura bez nazwy');
+    var category = recipeEscape(r.category || 'bez kategorii');
+    var list = item.findings.length
+      ? '<ul style="margin:7px 0 9px;padding-left:19px;">' + item.findings.map(function(issue) { return '<li style="margin:3px 0;">' + recipeEscape(issue) + '</li>'; }).join('') + '</ul>'
+      : '<p style="margin:7px 0;color:var(--success,#287a45);">Nie wykryto braków w sprawdzanych polach.</p>';
+    var openButton = '<button type="button" class="btn-outline btn-sm" onclick="openRecipeFromAudit(' + (Number(r.id) || 0) + ')">Otwórz recepturę</button>';
+    return '<details style="border:1px solid var(--border);border-radius:10px;padding:9px;margin-top:7px;background:var(--card);">' +
+      '<summary style="cursor:pointer;font-weight:700;line-height:1.4;">' + (item.findings.length ? '⚠️ ' : '✓ ') + name +
+      '<span style="display:block;font-size:11px;font-weight:400;color:var(--muted);">' + category + ' · ' + (item.findings.length ? item.findings.length + ' uwag' : 'bez uwag') + '</span></summary>' +
+      list + openButton + '</details>';
+  }).join('');
+  panel.innerHTML = '<div class="stage-item" style="margin:0;padding:12px;">' +
+    '<div style="font-weight:750;margin-bottom:8px;">Wynik kontroli aktualnej bazy</div>' +
+    '<div class="grid-2" style="gap:7px;">' +
+      '<div class="result-row"><span>Sprawdzone receptury</span><strong>' + audited.length + '</strong></div>' +
+      '<div class="result-row"><span>Bez wykrytych uwag</span><strong>' + clean + '</strong></div>' +
+      '<div class="result-row"><span>Wymagają uwagi</span><strong>' + attention.length + '</strong></div>' +
+      '<div class="result-row"><span>Łącznie uwag</span><strong>' + totalFindings + '</strong></div>' +
+    '</div>' +
+    '<p style="font-size:11px;color:var(--muted);margin:9px 0;">Kontrola obejmuje receptury zapisane na tym urządzeniu oraz receptury bazowe. Brak wybranego preparatu kultury jest wskazówką do sprawdzenia, a nie automatycznym potwierdzeniem błędu technologicznego. Raport niczego nie zmienia.</p>' +
+    '<div style="font-weight:700;margin-top:10px;">Lista receptur — najpierw wymagające uwagi</div>' +
+    (rows || '<p>Brak receptur do sprawdzenia.</p>') +
+    '</div>';
+}
+function openRecipeFromAudit(id) {
+  var recipe = recipes.find(function(r) { return r && Number(r.id) === Number(id); });
+  if (!recipe) return;
+  selectedRecipeCategory = recipe.category || 'Wszystkie';
+  selectedRecipeId = Number(recipe.id);
+  recipeChooserOpen = false;
+  var panel = document.getElementById('recipeAuditOverview');
+  if (panel) panel.style.display = 'none';
+  renderRecipes();
 }
 function updateRecipeQuality(id,value) {
   var r=recipes.find(function(x){return String(x.id)===String(id);});
