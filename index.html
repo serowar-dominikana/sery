@@ -2190,6 +2190,98 @@ var DEFAULT_RECIPES = [
       { title: 'Dojrzewanie i mycie skórki', min: 129600, temp: 12, ink: 12, instruction: 'Dojrzewaj w 10–13°C i około 90–95% RH przez 3–6 miesięcy. Obracaj i regularnie przecieraj skórkę czystą, lekko soloną solanką pielęgnacyjną.' }
     ]
   }
+
+  ,
+  { id:141, category:'Sery twarde', name:'Halloumi – cypryjski ser do grillowania (wariant domowy)', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna opcjonalnie do mleka pasteryzowanego; sól do powierzchni, suszona mięta; zachowaj czystą serwatkę do gotowania skrzepu.',
+    notes:'Domowy wariant z mleka krowiego inspirowany Halloumi, nie produkt certyfikowany. Po koagulacji i dogrzaniu skrzepu odciśnij go, pokrój w plastry i gotuj w serwatce powyżej 90°C przez co najmniej 30 minut, aż kawałki wypłyną i będą sprężyste. Posól, dodaj miętę, złóż i szybko schłodź. Przechowuj w chłodzie w odpowiedniej solance/serwatce. Nie używaj mleka UHT. Dawkę kultury i podpuszczki dostosuj do preparatu.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:20,temp:34,ink:34,instruction:'Podgrzej mleko do 34°C. Przy mleku pasteryzowanym dodaj kulturę zgodnie z etykietą; wariant bez startera wymaga szczególnie dobrej kontroli higieny.'},
+      {title:'Koagulacja',min:40,temp:34,ink:34,instruction:'Dodaj rozcieńczoną podpuszczkę, krótko wymieszaj i pozostaw do czystego przełomu.'},
+      {title:'Krojenie i dogrzewanie',min:35,temp:40,ink:40,instruction:'Pokrój skrzep w kostkę 1,5–2 cm. Delikatnie mieszając, stopniowo dogrzej do 40°C, aż ziarno się ujędrni.'},
+      {title:'Odciekanie i prasowanie',min:60,temp:30,ink:30,instruction:'Przełóż skrzep do formy lub na tkaninę, odciekaj i lekko dociśnij. Zachowaj czystą serwatkę.'},
+      {title:'Gotowanie w serwatce',min:35,temp:92,ink:92,instruction:'Pokrój masę na plastry. W serwatce powyżej 90°C gotuj co najmniej 30 minut; wyjmij, gdy kawałki wypłyną i będą sprężyste. Uważaj na gorącą serwatkę.'},
+      {title:'Solenie, mięta i chłodzenie',min:30,temp:20,ink:20,instruction:'Posól powierzchnię, dodaj miętę, złóż plastry. Szybko schłodź i przechowuj w lodówce.'}
+    ]},
+  { id:142, category:'Sery miękkie', name:'Sirene – bułgarski biały ser solankowy (wariant domowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna lub mieszana; solanka 8–12% (80–120 g soli na 1 l wody), opcjonalnie CaCl₂ do solanki według etykiety.',
+    notes:'Domowy wariant Sirene z mleka krowiego. Tradycyjny profil opiera się na fermentacji i dojrzewaniu w solance. Używaj mleka pasteryzowanego lub prawidłowo pasteryzowanego, nigdy UHT. Odsączanie i dojrzewanie prowadź higienicznie i chłodniczo. To nie jest certyfikowane Sirene PDO.',
+    stages:[
+      {title:'Podgrzanie mleka',min:15,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C. Przy mleku pasteryzowanym dodaj CaCl₂, jeśli wymaga tego mleko i etykieta preparatu.'},
+      {title:'Zaszczepienie',min:45,temp:32,ink:32,instruction:'Dodaj kulturę mezofilną/mieszaną, wymieszaj i pozostaw około 45 minut.'},
+      {title:'Koagulacja',min:60,temp:32,ink:32,instruction:'Dodaj rozcieńczoną podpuszczkę i pozostaw do czystego przełomu; w razie potrzeby wydłuż czas.'},
+      {title:'Krojenie i dogrzewanie',min:30,temp:35,ink:35,instruction:'Pokrój skrzep w kostkę około 2 cm, odpocznij 10 minut, następnie delikatnie mieszaj i dogrzej do 35°C.'},
+      {title:'Odciekanie i lekkie prasowanie',min:720,temp:20,ink:20,instruction:'Przełóż do tkaniny/formy i odciekaj pod lekkim obciążeniem. Obracaj do uzyskania zwartego bloku.'},
+      {title:'Solankowanie',min:1440,temp:6,ink:6,instruction:'Pokrój blok i zalej całkowicie schłodzoną solanką 8–12%. Utrzymuj ser zanurzony.'},
+      {title:'Dojrzewanie w solance',min:20160,temp:6,ink:6,instruction:'Dojrzewaj w lodówce około 2–4 tygodni, kontrolując zapach, wygląd solanki i strukturę.'}
+    ]},
+  { id:143, category:'Sery twarde', name:'Lancashire – angielski ser kruchy (wariant jednodniowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna; sól niejodowana około 2% masy odsączonego skrzepu – zważ skrzep przed soleniem.',
+    notes:'Uproszczony, jednodniowy wariant kremowego Lancashire. Tradycyjny farmhouse Lancashire łączy skrzep z różnych dni, więc ta metoda nie odtwarza w pełni oryginalnego procesu. Sól licz jako procent masy skrzepu, nie na litr mleka. Dojrzewaj 4–12 tygodni dla łagodniejszego profilu lub dłużej dla ostrzejszego.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:20,temp:30,ink:30,instruction:'Podgrzej mleko do 30°C, dodaj kulturę mezofilną.'},
+      {title:'Dojrzewanie i koagulacja',min:60,temp:30,ink:30,instruction:'Pozostaw kulturę na około 20 minut, dodaj podpuszczkę i czekaj do czystego przełomu.'},
+      {title:'Krojenie i mieszanie',min:60,temp:32,ink:32,instruction:'Pokrój skrzep na kawałki wielkości ziarna bobu. Mieszaj okresowo, powoli dogrzewając do 32°C.'},
+      {title:'Osiadanie i odciekanie',min:45,temp:30,ink:30,instruction:'Pozwól ziarnu osiąść, odlej serwatkę, przełóż skrzep do tkaniny, obracaj i rozdrabniaj dla wyrównania wilgotności.'},
+      {title:'Rozwój kwasowości skrzepu',min:180,temp:24,ink:24,instruction:'Pozostaw skrzep w cieple i kontroluj pH. Zakończ, gdy kwasowość i struktura pozwalają na mielenie; czas jest orientacyjny.'},
+      {title:'Mielenie i solenie',min:20,temp:20,ink:20,instruction:'Rozdrobnij skrzep na kawałki 1–2 cm. Zważ i dodaj około 2% soli względem masy skrzepu.'},
+      {title:'Formowanie i prasowanie',min:1620,temp:20,ink:20,instruction:'Wypełnij formę i prasuj stopniowo, obracając; łącznie około 24–27 godzin, zależnie od odpływu serwatki.'},
+      {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Osusz i dojrzewaj w 10–13°C i 85–90% RH przez 1–3 miesiące lub dłużej. Regularnie obracaj.'}
+    ]},
+  { id:144, category:'Sery twarde', name:'Cheshire – angielski ser kruchy i lekko kwaskowy', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna; annatto opcjonalnie, według koncentracji producenta; sól około 2% masy odsączonego skrzepu.',
+    notes:'Domowy wariant Cheshire. Ser kruchy, lekko kwaskowy i prasowany. Annatto jest opcjonalne. Sól licz po zważeniu skrzepu. Dojrzewanie orientacyjnie 2–6 miesięcy; kontroluj pH, wilgotność i skórkę.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:20,temp:31,ink:31,instruction:'Podgrzej mleko do 30–31°C, dodaj kulturę mezofilną; opcjonalnie dodaj annatto zgodnie z etykietą.'},
+      {title:'Koagulacja',min:60,temp:31,ink:31,instruction:'Dodaj podpuszczkę i pozostaw do czystego przełomu.'},
+      {title:'Krojenie i dogrzewanie',min:60,temp:32,ink:32,instruction:'Pokrój skrzep w kostkę 1,5–2 cm. Mieszaj okresowo i powoli dogrzewaj do 32°C.'},
+      {title:'Osiadanie i zakwaszanie',min:30,temp:30,ink:30,instruction:'Pozwól ziarnu osiąść, odlej serwatkę i kontroluj rozwój kwasowości.'},
+      {title:'Odciekanie i mielenie',min:90,temp:24,ink:24,instruction:'Odciekaj skrzep w tkaninie, obracaj i rozdrabniaj blok, aż uzyska równomierną strukturę.'},
+      {title:'Solenie i formowanie',min:30,temp:20,ink:20,instruction:'Zważ skrzep, dodaj około 2% soli niejodowanej i wymieszaj. Przełóż do formy.'},
+      {title:'Prasowanie',min:720,temp:20,ink:20,instruction:'Prasuj stopniowo około 12 godzin, obracając i zmieniając tkaninę.'},
+      {title:'Dojrzewanie',min:129600,temp:12,ink:12,instruction:'Dojrzewaj w 10–13°C i 80–85% RH przez 2–6 miesięcy. Regularnie obracaj.'}
+    ]},
+  { id:145, category:'Sery twarde', name:'Wensleydale – angielski ser kruchy i delikatny', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna; sól niejodowana około 1,5–2% masy skrzepu; opcjonalnie czysta szałwia spożywcza.',
+    notes:'Domowy wariant Wensleydale na 7,5 l mleka, przeskalowany z receptury na 8 l. Wilgotny, delikatnie kruchy, lekko kwaskowy. CaCl₂ tylko jeśli wymaga tego rodzaj mleka i etykieta. Dojrzewaj 3 tygodnie do 3 miesięcy.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:45,temp:30,ink:30,instruction:'Podgrzej mleko do 30°C, dodaj kulturę mezofilną i pozostaw na około 45 minut.'},
+      {title:'Koagulacja',min:45,temp:30,ink:30,instruction:'Dodaj rozcieńczoną podpuszczkę i pozostaw do czystego przełomu.'},
+      {title:'Krojenie i odpoczynek',min:15,temp:30,ink:30,instruction:'Pokrój skrzep w kostkę około 13 mm i pozostaw na 5 minut.'},
+      {title:'Mieszanie i dogrzewanie',min:130,temp:32,ink:32,instruction:'Mieszaj 10 minut, odstaw 15 minut, następnie dogrzej do 32°C. Utrzymuj temperaturę i mieszaj okresowo przez około 2 godziny.'},
+      {title:'Odciekanie i rozdrabnianie',min:120,temp:24,ink:24,instruction:'Odlej serwatkę, zawiąż skrzep w tkaninie i przez około 2 godziny co 15 minut otwieraj i rozdrabniaj go.'},
+      {title:'Solenie i formowanie',min:20,temp:20,ink:20,instruction:'Zważ skrzep, dodaj 1,5–2% soli względem jego masy i wymieszaj. Opcjonalną szałwię dodaj jako czysty dodatek spożywczy.'},
+      {title:'Prasowanie',min:735,temp:20,ink:20,instruction:'Prasuj lekko przez 15 minut, obróć, następnie prasuj mocniej około 12 godzin.'},
+      {title:'Osuszanie',min:2880,temp:15,ink:15,instruction:'Osusz na macie około 2 dni, obracając, aż powierzchnia będzie sucha.'},
+      {title:'Dojrzewanie',min:43200,temp:13,ink:13,instruction:'Dojrzewaj w 13–15°C i 80–85% RH od 3 tygodni do 3 miesięcy. Regularnie obracaj.'}
+    ]},
+  { id:146, category:'Sery twarde', name:'Caerphilly – walijski ser szybko dojrzewający', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura mezofilna lub mieszana; sól około 2% masy skrzepu; solanka 18–20%.',
+    notes:'Domowy wariant Caerphilly na 7,5 l mleka. Ser wilgotny, lekko kwaskowy, szybko dojrzewający. Użyj mleka pasteryzowanego lub prawidłowo pasteryzowanego surowego. Kontroluj pH; orientacyjny punkt po prasowaniu to 5,3–5,4. Dojrzewanie 4–8 tygodni w wysokiej wilgotności.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:60,temp:31,ink:31,instruction:'Podgrzej mleko do 31°C, dodaj kulturę mezofilną/mieszaną i pozostaw do wstępnego zakwaszenia.'},
+      {title:'Koagulacja',min:40,temp:31,ink:31,instruction:'Dodaj podpuszczkę i pozostaw do zwartego skrzepu z czystym przełomem.'},
+      {title:'Krojenie i odpoczynek',min:25,temp:31,ink:31,instruction:'Pokrój skrzep na kostkę 1–1,5 cm i pozostaw na 5 minut.'},
+      {title:'Mieszanie i dogrzewanie',min:75,temp:35,ink:35,instruction:'Delikatnie mieszaj, stopniowo dogrzewając do 35°C, aż ziarno będzie sprężyste, ale nie przesuszone.'},
+      {title:'Odsączenie i solenie',min:45,temp:30,ink:30,instruction:'Odlej serwatkę, zważ skrzep i dodaj około 2% soli; wymieszaj równomiernie.'},
+      {title:'Formowanie i prasowanie',min:900,temp:25,ink:25,instruction:'Przełóż do formy, lekko prasuj i obracaj; następnie prasuj przez noc, aż powierzchnia się zamknie.'},
+      {title:'Solankowanie i osuszanie',min:120,temp:12,ink:12,instruction:'Użyj schłodzonej solanki 18–20%; czas dobierz do masy i grubości kręgu. Następnie osusz.'},
+      {title:'Dojrzewanie',min:57600,temp:11,ink:11,instruction:'Dojrzewaj w 10–12°C i 90–95% RH przez 4–8 tygodni. Obracaj i kontroluj naturalną skórkę.'}
+    ]},
+  { id:147, category:'Sery twarde', name:'Kasseri-style – grecki ser pasta filata (wariant krowi)', baseVol:7.5, cultPerL:0.08, rennetPerL:3, caPerL:0.10, saltPerL:0, qualityStatus:'requires-trial',
+    extra:'Kultura termofilna do pasta filata; solanka do końcowego solenia. Tradycyjny Kasseri powstaje głównie z mleka owczego lub mieszanki z udziałem koziego/krowiego.',
+    notes:'Domowy wariant Kasseri-style na 7,5 l mleka krowiego, nie Kasseri PDO. Oryginał jest zwykle z mleka owczego lub mieszanki. Skrzep musi zakwasić się do pH umożliwiającego rozciąganie; sprawdź próbę w gorącej wodzie. Nie rozciągaj wyłącznie na podstawie zegara. Nie koryguj pH sodą ani kwasem na oko.',
+    stages:[
+      {title:'Podgrzanie i zaszczepienie',min:30,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C, dodaj kulturę termofilną według etykiety.'},
+      {title:'Koagulacja',min:35,temp:32,ink:32,instruction:'Dodaj podpuszczkę i pozostaw do zwartego skrzepu.'},
+      {title:'Krojenie i dogrzewanie',min:40,temp:38,ink:38,instruction:'Pokrój skrzep na ziarno wielkości kukurydzy, delikatnie mieszaj i dogrzej do 38°C.'},
+      {title:'Odsączenie i zakwaszanie skrzepu',min:720,temp:19,ink:19,instruction:'Odlej większość serwatki, uformuj zwartą masę i pozostaw w 18–20°C. Sprawdzaj pH co 1–2 godziny; zwykle 8–24 godziny.'},
+      {title:'Próba rozciągania',min:10,temp:80,ink:80,instruction:'Zanurz próbkę skrzepu w gorącej wodzie. Jeśli robi się gładka i rozciągliwa bez rwania, jest gotowa. Jeśli nie, kontynuuj zakwaszanie i powtórz próbę.'},
+      {title:'Rozciąganie i formowanie',min:25,temp:80,ink:80,instruction:'Rozciągaj partiami w gorącej wodzie do uzyskania gładkiej, włóknistej masy. Używaj rękawic odpornych na temperaturę.'},
+      {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Schłodź, następnie solankuj w schłodzonej solance; czas dopasuj do masy i grubości. Osusz powierzchnię.'},
+      {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Dojrzewaj w 10–12°C i 80–85% RH przez 2–4 miesiące lub dłużej, regularnie obracając.'}
+    ]}
+
 ];
 
 var RECIPE_AUDIT_NOTICES = {
@@ -2234,6 +2326,14 @@ var RECIPE_AUDIT_NOTICES = {
   131: 'AUDYT: Provolone – nie traktuj czasu zakwaszania jako celu. Rozciągaj dopiero po uzyskaniu właściwego pH i testu rozciągania; czas dojrzewania zależy od wielkości i stylu.',
   132: 'AUDYT: Caciocavallo – kontroluj pH przed rozciąganiem, temperaturę wody i szybkie schłodzenie. Zawieszanie wymaga mocnego, równego zamknięcia szyjki sera.',
   133: 'AUDYT: Burrata jest produktem wysokiego ryzyka ze względu na wilgotne nadzienie ze śmietanką. Używaj pasteryzowanej śmietanki, zachowaj ścisłą higienę i przechowuj w 0–4°C; spożyj bardzo szybko.',
+  141: 'AUDYT: Halloumi wymaga gotowania skrzepu w serwatce powyżej 90°C. Zachowaj czystą serwatkę, kontroluj temperaturę i szybko schłodź gotowy ser.',
+  142: 'AUDYT: Sirene to ser solankowy. Kontroluj pH, stężenie i temperaturę solanki oraz pełne zanurzenie kawałków. Dojrzewanie prowadź chłodniczo; receptura nie jest Sirene PDO.',
+  143: 'AUDYT: Lancashire tradycyjnie może łączyć skrzep z kilku dni; wpisana receptura jest uproszczonym wariantem jednodniowym. Sól licz z rzeczywistej masy skrzepu.',
+  144: 'AUDYT: Cheshire wymaga kontroli zakwaszenia i wilgotności. Annatto jest opcjonalne i zależy od koncentracji preparatu. Sól licz z masy skrzepu.',
+  145: 'AUDYT: Wensleydale – sól licz względem masy skrzepu. Mieszaj delikatnie, kontroluj temperaturę i osusz ser przed dojrzewaniem.',
+  146: 'AUDYT: Caerphilly jest wilgotnym serem szybko dojrzewającym. Kontroluj pH, czystość solanki i wilgotność dojrzewania. Czas solankowania zależy od masy i grubości kręgu.',
+  147: 'AUDYT: Kasseri-style z mleka krowiego jest adaptacją, nie Kasseri PDO. Decyduje pH i próba rozciągania; nie rozpoczynaj pasta filata wyłącznie na podstawie czasu.'
+,
   140: 'AUDYT: Appenzeller-style – oryginalna mieszanka ziołowa jest tajemnicą producentów. Nie używaj niezweryfikowanych mieszanek do skórki; zachowaj higienę solanki i kontroluj wilgotność.'
 };
 var recipes = DEFAULT_RECIPES;
