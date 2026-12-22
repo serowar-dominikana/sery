@@ -900,7 +900,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
           </div>
           <div class="grid-2" style="margin-top:8px;">
             <div>
-              <label>Kultury bakterii (g / 1 l)</label>
+              <label>Kultury bakterii (g / 1 l) — dawka ogólna</label>
               <input type="number" id="recCultPerL" value="0.1" step="0.01" />
             </div>
             <div>
@@ -908,6 +908,11 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
               <input type="number" id="recRennetPerL" value="4" step="0.5" />
             </div>
           </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label for="recStarterCulture">Wybierz konkretną kulturę startową z katalogu</label><select id="recStarterCulture"><option value="">— Nie wybrano —</option></select></div>
+            <div><label for="recRipeningCulture">Kultura dojrzewania / skórki (opcjonalnie)</label><select id="recRipeningCulture"><option value="">— Nie wybrano —</option></select></div>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Najpierw dodaj preparat w zakładce „Kultury”. Wybrana dawka będzie przeliczana według danych producenta na ilość mleka w recepturze.</p>
           <div class="grid-2" style="margin-top:8px;">
             <div><label>Chlorek wapnia (ml / 1 l mleka)</label><input type="number" id="recCaPerL" value="0" min="0" max="10" step="0.05" /></div>
             <div><label>Sól (g / 1 l mleka)</label><input type="number" id="recSaltPerL" value="0" min="0" max="100" step="0.1" /></div>
@@ -1172,6 +1177,37 @@ var cultureProducts = [];
 try { cultureProducts = JSON.parse(localStorage.getItem('zibi_culture_products') || '[]'); if (!Array.isArray(cultureProducts)) cultureProducts = []; } catch (e) { cultureProducts = []; }
 function saveCultureProducts() { localStorage.setItem('zibi_culture_products', JSON.stringify(cultureProducts)); }
 function cultureEscape(value) { return recipeEscape(value); }
+function cultureSelectOptions(selectedId, purpose) {
+  var selected = selectedId == null ? '' : String(selectedId);
+  var options = '<option value="">— Nie wybrano —</option>';
+  options += cultureProducts.map(function(p) {
+    var kind = p.type || 'inna';
+    var group = ['pleśniowa','mazista','drożdżowa'].indexOf(kind) >= 0 ? 'Kultura dojrzewania / skórki' : 'Kultura startowa';
+    return '<option value="' + cultureEscape(p.id) + '" ' + (String(p.id) === selected ? 'selected' : '') + '>' + cultureEscape(p.name) + ' — ' + cultureEscape(p.manufacturer) + ' (' + cultureEscape(group) + ')</option>';
+  }).join('');
+  return options;
+}
+function populateRecipeCultureSelects(prefix, recipe) {
+  var starter = document.getElementById(prefix + 'StarterCulture');
+  var ripening = document.getElementById(prefix + 'RipeningCulture');
+  if (starter) starter.innerHTML = cultureSelectOptions(recipe && recipe.starterCultureProductId, 'starter');
+  if (ripening) ripening.innerHTML = cultureSelectOptions(recipe && recipe.ripeningCultureProductId, 'ripening');
+}
+function selectedCultureDoseHtml(productId, liters, label) {
+  if (!productId) return '';
+  var p = cultureProducts.find(function(item) { return String(item.id) === String(productId); });
+  if (!p) return '<div style="font-size:12px;margin-top:4px;"><strong>' + cultureEscape(label) + ':</strong> preparat nie istnieje już w katalogu.</div>';
+  var dose = 'dawka nieuzupełniona w katalogu';
+  if (Number(p.doseValue) > 0 && Number(p.baseMilk) > 0 && Number(liters) > 0) {
+    dose = (Number(p.doseValue) * Number(liters) / Number(p.baseMilk)).toLocaleString('pl-PL',{maximumFractionDigits:4}) + ' ' + cultureEscape(p.unit) + ' na ' + Number(liters).toLocaleString('pl-PL') + ' l mleka';
+  }
+  return '<div style="font-size:12px;margin-top:4px;"><strong>' + cultureEscape(label) + ':</strong> ' + cultureEscape(p.name) + ' — ' + cultureEscape(p.manufacturer) + '<br><span style="color:var(--muted);">Dawka z katalogu: ' + dose + '</span></div>';
+}
+function recipeSelectedCultureHtml(recipe, liters) {
+  var starter = selectedCultureDoseHtml(recipe.starterCultureProductId, liters, 'Wybrana kultura startowa');
+  var ripening = selectedCultureDoseHtml(recipe.ripeningCultureProductId, liters, 'Wybrana kultura dojrzewania / skórki');
+  return (starter || ripening) ? '<div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);">' + starter + ripening + '</div>' : '<div style="font-size:11px;color:var(--muted);margin-top:5px;">Nie wybrano konkretnego preparatu z katalogu kultur.</div>';
+}
 function renderCultureCatalog() {
   var list = document.getElementById('cultureCatalogList'); var select = document.getElementById('cultureDoseSelect'); if (!list || !select) return;
   var previous = select.value;
@@ -2750,6 +2786,7 @@ function removeTempStage(index) {
 }
 
 function openNewRecipePanel() {
+  populateRecipeCultureSelects('rec', null);
   var panel = document.getElementById('recipeCreatePanel');
   if (!panel) return;
   panel.style.display = 'block';
@@ -2784,6 +2821,8 @@ function saveNewRecipe() {
     caPerL: Math.max(0, parseFloat(document.getElementById('recCaPerL').value) || 0),
     saltPerL: Math.max(0, parseFloat(document.getElementById('recSaltPerL').value) || 0),
     qualityStatus: 'requires-trial', phTarget: document.getElementById('recPhTarget').value.trim(), personalNotes: '',
+    starterCultureProductId: document.getElementById('recStarterCulture') ? document.getElementById('recStarterCulture').value : '',
+    ripeningCultureProductId: document.getElementById('recRipeningCulture') ? document.getElementById('recRipeningCulture').value : '',
     extra: document.getElementById('recExtra').value.trim(),
     notes: document.getElementById('recNotes').value.trim(),
     stages: tempStages.length ? tempStages.slice() : [{ title: 'Warzenie główne', min: 30, temp: 33, ink: 35 }]
@@ -2793,6 +2832,8 @@ function saveNewRecipe() {
   tempStages = [];
   renderTempStages();
   document.getElementById('recName').value = '';
+  if (document.getElementById('recStarterCulture')) document.getElementById('recStarterCulture').value = '';
+  if (document.getElementById('recRipeningCulture')) document.getElementById('recRipeningCulture').value = '';
   document.getElementById('recExtra').value = '';
   document.getElementById('recCaPerL').value = '0';
   document.getElementById('recSaltPerL').value = '0';
@@ -2965,11 +3006,12 @@ function renderRecipeEditor(r) {
     '<label style="margin-top:6px;">Grupa sera</label><select id="editRecCategory">' + ['Sery miękkie','Sery twarde','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'].map(function(c){return '<option '+(c===(r.category||'Sery miękkie')?'selected':'')+'>'+c+'</option>';}).join('') + '</select>' +
     '<div class="grid-2" style="margin-top:6px;">' +
       '<div><label>Bazowa ilość mleka (l)</label><input id="editRecBase" type="number" min="0.1" step="0.5" value="' + (Number(r.baseVol)||10) + '"></div>' +
-      '<div><label>Kultury (g/l)</label><input id="editRecCult" type="number" min="0" step="0.001" value="' + (Number(r.cultPerL)||0) + '"></div>' +
+      '<div><label>Kultury (g/l) — dawka ogólna</label><input id="editRecCult" type="number" min="0" step="0.001" value="' + (Number(r.cultPerL)||0) + '"></div>' +
       '<div><label>Podpuszczka (krople/l)</label><input id="editRecRennet" type="number" min="0" step="0.1" value="' + (Number(r.rennetPerL)||0) + '"></div>' +
       '<div><label>Chlorek wapnia (ml/l)</label><input id="editRecCa" type="number" min="0" step="0.01" value="' + (Number(r.caPerL)||0) + '"></div>' +
       '<div><label>Sól (g/l)</label><input id="editRecSalt" type="number" min="0" step="0.1" value="' + (Number(r.saltPerL)||0) + '"></div>' +
     '</div>' +
+    '<div class="grid-2" style="margin-top:8px;"><div><label for="editStarterCulture">Konkretna kultura startowa</label><select id="editStarterCulture">' + cultureSelectOptions(r.starterCultureProductId, "starter") + '</select></div><div><label for="editRipeningCulture">Kultura dojrzewania / skórki</label><select id="editRipeningCulture">' + cultureSelectOptions(r.ripeningCultureProductId, "ripening") + '</select></div></div>' +
     '<div class="grid-2" style="margin-top:8px;"><div><label>Status receptury</label><select id="editRecQuality"><option value="requires-trial" '+(recipeQualityStatus(r)==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(recipeQualityStatus(r)==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div><div><label>Punkt kontrolny pH (opcjonalnie)</label><input id="editRecPH" value="'+recipeEscape(r.phTarget||'')+'" placeholder="np. 5,2–5,3"></div></div>' +
     '<label style="margin-top:6px;">Dodatkowe składniki</label><input id="editRecExtra" value="' + recipeEscape(r.extra || '') + '">' +
     '<label style="margin-top:6px;">Notatki technologiczne</label><textarea id="editRecNotes">' + recipeEscape(r.notes || '') + '</textarea>' +
@@ -3058,6 +3100,8 @@ function saveEditedRecipe() {
   r.saltPerL = Math.max(0, Number(document.getElementById('editRecSalt').value)||0);
   r.qualityStatus = document.getElementById('editRecQuality').value;
   r.phTarget = document.getElementById('editRecPH').value.trim();
+  r.starterCultureProductId = document.getElementById('editStarterCulture') ? document.getElementById('editStarterCulture').value : '';
+  r.ripeningCultureProductId = document.getElementById('editRipeningCulture') ? document.getElementById('editRipeningCulture').value : '';
   r.personalNotes = document.getElementById('editRecPersonalNotes').value;
   r.extra = document.getElementById('editRecExtra').value.trim();
   r.notes = document.getElementById('editRecNotes').value.trim();
@@ -3371,7 +3415,7 @@ function renderRecipes() {
         '<span class="pill">' + (Number(r.saltPerL) > 0 ? 'Sól (orient.): ' + saltG + ' g' : 'Sól: według masy sera / solanki') + '</span>' +
       '</div>' +
       (r.extra ? '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Dodatki: ' + recipeEscape(r.extra) + '</div>' : '') +
-      '<div style="margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:12px;line-height:1.45;"><strong>🧫 Kultura startowa</strong><div>'+recipeEscape(recipeCultureData(r).starter)+'</div><strong style="display:block;margin-top:6px;">Kultury dojrzewania / skórki</strong><div>'+recipeEscape(recipeCultureData(r).ripening)+'</div><div style="font-size:10px;color:var(--muted);margin-top:5px;">'+recipeEscape(recipeCultureData(r).note)+'</div></div>' +
+      '<div style="margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:12px;line-height:1.45;"><strong>🧫 Kultura startowa — zalecany typ</strong><div>'+recipeEscape(recipeCultureData(r).starter)+'</div><strong style="display:block;margin-top:6px;">Kultury dojrzewania / skórki — zalecany typ</strong><div>'+recipeEscape(recipeCultureData(r).ripening)+'</div><div style="font-size:10px;color:var(--muted);margin-top:5px;">'+recipeEscape(recipeCultureData(r).note)+'</div>'+recipeSelectedCultureHtml(r,targetVol)+'</div>' +
 
       '<div>' + stagesHtml + '</div>' +
       '<div style="margin-top:8px;"><label>Uwagi technologiczne receptury</label><div style="font-size:12px;white-space:pre-wrap;">'+recipeEscape(r.notes||'Brak opisu technologicznego.')+'</div>' +
