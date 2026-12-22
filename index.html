@@ -482,10 +482,10 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
 
  
-    .recipe-search-dropdown { position:relative; z-index:20; max-height: min(42vh, 360px); overflow-y:auto; overscroll-behavior:contain; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--card); box-shadow:0 12px 28px rgba(0,0,0,.14); }
-    .recipe-search-dropdown button { background:var(--card); color:var(--text); }
-    body[data-theme="dark"] .recipe-search-dropdown { background:#1b2c31; border-color:#607780; }
-    body[data-theme="dark"] .recipe-search-dropdown button { background:#263b43; color:#f4f0e8; border-color:#526b73; }
+    .recipe-list-dropdown { position:relative; z-index:20; max-height: min(42vh, 360px); overflow-y:auto; overscroll-behavior:contain; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--card); box-shadow:0 12px 28px rgba(0,0,0,.14); }
+    .recipe-list-dropdown button { background:var(--card); color:var(--text); }
+    body[data-theme="dark"] .recipe-list-dropdown { background:#1b2c31; border-color:#607780; }
+    body[data-theme="dark"] .recipe-list-dropdown button { background:#263b43; color:#f4f0e8; border-color:#526b73; }
 
     /* Compact recipe action menu: click/tap on touch screens, hover on desktop. */
     .recipe-heading {
@@ -3045,7 +3045,7 @@ function renderRecipes() {
   if (count) count.textContent = 'Dostępne sery: ' + categoryRecipes.length + (selectedRecipeId === null ? '. Wybierz ser z listy.' : '. Wybrana receptura.');
   if (chooser) {
     chooser.innerHTML = (selectedRecipeId === null && recipeChooserOpen
-      ? '<div class="recipe-search-dropdown" role="listbox" aria-label="Dostępne receptury"><div style="font-weight:700;font-size:13px;margin-bottom:8px;">Wybierz ser — ' + recipeEscape(selectedRecipeCategory) + '</div>'
+      ? '<div class="recipe-list-dropdown" role="listbox" aria-label="Dostępne receptury"><div style="font-weight:700;font-size:13px;margin-bottom:8px;">Wybierz ser — ' + recipeEscape(selectedRecipeCategory) + '</div>'
       : (selectedRecipeId !== null ? '<button type="button" class="btn-outline btn-sm" onclick="clearRecipeSelection()" style="margin-bottom:10px;">← Wróć do listy serów</button><div class="stage-item" style="margin:0 0 10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="' + currVol + '" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie do wpisanej ilości mleka.</p></div>' : '')) +
       (selectedRecipeId === null && recipeChooserOpen ? categoryRecipes.map(function(r) {
         return '<button type="button" class="btn-outline" style="display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:0 0 6px;padding:12px;min-height:46px;" onclick="selectRecipeFromChooser('+Number(r.id)+')"><span>'+recipeEscape(r.name||'Ser bez nazwy')+'</span><span aria-hidden="true">›</span></button>';
