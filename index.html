@@ -873,6 +873,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
       </div>
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
         <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
+        <button type="button" class="btn-primary btn-block" style="margin-top:10px;min-height:48px;" onclick="openNewRecipePanel()">🧀 ＋ Nowa receptura</button>
         <label for="recipeSearch">Szukaj sera w bazie</label>
         <input id="recipeSearch" type="search" placeholder="Kliknij, aby wybrać ser lub wpisz nazwę…" onfocus="openRecipeChooser()" oninput="openRecipeChooser();renderRecipes()" onblur="closeRecipeChooserSoon()" autocomplete="off" />
         <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
@@ -880,52 +881,47 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
         <div id="recipeChooser" style="margin-top:12px;"></div>
       </div>
-      <div id="recipeGuide" class="stage-item" style="display:none; background:#fff7ed; border-color:#fdba74; margin-bottom:12px;"></div>
-      <div id="recipeEditor" class="stage-item" style="display:none; background:#eff6ff; border-color:#93c5fd; margin-bottom:12px;"></div>
-      <div id="recipesList"></div>
-      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Receptury są autorskimi instrukcjami technologicznymi. Dawki kultur i podpuszczki zawsze zweryfikuj z etykietą konkretnego preparatu.</p>
-    </div>
+      <div id="recipeCreatePanel" style="display:none;margin-bottom:12px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h2 style="margin:0;">🧀 Nowa receptura</h2><button type="button" class="btn-outline btn-sm" onclick="closeNewRecipePanel()">✕ Zamknij</button></div>
+          <div class="grid-2">
+            <div>
+              <label>Nazwa sera</label>
+              <input type="text" id="recName" placeholder="np. Ser Koryciński" />
+            </div>
+            <div>
+              <label>Bazowa ilość mleka (l)</label>
+              <input type="number" id="recBaseVol" value="10" min="1" step="0.5" />
+            </div>
+            <div style="grid-column:1/-1;">
+              <label>Grupa sera</label>
+              <select id="recCategory">
+                <option>Sery miękkie</option><option>Sery twarde</option><option>Włoskie zwarowe</option><option>Sery maziowe</option><option>Sery pleśniowe</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Kultury bakterii (g / 1 l)</label>
+              <input type="number" id="recCultPerL" value="0.1" step="0.01" />
+            </div>
+            <div>
+              <label>Podpuszczka (krople / 1 l)</label>
+              <input type="number" id="recRennetPerL" value="4" step="0.5" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Chlorek wapnia (ml / 1 l mleka)</label><input type="number" id="recCaPerL" value="0" min="0" max="10" step="0.05" /></div>
+            <div><label>Sól (g / 1 l mleka)</label><input type="number" id="recSaltPerL" value="0" min="0" max="100" step="0.1" /></div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Dodatkowe składniki (np. zioła, dodatki)</label>
+            <input type="text" id="recExtra" placeholder="np. Chlorek wapnia 1 ml, czarnuszka" />
+          </div>
 
-    <div class="card">
-      <h2>Dodaj nową recepturę bazową</h2>
-      <div class="grid-2">
-        <div>
-          <label>Nazwa sera</label>
-          <input type="text" id="recName" placeholder="np. Ser Koryciński" />
-        </div>
-        <div>
-          <label>Bazowa ilość mleka (l)</label>
-          <input type="number" id="recBaseVol" value="10" min="1" step="0.5" />
-        </div>
-        <div style="grid-column:1/-1;">
-          <label>Grupa sera</label>
-          <select id="recCategory">
-            <option>Sery miękkie</option><option>Sery twarde</option><option>Włoskie zwarowe</option><option>Sery maziowe</option><option>Sery pleśniowe</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top:8px;">
-        <div>
-          <label>Kultury bakterii (g / 1 l)</label>
-          <input type="number" id="recCultPerL" value="0.1" step="0.01" />
-        </div>
-        <div>
-          <label>Podpuszczka (krople / 1 l)</label>
-          <input type="number" id="recRennetPerL" value="4" step="0.5" />
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top:8px;">
-        <div><label>Chlorek wapnia (ml / 1 l mleka)</label><input type="number" id="recCaPerL" value="0" min="0" max="10" step="0.05" /></div>
-        <div><label>Sól (g / 1 l mleka)</label><input type="number" id="recSaltPerL" value="0" min="0" max="100" step="0.1" /></div>
-      </div>
-      <div style="margin-top:8px;">
-        <label>Dodatkowe składniki (np. zioła, dodatki)</label>
-        <input type="text" id="recExtra" placeholder="np. Chlorek wapnia 1 ml, czarnuszka" />
-      </div>
-
-      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-        <h3>Etapy warzenia do tej receptury</h3>
-        <div id="newStagesContainer"></div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <h3>Etapy warzenia do tej receptury</h3>
+            <div id="newStagesContainer"></div>
 <div class="grid-2" style="margin-top:6px;">
   <div><label for="stTitle">Nazwa etapu</label><input type="text" id="stTitle" placeholder="np. Dodanie podpuszczki" /></div>
   <div><label for="stMin">Czas trwania (min)</label><input type="number" id="stMin" min="1" placeholder="np. 30" value="30" /></div>
@@ -935,20 +931,26 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
   <div><label for="stInk">Nastawa regulatora Inkbird (°C)</label><input type="number" id="stInk" placeholder="np. 35" value="35" step="0.5" /></div>
 </div>
 <textarea id="stInstruction" rows="2" placeholder="Opis czynności / wskazówki dla tego etapu (opcjonalnie)" style="margin-top:6px;"></textarea>
-        <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="addTempStage()">
-          + Dodaj etap do przepisu
-        </button>
-      </div>
+            <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="addTempStage()">
+              + Dodaj etap do przepisu
+            </button>
+          </div>
 
-      <div style="margin-top:8px;"><label for="recPhTarget">Punkt kontrolny pH (jeśli dotyczy, np. 5,2–5,3)</label><input type="text" id="recPhTarget" placeholder="Wpisz wartość lub zakres pH" /></div>
-      <div style="margin-top:10px;">
-        <label>Uwagi technologiczne / notatki z warzenia</label>
-        <textarea id="recNotes" placeholder="Np. sposób krojenia skrzepu, czas ociekania, stężenie solanki..."></textarea>
-      </div>
+          <div style="margin-top:8px;"><label for="recPhTarget">Punkt kontrolny pH (jeśli dotyczy, np. 5,2–5,3)</label><input type="text" id="recPhTarget" placeholder="Wpisz wartość lub zakres pH" /></div>
+          <div style="margin-top:10px;">
+            <label>Uwagi technologiczne / notatki z warzenia</label>
+            <textarea id="recNotes" placeholder="Np. sposób krojenia skrzepu, czas ociekania, stężenie solanki..."></textarea>
+          </div>
 
-      <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveNewRecipe()">
-        💾 Zapisz recepturę w dzienniku
-      </button>
+          <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveNewRecipe()">
+            💾 Zapisz recepturę w dzienniku
+          </button>
+        </div>
+      </div>
+      <div id="recipeGuide" class="stage-item" style="display:none; background:#fff7ed; border-color:#fdba74; margin-bottom:12px;"></div>
+      <div id="recipeEditor" class="stage-item" style="display:none; background:#eff6ff; border-color:#93c5fd; margin-bottom:12px;"></div>
+      <div id="recipesList"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Receptury są autorskimi instrukcjami technologicznymi. Dawki kultur i podpuszczki zawsze zweryfikuj z etykietą konkretnego preparatu.</p>
     </div>
   </section>
 
@@ -2480,6 +2482,23 @@ function removeTempStage(index) {
   renderTempStages();
 }
 
+function openNewRecipePanel() {
+  var panel = document.getElementById('recipeCreatePanel');
+  if (!panel) return;
+  panel.style.display = 'block';
+  var chooser = document.getElementById('recipeChooser');
+  if (chooser) chooser.innerHTML = '';
+  recipeChooserOpen = false;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var nameInput = document.getElementById('recName');
+  if (nameInput) setTimeout(function() { nameInput.focus(); }, 250);
+}
+
+function closeNewRecipePanel() {
+  var panel = document.getElementById('recipeCreatePanel');
+  if (panel) panel.style.display = 'none';
+}
+
 function saveNewRecipe() {
   var name = document.getElementById('recName').value.trim();
   if (!name) return alert('Wpisz nazwę sera.');
@@ -2512,6 +2531,7 @@ function saveNewRecipe() {
   document.getElementById('recSaltPerL').value = '0';
   document.getElementById('recNotes').value = '';
   document.getElementById('recPhTarget').value = '';
+  closeNewRecipePanel();
   renderRecipes();
 }
 
