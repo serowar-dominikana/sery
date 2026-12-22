@@ -870,8 +870,9 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         <label for="recipeSearch">Szukaj sera w bazie</label>
         <input id="recipeSearch" type="search" placeholder="Wpisz nazwę, np. mozzarella, cheddar…" oninput="renderRecipes()" />
         <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
-        <div id="recipeCategoryFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+        <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
+        <div id="recipeChooser" style="margin-top:12px;"></div>
       </div>
       <div id="recipeGuide" class="stage-item" style="display:none; background:#fff7ed; border-color:#fdba74; margin-bottom:12px;"></div>
       <div id="recipeEditor" class="stage-item" style="display:none; background:#eff6ff; border-color:#93c5fd; margin-bottom:12px;"></div>
@@ -2850,8 +2851,18 @@ function sendRecipeToAging(recId) {
 }
 
 var selectedRecipeCategory = 'Wszystkie';
+var selectedRecipeId = null;
 function setRecipeCategory(category) {
   selectedRecipeCategory = category;
+  selectedRecipeId = null;
+  renderRecipes();
+}
+function selectRecipeFromChooser(id) {
+  selectedRecipeId = Number(id);
+  renderRecipes();
+}
+function clearRecipeSelection() {
+  selectedRecipeId = null;
   renderRecipes();
 }
 
@@ -2921,20 +2932,31 @@ function renderRecipes() {
     return r && typeof r === 'object';
   }) : [];
   var categories = ['Wszystkie','Sery miękkie','Sery twarde','Sery włoskie','Włoskie zwarowe','Sery maziowe','Sery pleśniowe'];
+  var categoryIcons = {'Wszystkie':'🧀','Sery miękkie':'🥛','Sery twarde':'🧀','Sery włoskie':'🍕','Włoskie zwarowe':'🧵','Sery maziowe':'🧫','Sery pleśniowe':'🍄'};
   var filterBox = document.getElementById('recipeCategoryFilters');
   if (filterBox) filterBox.innerHTML = categories.map(function(c) {
     var active = selectedRecipeCategory === c;
-   
-return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" onclick="setRecipeCategory(\''+c.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">'+recipeEscape(c)+'</button>';
+    return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" style="min-height:48px;white-space:normal;line-height:1.25;" onclick="setRecipeCategory('+JSON.stringify(c)+')"><span style="font-size:18px;margin-right:5px;">'+categoryIcons[c]+'</span>'+recipeEscape(c)+'</button>';
   }).join('');
   var searchInput = document.getElementById('recipeSearch');
   var query = normalizeRecipeSearchText(searchInput ? searchInput.value : '');
-  var visibleRecipes = safeRecipes.filter(function(r) {
+  var categoryRecipes = safeRecipes.filter(function(r) {
     var catOk = selectedRecipeCategory === 'Wszystkie' || (r.category || 'Sery miękkie') === selectedRecipeCategory;
     return catOk && recipeMatchesSearch(r, query);
-  });
+  }).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'pl');});
+  var chooser = document.getElementById('recipeChooser');
   var count = document.getElementById('recipeCount');
-  if (count) count.textContent = 'Widoczne: ' + visibleRecipes.length + ' z ' + safeRecipes.length + ' receptur. Wybierz ser z listy poniżej.';
+  if (count) count.textContent = 'Dostępne sery: ' + categoryRecipes.length + '. Wybierz kategorię, a następnie konkretny ser.';
+  if (chooser) {
+    chooser.innerHTML = (selectedRecipeId === null
+      ? '<div style="font-weight:700;font-size:13px;margin-bottom:8px;">Wybierz ser z listy</div>'
+      : '<button type="button" class="btn-outline btn-sm" onclick="clearRecipeSelection()" style="margin-bottom:10px;">← Wróć do listy serów</button>') +
+      (selectedRecipeId === null ? categoryRecipes.map(function(r) {
+        return '<button type="button" class="btn-outline" style="display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:0 0 6px;padding:12px;min-height:46px;" onclick="selectRecipeFromChooser('+Number(r.id)+')"><span>'+recipeEscape(r.name||'Ser bez nazwy')+'</span><span aria-hidden="true">›</span></button>';
+      }).join('') || '<p style="font-size:13px;color:var(--muted);">Brak serów w tej kategorii. Wybierz inną kategorię lub zmień wyszukiwanie.</p>'
+      : '<p style="font-size:12px;color:var(--muted);">Wybrana receptura jest poniżej.</p>');
+  }
+  var visibleRecipes = selectedRecipeId === null ? [] : categoryRecipes.filter(function(r){return Number(r.id) === selectedRecipeId;});
   list.innerHTML = visibleRecipes.map(function(r) {
     var baseVol = Number(r.baseVol)>0 ? Number(r.baseVol) : 10;
     var targetVol = currVol;
@@ -2984,7 +3006,7 @@ return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outli
       '<label style="margin-top:8px;">Moje uwagi (zapisują się automatycznie)</label><textarea oninput="updateRecipePersonalNotes('+r.id+',this.value)" placeholder="Własne obserwacje, korekty i wyniki prób">'+recipeEscape(r.personalNotes||'')+'</textarea>' +
       '<label style="margin-top:8px;">Status sprawdzenia</label><select aria-label="Status sprawdzenia receptury" onchange="updateRecipeQuality('+r.id+',this.value)"><option value="requires-trial" '+(qualityStatus==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(qualityStatus==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div>' +
     '</div>';
-  }).join('') || '<p style="font-size:13px;color:var(--muted);">Nie znaleziono sera. Zmień nazwę lub kategorię.</p>';
+  }).join('') || (selectedRecipeId !== null ? '<p style="font-size:13px;color:var(--muted);">Nie znaleziono wybranej receptury. Wróć do listy serów.</p>' : '');
   renderRecipeGuide();
 }
 
