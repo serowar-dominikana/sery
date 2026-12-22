@@ -3044,6 +3044,7 @@ function openRecipeFromAudit(id) {
   var panel = document.getElementById('recipeAuditOverview');
   if (panel) panel.style.display = 'none';
   renderRecipes();
+  scrollToSelectedRecipe();
 }
 function updateRecipeQuality(id,value) {
   var r=recipes.find(function(x){return String(x.id)===String(id);});
@@ -3408,10 +3409,17 @@ function setRecipeCategory(category) {
   recipeChooserOpen = true;
   renderRecipes();
 }
+function scrollToSelectedRecipe() {
+  var detail = document.querySelector('#recipesList .recipe-detail-card');
+  if (detail) {
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
 function selectRecipeFromChooser(id) {
   selectedRecipeId = Number(id);
   recipeChooserOpen = false;
   renderRecipes();
+  scrollToSelectedRecipe();
 }
 function clearRecipeSelection() {
   selectedRecipeId = null;
@@ -3526,7 +3534,7 @@ function renderRecipes() {
       '</div>';
     }).join('');
 
-    return '<div class="stage-item" style="background:#fff; margin-bottom:12px;">' +
+    return '<div class="stage-item recipe-detail-card" style="background:#fff; margin-bottom:12px;scroll-margin-top:125px;">' +
       '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><span class="pill '+(qualityStatus==='tested'?'pill-ok':'pill-warn')+'">'+(qualityStatus==='tested'?'✓ ':'⚗ ')+recipeQualityLabel(r)+'</span><span class="pill '+(auditFindings.length?'pill-warn':'pill-ok')+'">'+(auditFindings.length?'Kontrola: '+auditFindings.length+' uwag':'Kontrola podstawowych pól: OK')+'</span></div>' +
       (auditFindings.length ? '<details style="font-size:11px;margin:0 0 8px;"><summary>Brakujące / wymagające uzupełnienia dane</summary><ul style="margin:6px 0;padding-left:18px;">'+auditFindings.map(function(issue){return '<li>'+recipeEscape(issue)+'</li>';}).join('')+'</ul></details>' : '') +
       (r.auditNotice ? '<div style="padding:9px 10px;margin:0 0 9px;border-left:4px solid #c28a32;background:var(--accent-bg);border-radius:8px;font-size:11px;line-height:1.45;"><strong>Kontrola technologiczna</strong><br>' + recipeEscape(r.auditNotice) + '</div>' : '') +
