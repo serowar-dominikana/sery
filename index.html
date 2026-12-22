@@ -584,7 +584,13 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
   accent-color: #f0b84b;
 }
 
-</style>
+
+    .culture-product-card{border:1px solid var(--border);border-radius:13px;padding:12px;margin:8px 0;background:var(--card)}
+    .culture-product-card h4{margin:0 0 5px;color:var(--text);font-size:14px}
+    .culture-product-meta{font-size:11px;color:var(--muted);line-height:1.45}
+    .culture-product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    #cultureDoseResult{overflow-wrap:anywhere}
+    </style>
 </head>
 <body>
 
@@ -848,6 +854,59 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
 
   <!-- ZAKŁADKA 3: DZIENNIK RECEPTUR -->
   <section id="tab-journal" class="tab-content">
+    <div class="card culture-catalog-entry">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div><h2 style="margin:0 0 4px;">🧫 Katalog kultur</h2><p style="font-size:12px;color:var(--muted);margin:0;">Preparaty, dawki producenta i przelicznik na litry mleka.</p></div>
+        <button type="button" class="btn-primary" onclick="toggleCultureCatalog()">Otwórz katalog</button>
+      </div>
+    </div>
+    <div id="cultureCatalogPanel" class="card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">🧫 Katalog kultur</h2>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleCultureCatalog()">Zamknij</button>
+      </div>
+      <p style="font-size:12px;line-height:1.5;color:var(--muted);">Wpisuj dawkę dokładnie tak, jak podaje producent: ilość preparatu na określoną liczbę litrów mleka. Katalog nie zakłada jednej dawki dla całej grupy bakterii.</p>
+      <div class="result-box" style="margin:10px 0;">
+        <h3 style="margin:0 0 6px;">🧮 Przelicznik dawki</h3>
+        <label for="cultureDoseSelect">Wybierz preparat</label>
+        <select id="cultureDoseSelect" onchange="calculateCultureDose()"><option value="">Wybierz kulturę…</option></select>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label for="cultureMilkLiters">Ilość mleka (l)</label><input id="cultureMilkLiters" type="number" min="0.1" step="0.1" value="7.5" oninput="calculateCultureDose()"></div>
+          <div><label>Obliczona dawka</label><div id="cultureDoseResult" class="stage-item" style="min-height:45px;font-weight:800;">Wybierz preparat</div></div>
+        </div>
+        <p id="cultureDoseWarning" style="font-size:11px;color:var(--muted);margin:6px 0 0;"></p>
+      </div>
+      <div class="stage-item" style="margin:12px 0;">
+        <h3 style="margin:0 0 8px;">➕ Dodaj preparat z własnej etykiety</h3>
+        <input type="hidden" id="cultureEditId">
+        <div class="grid-2">
+          <div><label for="cultureManufacturer">Producent</label><input id="cultureManufacturer" placeholder="np. Chr. Hansen"></div>
+          <div><label for="cultureProductName">Nazwa preparatu</label><input id="cultureProductName" placeholder="np. nazwa / symbol"></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label for="cultureType">Rodzaj kultury</label><select id="cultureType"><option>Mezofilna</option><option>Termofilna</option><option>Mezofilno-termofilna</option><option>Aromatyzująca</option><option>Pasta filata</option><option>Penicillium / pleśniowa</option><option>Geotrichum / drożdżopodobna</option><option>Kultura maziowa</option><option>Propionowa</option><option>Inna</option></select></div>
+          <div><label for="cultureForm">Postać</label><select id="cultureForm"><option>Proszek / liofilizat</option><option>Granulat</option><option>Płyn</option><option>Saszetka</option><option>Jednostki aktywności</option><option>Inna</option></select></div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 5px;">Dawkowanie producenta — wpisz ilość preparatu i objętość mleka, dla której ta ilość jest przeznaczona.</p>
+        <div class="grid-3">
+          <div><label for="cultureDoseAmount">Ilość preparatu</label><input id="cultureDoseAmount" type="number" min="0" step="any" placeholder="np. 10"></div>
+          <div><label for="cultureDoseUnit">Jednostka</label><select id="cultureDoseUnit"><option>g</option><option>mg</option><option>U</option><option>DCU</option><option>ml</option><option>saszetki</option><option>miarki</option><option>inne</option></select></div>
+          <div><label for="cultureDoseVolume">Na ile litrów?</label><input id="cultureDoseVolume" type="number" min="0" step="any" placeholder="np. 100"></div>
+        </div>
+        <div style="margin-top:8px;"><label for="cultureSource">Źródło dawki (link do karty / adres strony producenta)</label><input id="cultureSource" type="url" placeholder="https://…"></div>
+        <div style="margin-top:8px;"><label for="cultureNotes">Uwagi / sposób użycia</label><textarea id="cultureNotes" rows="2" placeholder="Temperatura, sposób aktywacji, przechowywanie, ograniczenia…"></textarea></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button type="button" class="btn-primary" onclick="saveCultureProduct()">Zapisz preparat</button>
+          <button type="button" class="btn-outline" onclick="resetCultureProductForm()">Wyczyść formularz</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px;">
+        <h3 style="margin:0;">Zapisane preparaty</h3>
+        <input id="cultureCatalogFilter" type="search" placeholder="Filtruj katalog…" oninput="renderCultureCatalog()" style="max-width:210px;">
+      </div>
+      <div id="cultureCatalogList"></div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Dawka obliczona proporcjonalnie może być zbyt mała do dokładnego odważenia. Nie dziel saszetek ani nie przygotowuj rozcieńczeń bez sprawdzenia instrukcji producenta. Zachowaj temperaturę przechowywania i zasady higieny.</p>
+    </div>
     <div class="card" id="backupProtectionCard" style="border-color:var(--primary);">
       <h2>🛡️ Kopie zapasowe i ochrona danych</h2>
       <p id="backupReminderText" style="font-size:13px;line-height:1.5;margin:0 0 10px;">Sprawdzam datę ostatniej kopii…</p>
@@ -858,7 +917,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importAllData(event)" />
         </label>
       </div>
-      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Kopia obejmuje receptury, dziennik produkcji i dojrzewalnię. Przywracanie domyślnie scala dane: zachowuje obecne wpisy i dodaje tylko brakujące, więc starsza kopia nie nadpisze nowszych danych.</p>
+      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Kopia obejmuje receptury, dziennik produkcji, dojrzewalnię i katalog kultur. Przywracanie domyślnie scala dane: zachowuje obecne wpisy i dodaje tylko brakujące, więc starsza kopia nie nadpisze nowszych danych.</p>
     </div>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
@@ -2647,6 +2706,122 @@ function saveToStorage() {
   } catch (e) {}
 }
 
+
+/* KATALOG KULTUR — dawki zapisane jako ilość preparatu na określoną objętość mleka. */
+var CULTURE_CATALOG_KEY = 'zibi_culture_catalog';
+var DEFAULT_CULTURE_PRODUCTS = [
+  {id:'ref-chn11',manufacturer:'Chr. Hansen',name:'FD-DVS CHN-11',type:'Mezofilna aromatyzująca',form:'Granulat / liofilizat',doseAmount:50,doseUnit:'U',dosePerLiters:500,source:'https://hjemmeriet.com/en/ChrHansen/Products/CHN-11/PI_EU_CHN-11_100099_EN.pdf',notes:'Karta produktu podaje tabelę: 50 U na 500 l mleka. Producent zaznacza, że dawkę dla nowego zastosowania należy potwierdzić doświadczalnie. Wynik dla małej partii jest proporcjonalnym przeliczeniem tabeli, nie osobnym zaleceniem dla domowego serowarstwa.',reference:true},
+  {id:'ref-tcc4',manufacturer:'Chr. Hansen',name:'FD-DVS TCC-4',type:'Termofilna',form:'Granulat / liofilizat',doseAmount:200,doseUnit:'U',dosePerLiters:1000,source:'https://hjemmeriet.com/da/ChrHansen/Products/TCC-4/PI_EU_TCC-4_100142_EN.pdf',notes:'Karta produktu podaje tabelę: 200 U na 1000 l mleka. Preparat wskazany m.in. do serów pasta filata. Producent zaleca ustalenie właściwej dawki dla konkretnego zastosowania.',reference:true}
+];
+var cultureProducts = [];
+try {
+  var savedCultureProducts = localStorage.getItem(CULTURE_CATALOG_KEY);
+  cultureProducts = savedCultureProducts ? JSON.parse(savedCultureProducts) : [];
+  if (!Array.isArray(cultureProducts)) cultureProducts = [];
+} catch (e) { cultureProducts = []; }
+DEFAULT_CULTURE_PRODUCTS.forEach(function(item) {
+  if (!cultureProducts.some(function(existing){return existing && existing.id === item.id;})) cultureProducts.push(item);
+});
+function saveCultureCatalogStorage() {
+  try { localStorage.setItem(CULTURE_CATALOG_KEY, JSON.stringify(cultureProducts)); } catch(e) {}
+}
+saveCultureCatalogStorage();
+function cultureEscape(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});
+}
+function toggleCultureCatalog() {
+  var panel = document.getElementById('cultureCatalogPanel');
+  if (!panel) return;
+  var opening = panel.style.display === 'none' || !panel.style.display;
+  panel.style.display = opening ? 'block' : 'none';
+  if (opening) { renderCultureCatalog(); window.setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'start'});},50); }
+}
+function cultureDoseText(item, liters) {
+  if (!(Number(item.doseAmount)>0) || !(Number(item.dosePerLiters)>0)) return 'Brak dawki — uzupełnij dane z etykiety producenta.';
+  var dose = Number(item.doseAmount) * liters / Number(item.dosePerLiters);
+  var decimals = dose < 0.01 ? 5 : (dose < 1 ? 3 : 2);
+  return dose.toLocaleString('pl-PL',{maximumFractionDigits:decimals}) + ' ' + (item.doseUnit || '');
+}
+function refreshCultureDoseOptions() {
+  var select = document.getElementById('cultureDoseSelect');
+  if (!select) return;
+  var previous = select.value;
+  select.innerHTML = '<option value="">Wybierz kulturę…</option>' + cultureProducts.map(function(item){
+    return '<option value="'+cultureEscape(item.id)+'">'+cultureEscape((item.manufacturer ? item.manufacturer+' — ' : '')+item.name)+'</option>';
+  }).join('');
+  if (cultureProducts.some(function(item){return item.id===previous;})) select.value=previous;
+  calculateCultureDose();
+}
+function calculateCultureDose() {
+  var select=document.getElementById('cultureDoseSelect'), litersInput=document.getElementById('cultureMilkLiters');
+  var result=document.getElementById('cultureDoseResult'), warning=document.getElementById('cultureDoseWarning');
+  if(!select||!result||!warning)return;
+  var item=cultureProducts.find(function(x){return x.id===select.value;});
+  var liters=Number(litersInput&&litersInput.value);
+  if(!item){result.textContent='Wybierz preparat';warning.textContent='';return;}
+  if(!(liters>0)){result.textContent='Wpisz poprawną ilość mleka';warning.textContent='';return;}
+  if(!(Number(item.doseAmount)>0)||!(Number(item.dosePerLiters)>0)){result.textContent='Brak danych dawki';warning.textContent='Uzupełnij dawkę zgodnie z etykietą lub kartą producenta.';return;}
+  result.textContent=cultureDoseText(item,liters);
+  warning.textContent='Przeliczenie proporcjonalne z dawki '+item.doseAmount+' '+item.doseUnit+' / '+item.dosePerLiters+' l mleka. '+(item.notes||'');
+}
+function renderCultureCatalog() {
+  var list=document.getElementById('cultureCatalogList'),filter=document.getElementById('cultureCatalogFilter');
+  if(!list)return;
+  var q=String(filter&&filter.value||'').trim().toLocaleLowerCase('pl');
+  var rows=cultureProducts.filter(function(item){return !q||[item.manufacturer,item.name,item.type,item.form,item.notes].join(' ').toLocaleLowerCase('pl').indexOf(q)!==-1;});
+  list.innerHTML=rows.length?rows.map(function(item){
+    var dose=(Number(item.doseAmount)>0&&Number(item.dosePerLiters)>0)?item.doseAmount+' '+cultureEscape(item.doseUnit)+' / '+item.dosePerLiters+' l':'Dawka nieuzupełniona';
+    return '<div class="culture-product-card"><h4>'+cultureEscape(item.manufacturer)+' — '+cultureEscape(item.name)+'</h4><div class="culture-product-meta"><strong>'+cultureEscape(item.type||'Nie określono')+'</strong> · '+cultureEscape(item.form||'Postać nieokreślona')+'<br>Dawka producenta: <strong>'+dose+'</strong>'+(item.reference?' · wpis referencyjny z karty produktu':' · wpis użytkownika')+'</div>'+(item.notes?'<p class="culture-product-meta" style="margin:7px 0 0;">'+cultureEscape(item.notes)+'</p>':'')+(item.source?'<p class="culture-product-meta" style="margin:5px 0 0;">Źródło: <a href="'+cultureEscape(item.source)+'" target="_blank" rel="noopener">otwórz kartę produktu</a></p>':'')+'<div class="culture-product-actions"><button type="button" class="btn-outline btn-sm" onclick="selectCultureForDose(\''+cultureEscape(item.id)+'\')">Przelicz dawkę</button><button type="button" class="btn-outline btn-sm" onclick="editCultureProduct(\''+cultureEscape(item.id)+'\')">Edytuj</button>'+(item.reference?'':'<button type="button" class="btn-outline btn-sm" onclick="deleteCultureProduct(\''+cultureEscape(item.id)+'\')">Usuń</button>')+'</div></div>';
+  }).join(''):'<p style="font-size:12px;color:var(--muted);">Brak preparatów pasujących do filtra.</p>';
+  refreshCultureDoseOptions();
+}
+function selectCultureForDose(id) {
+  var select=document.getElementById('cultureDoseSelect');
+  if(select){select.value=id;calculateCultureDose();}
+  var result=document.getElementById('cultureDoseResult');
+  if(result)result.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetCultureProductForm() {
+  ['cultureEditId','cultureManufacturer','cultureProductName','cultureDoseAmount','cultureDoseVolume','cultureSource','cultureNotes'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  var type=document.getElementById('cultureType'),form=document.getElementById('cultureForm'),unit=document.getElementById('cultureDoseUnit');
+  if(type)type.selectedIndex=0;if(form)form.selectedIndex=0;if(unit)unit.selectedIndex=0;
+}
+function saveCultureProduct() {
+  var id=document.getElementById('cultureEditId').value;
+  var manufacturer=document.getElementById('cultureManufacturer').value.trim();
+  var name=document.getElementById('cultureProductName').value.trim();
+  var amount=Number(document.getElementById('cultureDoseAmount').value);
+  var volume=Number(document.getElementById('cultureDoseVolume').value);
+  var source=document.getElementById('cultureSource').value.trim();
+  if(!manufacturer||!name){alert('Wpisz producenta i nazwę preparatu.');return;}
+  if(amount<0||volume<0){alert('Dawka i objętość mleka nie mogą być ujemne.');return;}
+  if((amount>0)!==(volume>0)){alert('Uzupełnij obie wartości dawki albo pozostaw obie puste.');return;}
+  if(source && !/^https?:\/\//i.test(source)){alert('Źródło musi być pełnym adresem https:// lub http://.');return;}
+  var item={id:id||('culture-'+Date.now()+'-'+Math.floor(Math.random()*100000)),manufacturer:manufacturer,name:name,type:document.getElementById('cultureType').value,form:document.getElementById('cultureForm').value,doseAmount:amount>0?amount:null,doseUnit:document.getElementById('cultureDoseUnit').value,dosePerLiters:volume>0?volume:null,source:source,notes:document.getElementById('cultureNotes').value.trim(),reference:false};
+  var index=cultureProducts.findIndex(function(x){return x.id===id;});
+  if(index>=0)cultureProducts[index]=item;else cultureProducts.push(item);
+  saveCultureCatalogStorage();resetCultureProductForm();renderCultureCatalog();alert('Zapisano preparat w katalogu kultur.');
+}
+function editCultureProduct(id) {
+  var item=cultureProducts.find(function(x){return x.id===id;});if(!item)return;
+  document.getElementById('cultureEditId').value=item.id;
+  document.getElementById('cultureManufacturer').value=item.manufacturer||'';
+  document.getElementById('cultureProductName').value=item.name||'';
+  document.getElementById('cultureType').value=item.type||'Mezofilna';
+  document.getElementById('cultureForm').value=item.form||'Proszek / liofilizat';
+  document.getElementById('cultureDoseAmount').value=item.doseAmount||'';
+  document.getElementById('cultureDoseUnit').value=item.doseUnit||'g';
+  document.getElementById('cultureDoseVolume').value=item.dosePerLiters||'';
+  document.getElementById('cultureSource').value=item.source||'';
+  document.getElementById('cultureNotes').value=item.notes||'';
+  document.getElementById('cultureManufacturer').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function deleteCultureProduct(id) {
+  var item=cultureProducts.find(function(x){return x.id===id;});if(!item||item.reference)return;
+  if(!confirm('Usunąć preparat „'+item.name+'” z katalogu?'))return;
+  cultureProducts=cultureProducts.filter(function(x){return x.id!==id;});saveCultureCatalogStorage();renderCultureCatalog();
+}
+
 function addTempStage() {
   var title = document.getElementById('stTitle').value.trim() || 'Etap warzenia';
   var min = parseInt(document.getElementById('stMin').value) || 15;
@@ -3872,11 +4047,12 @@ function exportAllData() {
   var backup = {
     app: 'ZIBI Asystent Serowarski',
     format: 'zibi-full-backup',
-    version: 5,
+    version: 6,
     exportedAt: new Date().toISOString(),
     recipes: recipes,
     agingBatches: agingBatches,
-    productionEntries: productionEntries
+    productionEntries: productionEntries,
+    cultureProducts: cultureProducts
   };
   try {
     var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -3890,7 +4066,7 @@ function exportAllData() {
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
     localStorage.setItem('zibi_last_backup_at', new Date().toISOString());
     updateBackupReminder();
-    alert('Przygotowano kopię całej bazy: receptury, dziennik produkcji i dojrzewalnia.');
+    alert('Przygotowano kopię całej bazy: receptury, dziennik produkcji, dojrzewalnię i katalog kultur.');
   } catch (err) {
     alert('Nie udało się utworzyć kopii. Sprawdź wolne miejsce i uprawnienia przeglądarki.');
   }
@@ -3956,7 +4132,8 @@ function importAllData(e) {
     var sections = [
       { name:'recipes', label:'receptury', key:'id', current:recipes },
       { name:'agingBatches', label:'dojrzewalnia', key:'id', current:agingBatches },
-      { name:'productionEntries', label:'dziennik produkcji', key:'id', current:productionEntries }
+      { name:'productionEntries', label:'dziennik produkcji', key:'id', current:productionEntries },
+      { name:'cultureProducts', label:'katalog kultur', key:'id', current:cultureProducts }
     ];
     var present = 0;
     for (var i = 0; i < sections.length; i++) {
@@ -3987,7 +4164,7 @@ function importAllData(e) {
       return;
     }
 
-    var added = { recipes:0, agingBatches:0, productionEntries:0 };
+    var added = { recipes:0, agingBatches:0, productionEntries:0, cultureProducts:0 };
     sections.forEach(function(section) {
       if (!Array.isArray(imported[section.name])) return;
       var merged = mergeBackupRecords(section.current, imported[section.name], section.key);
@@ -3995,9 +4172,10 @@ function importAllData(e) {
       if (section.name === 'recipes') { recipes = merged.data; saveToStorage(); renderRecipes(); }
       if (section.name === 'agingBatches') { agingBatches = merged.data; saveAgingStorage(); renderAging(); }
       if (section.name === 'productionEntries') { productionEntries = merged.data; saveProductionStorage(); renderProductionJournal(); }
+      if (section.name === 'cultureProducts') { cultureProducts = merged.data; saveCultureCatalogStorage(); renderCultureCatalog(); }
     });
     alert('Przywracanie zakończone. Dodano brakujące wpisy:\nReceptury: ' + added.recipes +
-      '\nDojrzewalnia: ' + added.agingBatches + '\nDziennik produkcji: ' + added.productionEntries +
+      '\nDojrzewalnia: ' + added.agingBatches + '\nDziennik produkcji: ' + added.productionEntries + '\nKatalog kultur: ' + added.cultureProducts +
       '\n\nIstniejące wpisy nie zostały nadpisane.');
     input.value = '';
   };
