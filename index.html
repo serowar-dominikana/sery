@@ -2901,22 +2901,64 @@ function recipeQualityStatus(recipe) { return recipe && recipe.qualityStatus ===
 function recipeQualityLabel(recipe) { return recipeQualityStatus(recipe) === 'tested' ? 'Sprawdzona w praktyce' : 'Wymaga próby'; }
 function recipeAuditFindings(recipe) {
   var issues = [];
+  if (!recipe || typeof recipe !== 'object') return ['nieprawidłowy rekord receptury'];
   function missingNumber(value) {
     return value == null || String(value).trim() === '' || !Number.isFinite(Number(value));
   }
-  if (missingNumber(recipe.baseVol) || !(Number(recipe.baseVol) > 0)) issues.push('brak prawidłowej ilości bazowej mleka');
-  [{key:'cultPerL',label:'kultur (g/l)'},{key:'rennetPerL',label:'podpuszczki (krople/l)'},{key:'caPerL',label:'CaCl₂ (ml/l)'},{key:'saltPerL',label:'soli (g/l)'}].forEach(function(d) {
-    if (!Object.prototype.hasOwnProperty.call(recipe,d.key) || missingNumber(recipe[d.key])) issues.push('brak dawki '+d.label);
+  function addOnce(message) {
+    if (issues.indexOf(message) === -1) issues.push(message);
+  }
+
+  if (!String(recipe.name || '').trim()) addOnce('brak nazwy receptury');
+  if (!String(recipe.category || '').trim()) addOnce('nie przypisano kategorii sera');
+  if (missingNumber(recipe.baseVol) || !(Number(recipe.baseVol) > 0)) addOnce('brak prawidłowej ilości bazowej mleka');
+
+  [
+    {key:'cultPerL',label:'kultur (g/l)'},
+    {key:'rennetPerL',label:'podpuszczki (krople/l)'},
+    {key:'caPerL',label:'CaCl₂ (ml/l)'},
+    {key:'saltPerL',label:'soli (g/l)'}
+  ].forEach(function(d) {
+    if (!Object.prototype.hasOwnProperty.call(recipe,d.key) || missingNumber(recipe[d.key])) {
+      addOnce('brak dawki '+d.label);
+    } else if (Number(recipe[d.key]) < 0) {
+      addOnce('nieprawidłowa, ujemna dawka '+d.label);
+    }
   });
-  if (!Array.isArray(recipe.stages) || !recipe.stages.length) issues.push('brak etapów technologicznych');
-  else recipe.stages.forEach(function(st,i) {
-    var n=i+1;
-    if (!st || !String(st.title || '').trim()) issues.push('etap '+n+': brak nazwy');
-    if (!st || missingNumber(st.min) || !(Number(st.min)>0)) issues.push('etap '+n+': brak czasu');
-    if (!st || missingNumber(st.temp)) issues.push('etap '+n+': brak temperatury wsadu');
-    if (!st || missingNumber(st.ink)) issues.push('etap '+n+': brak nastawy regulatora');
-  });
-  if (recipe.phTarget == null || String(recipe.phTarget).trim()==='') issues.push('nie określono punktu kontrolnego pH');
+
+  if (!Array.isArray(recipe.stages) || !recipe.stages.length) {
+    addOnce('brak etapów technologicznych');
+  } else {
+    recipe.stages.forEach(function(st,i) {
+      var n=i+1;
+      if (!st || typeof st !== 'object') {
+        addOnce('etap '+n+': nieprawidłowy zapis etapu');
+        return;
+      }
+      if (!String(st.title || '').trim()) addOnce('etap '+n+': brak nazwy');
+      if (missingNumber(st.min) || !(Number(st.min)>0)) addOnce('etap '+n+': brak prawidłowego czasu');
+      if (missingNumber(st.temp)) addOnce('etap '+n+': brak temperatury wsadu');
+      else if (Number(st.temp)<-5 || Number(st.temp)>100) addOnce('etap '+n+': temperatura wsadu poza kontrolowanym zakresem -5–100°C');
+      if (missingNumber(st.ink)) addOnce('etap '+n+': brak nastawy regulatora');
+      else if (Number(st.ink)<-5 || Number(st.ink)>100) addOnce('etap '+n+': nastawa regulatora poza zakresem -5–100°C');
+      if (!String(st.instruction || '').trim()) addOnce('etap '+n+': brak opisu czynności — uzupełnij instrukcję');
+      if (!missingNumber(st.temp) && !missingNumber(st.ink) && Math.abs(Number(st.ink)-Number(st.temp))>20) {
+        addOnce('etap '+n+': duża różnica między temperaturą wsadu a nastawą Inkbird — sprawdź kąpiel wodną i czujnik');
+      }
+    });
+  }
+
+  if (recipe.phTarget == null || String(recipe.phTarget).trim()==='') {
+    addOnce('nie określono punktu kontrolnego pH');
+  } else {
+    var phText=String(recipe.phTarget).replace(',', '.');
+    var phValues=phText.match(/\d+(?:\.\d+)?/g);
+    if (!phValues || !phValues.length) addOnce('punkt pH ma nieczytelny format — podaj wartość lub zakres, np. 5,2–5,3');
+    else if (phValues.some(function(v){return Number(v)<3 || Number(v)>7;})) addOnce('punkt pH poza typowym zakresem serowarskim 3,0–7,0 — sprawdź zapis');
+  }
+
+  if (!String(recipe.notes || '').trim()) addOnce('brak ogólnego opisu technologii receptury');
+  if (!recipe.auditNotice && !recipe.personalNotes) addOnce('brak indywidualnej uwagi technologicznej lub notatki z próby');
   return issues;
 }
 function updateRecipeQuality(id,value) {
