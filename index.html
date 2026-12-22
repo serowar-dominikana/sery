@@ -872,10 +872,11 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         </div>
       </div>
       <div class="stage-item" style="background:#fffaf0; margin-bottom:12px;">
+        <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
         <label for="recipeSearch">Szukaj sera w bazie</label>
         <input id="recipeSearch" type="search" placeholder="Kliknij, aby wybrać ser lub wpisz nazwę…" onfocus="openRecipeChooser()" oninput="openRecipeChooser();renderRecipes()" onblur="closeRecipeChooserSoon()" autocomplete="off" />
         <div style="margin-top:10px;"><label for="recipeTargetVol">Przelicz dawki na ilość mleka (l)</label><input id="recipeTargetVol" type="number" min="0.1" max="10000" step="0.1" value="6" oninput="renderRecipes()" /><p style="font-size:11px;color:var(--muted);margin:5px 0 0;">Możesz wpisać dowolną ilość mleka. Dawki kultur, podpuszczki, CaCl₂ i soli są przeliczane proporcjonalnie z jednostek na 1 litr.</p></div>
-        <div id="recipeCategoryFilters" class="recipe-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;"></div>
+        
         <p id="recipeCount" style="font-size:11px;color:var(--muted);margin:8px 0 0;"></p>
         <div id="recipeChooser" style="margin-top:12px;"></div>
       </div>
