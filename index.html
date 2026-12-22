@@ -917,7 +917,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importAllData(event)" />
         </label>
       </div>
-      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Kopia obejmuje receptury, dziennik produkcji i dojrzewalnię. Przywracanie domyślnie scala dane: zachowuje obecne wpisy i dodaje tylko brakujące, więc starsza kopia nie nadpisze nowszych danych.</p>
+      <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0;">Kopia obejmuje receptury, dziennik produkcji, dojrzewalnię i katalog kultur. Przywracanie domyślnie scala dane: zachowuje obecne wpisy i dodaje tylko brakujące, więc starsza kopia nie nadpisze nowszych danych.</p>
     </div>
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
@@ -2794,6 +2794,7 @@ function saveCultureProduct() {
   var volume=Number(document.getElementById('cultureDoseVolume').value);
   var source=document.getElementById('cultureSource').value.trim();
   if(!manufacturer||!name){alert('Wpisz producenta i nazwę preparatu.');return;}
+  if(amount<0||volume<0){alert('Dawka i objętość mleka nie mogą być ujemne.');return;}
   if((amount>0)!==(volume>0)){alert('Uzupełnij obie wartości dawki albo pozostaw obie puste.');return;}
   if(source && !/^https?:\/\//i.test(source)){alert('Źródło musi być pełnym adresem https:// lub http://.');return;}
   var item={id:id||('culture-'+Date.now()+'-'+Math.floor(Math.random()*100000)),manufacturer:manufacturer,name:name,type:document.getElementById('cultureType').value,form:document.getElementById('cultureForm').value,doseAmount:amount>0?amount:null,doseUnit:document.getElementById('cultureDoseUnit').value,dosePerLiters:volume>0?volume:null,source:source,notes:document.getElementById('cultureNotes').value.trim(),reference:false};
