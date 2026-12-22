@@ -799,6 +799,11 @@ body[data-theme="dark"] .timer-display .timer-meta strong {
           <input type="checkbox" id="stirVoiceEnabled" checked style="width:20px;min-height:20px;margin:0;" onchange="saveTimerAlertSettings()" />
           Komunikat głosowy „Czas zamieszać skrzep”
         </label>
+        <label style="display:flex;align-items:flex-start;gap:9px;color:var(--text);font-size:13px;margin-top:3px;">
+          <input type="checkbox" id="keepScreenAwake" style="width:20px;min-height:20px;margin:0;flex:0 0 20px;" onchange="setScreenWakeLockPreference()" />
+          <span><strong>Nie wygaszaj ekranu podczas warzenia</strong><br><span style="font-size:11px;color:var(--muted);font-weight:400;">Ekran pozostanie włączony, gdy minutnik pracuje i ZIBI jest na pierwszym planie.</span></span>
+        </label>
+        <div id="wakeLockStatus" role="status" aria-live="polite" style="font-size:11px;color:var(--muted);margin-top:2px;">Blokada ekranu wyłączona.</div>
       </div>
       <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.45;">
         Ustawienia są zapamiętywane na tym urządzeniu. Przed rozpoczęciem warzenia użyj testu alarmu, aby zezwolić iPhone’owi na odtwarzanie dźwięku.
@@ -1214,6 +1219,9 @@ var totalSec = 750;
 var remainingSec = 750;
 var timerInterval = null;
 var rampConfig = null;
+var screenWakeLock = null;
+var screenWakeLockEnabled = false;
+try { screenWakeLockEnabled = localStorage.getItem('zibi_keep_screen_awake') === 'true'; } catch (e) {}
 var timerAlertSettings = { stirInterval: 2, soundEnabled: true, voiceEnabled: true };
 
 try {
@@ -1232,9 +1240,14 @@ function loadTimerAlertSettings() {
   var intervalInput = document.getElementById('stirInterval');
   var soundInput = document.getElementById('stirSoundEnabled');
   var voiceInput = document.getElementById('stirVoiceEnabled');
+  var wakeInput = document.getElementById('keepScreenAwake');
   if (intervalInput) intervalInput.value = timerAlertSettings.stirInterval;
   if (soundInput) soundInput.checked = timerAlertSettings.soundEnabled;
   if (voiceInput) voiceInput.checked = timerAlertSettings.voiceEnabled;
+  if (wakeInput) wakeInput.checked = screenWakeLockEnabled;
+  updateScreenWakeLockStatus(screenWakeLockEnabled
+    ? 'Włączono. Blokada uruchomi się po starcie minutnika.'
+    : 'Blokada ekranu wyłączona.');
 }
 
 function saveTimerAlertSettings() {
@@ -1257,6 +1270,72 @@ function testTimerAlert() {
   if (timerAlertSettings.voiceEnabled) speakPolish('Test alarmu ZIBI. Czas zamieszać skrzep.');
 }
 
+function updateScreenWakeLockStatus(message) {
+  var status = document.getElementById('wakeLockStatus');
+  if (status) status.textContent = message;
+}
+
+async function requestScreenWakeLock() {
+  if (!screenWakeLockEnabled) return false;
+  if (document.visibilityState !== 'visible') {
+    updateScreenWakeLockStatus('Blokada zostanie ponowiona po powrocie do ZIBI.');
+    return false;
+  }
+  if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+    updateScreenWakeLockStatus('Ta wersja przeglądarki nie obsługuje blokady wygaszania ekranu.');
+    return false;
+  }
+  if (screenWakeLock && !screenWakeLock.released) {
+    updateScreenWakeLockStatus('✓ Ekran jest chroniony przed wygaszeniem.');
+    return true;
+  }
+  try {
+    screenWakeLock = await navigator.wakeLock.request('screen');
+    screenWakeLock.addEventListener('release', function() {
+      screenWakeLock = null;
+      updateScreenWakeLockStatus(screenWakeLockEnabled
+        ? 'Blokada ekranu została zwolniona przez iPhone’a. ZIBI spróbuje ją wznowić po powrocie na ekran.'
+        : 'Blokada ekranu wyłączona.');
+    });
+    updateScreenWakeLockStatus('✓ Ekran jest chroniony przed wygaszeniem.');
+    return true;
+  } catch (error) {
+    screenWakeLock = null;
+    updateScreenWakeLockStatus('Nie udało się zablokować wygaszania. Pozostaw ZIBI otwarte i spróbuj ponownie.');
+    return false;
+  }
+}
+
+function releaseScreenWakeLock() {
+  if (!screenWakeLock) return;
+  var lock = screenWakeLock;
+  screenWakeLock = null;
+  try { lock.release(); } catch (e) {}
+  updateScreenWakeLockStatus(screenWakeLockEnabled
+    ? 'Blokada aktywuje się ponownie przy uruchomieniu minutnika.'
+    : 'Blokada ekranu wyłączona.');
+}
+
+function setScreenWakeLockPreference() {
+  var input = document.getElementById('keepScreenAwake');
+  screenWakeLockEnabled = !!(input && input.checked);
+  try { localStorage.setItem('zibi_keep_screen_awake', screenWakeLockEnabled ? 'true' : 'false'); } catch (e) {}
+  if (!screenWakeLockEnabled) {
+    releaseScreenWakeLock();
+    updateScreenWakeLockStatus('Blokada ekranu wyłączona.');
+  } else if (timerInterval) {
+    requestScreenWakeLock();
+  } else {
+    updateScreenWakeLockStatus('Włączono. Blokada uruchomi się po starcie minutnika.');
+  }
+}
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible' && screenWakeLockEnabled && timerInterval) {
+    requestScreenWakeLock();
+  }
+});
+
 function formatClock(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
@@ -1277,9 +1356,11 @@ function toggleTimer() {
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
+    releaseScreenWakeLock();
     btn.textContent = '▶ Wznów';
     btn.className = 'btn-success';
   } else {
+    if (screenWakeLockEnabled) requestScreenWakeLock();
     playBeep(1);
     btn.textContent = '⏸ Pauza';
     btn.className = 'btn-primary';
@@ -1301,6 +1382,7 @@ function toggleTimer() {
       } else {
         clearInterval(timerInterval);
         timerInterval = null;
+        releaseScreenWakeLock();
         btn.textContent = '▶ Start';
         btn.className = 'btn-success';
         if (timerAlertSettings.soundEnabled) playBeep(3);
@@ -1345,6 +1427,7 @@ function toggleTimer() {
 
 function resetTimer() {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  releaseScreenWakeLock();
   remainingSec = totalSec;
   document.getElementById('btnStartPause').textContent = '▶ Start';
   document.getElementById('btnStartPause').className = 'btn-success';
