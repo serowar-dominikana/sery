@@ -2936,7 +2936,7 @@ function renderRecipes() {
   var filterBox = document.getElementById('recipeCategoryFilters');
   if (filterBox) filterBox.innerHTML = categories.map(function(c) {
     var active = selectedRecipeCategory === c;
-    return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" style="min-height:48px;white-space:normal;line-height:1.25;" onclick="setRecipeCategory(\\''+c.replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'")+'\\')"><span style="font-size:18px;margin-right:5px;">'+categoryIcons[c]+'</span>'+recipeEscape(c)+'</button>';
+    return '<button type="button" class="btn-sm '+(active?'btn-secondary':'btn-outline')+'" style="min-height:48px;white-space:normal;line-height:1.25;" onclick="setRecipeCategory('+JSON.stringify(c)+')"><span style="font-size:18px;margin-right:5px;">'+categoryIcons[c]+'</span>'+recipeEscape(c)+'</button>';
   }).join('');
   var searchInput = document.getElementById('recipeSearch');
   var query = normalizeRecipeSearchText(searchInput ? searchInput.value : '');
