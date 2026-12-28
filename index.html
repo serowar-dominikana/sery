@@ -5532,9 +5532,15 @@ function updateProductionPhTargetHint() {
   if (!recipe) {
     hint.textContent = 'Wpisz dokładną nazwę receptury z bazy, aby zobaczyć jej punkt kontrolny pH. Brak celu nie blokuje zapisu pomiarów.';
   } else if (String(recipe.phTarget || '').trim()) {
-    hint.textContent = 'Punkt kontrolny z receptury: ' + recipe.phTarget + ' — traktuj go jako wskazówkę technologiczną dla właściwego etapu.';
+    var statusLabel = recipe.phTargetStatus === 'reference-range'
+      ? 'Zakres referencyjny dla wskazanego etapu'
+      : 'Kontrola etapowa — bez potwierdzonego celu liczbowego';
+    hint.textContent = statusLabel + ': ' + recipe.phTarget +
+      ' Etap pomiaru: ' + (recipe.phTargetStage || 'zgodnie z opisem receptury') +
+      (recipe.phTargetSource ? ' Źródło / podstawa: ' + recipe.phTargetSource : '') +
+      ' Wynik pH zapisuj zawsze z informacją, czy próbka pochodzi z mleka, serwatki, skrzepu, rdzenia czy skórki.';
   } else {
-    hint.textContent = 'Ta receptura nie ma jawnie określonego celu pH. Nie wpisujemy wartości domyślnej; zapisuj pomiary i ustal cel na podstawie sprawdzonej technologii.';
+    hint.textContent = 'Brak zweryfikowanego punktu pH. Zapisuj pomiary bez automatycznego celu liczbowego.';
   }
 }
 
@@ -5714,7 +5720,7 @@ function renderProductionJournal() {
       '<div style="font-size:12px;margin-top:8px;">' + (e.milkLiters != null ? 'Mleko: <strong>' + agingEsc(e.milkLiters) + ' l</strong>' : '') + (e.milkLiters != null && e.yieldGrams != null ? ' · ' : '') + (e.yieldGrams != null ? 'Uzysk: <strong>' + agingEsc(e.yieldGrams) + ' g</strong>' : '') + '</div>' +
       (m ? '<div style="font-size:12px;margin-top:5px;">Wydajność: <strong>' + m.gramsPerLiter.toFixed(1) + ' g/l</strong> · <strong>' + m.percent.toFixed(2) + '%</strong></div>' : '') +
       '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'Ostatnie pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
-      (productionPhTargetText(e) ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">Punkt kontrolny receptury: ' + agingEsc(productionPhTargetText(e)) + '</div>' : '') +
+      (productionPhTargetText(e) ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + (e.recipeId != null && recipes.find(function(r) { return String(r.id) === String(e.recipeId); }) ? 'Etap kontroli pH: ' + agingEsc(recipes.find(function(r) { return String(r.id) === String(e.recipeId); }).phTargetStage || '') + ' · ' : '') + agingEsc(productionPhTargetText(e)) + '</div>' : '') +
       (Array.isArray(e.phMeasurements) && e.phMeasurements.length ? '<div style="margin-top:7px;">' + e.phMeasurements.map(function(pm) { var warning = productionPhMeasurementStatus(e,pm); return warning ? '<div style="font-size:11px;padding:7px;margin-top:5px;border-radius:8px;background:rgba(217,119,6,.10);color:var(--text);">⚠️ ' + agingEsc(warning) + ' <strong>Pomiar pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '</div>' : ''; }).join('') + '</div>' + renderProductionPHChart(e) + '<details style="margin-top:7px;"><summary style="font-size:12px;cursor:pointer;">Historia pomiarów pH (' + e.phMeasurements.length + ')</summary>' + e.phMeasurements.map(function(pm) { return '<div style="font-size:11px;border-top:1px solid var(--border);padding:6px 0;margin-top:4px;"><strong>pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '<br>' + agingEsc(pm.measuredAtLabel || pm.measuredAt || '') + (pm.tempC != null ? ' · ' + agingEsc(pm.tempC) + '°C' : '') + (pm.note ? ' · ' + agingEsc(pm.note) : '') + '</div>'; }).join('') + '</details>' : '') +
       (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
       (history.length ? '<details style="margin-top:8px;"><summary style="font-size:12px;cursor:pointer;">Historia zmian (' + history.length + ')</summary>' + history.map(function(h) {
