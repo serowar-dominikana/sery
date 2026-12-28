@@ -145,7 +145,7 @@ final class RecipeStore {
             )
         }
 
-        let legacyID = string(item["id"])
+        let legacyID = string(item["id"]) ?? "name:" + name.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
         let category = (item["category"] as? String) ?? "Sery miękkie"
         let volume = baseVolume ?? 7.5
         let notes = [item["notes"] as? String, item["extra"] as? String]
@@ -157,10 +157,10 @@ final class RecipeStore {
             name: name,
             category: category,
             milkLiters: volume,
-            starterDose: cultureDose.map { $0 * volume },
-            starterUnit: "wg katalogu preparatu",
-            rennetDose: rennetDose.map { $0 * volume },
-            rennetUnit: "wg receptury",
+            starterDose: nil,
+            starterUnit: "jednostka do potwierdzenia",
+            rennetDose: nil,
+            rennetUnit: "jednostka do potwierdzenia",
             notes: notes,
             stages: stages,
             legacyID: legacyID,
