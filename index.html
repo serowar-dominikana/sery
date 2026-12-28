@@ -968,7 +968,7 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         <div><label for="prodDate">Data produkcji</label><input type="date" id="prodDate" /></div>
         <div><label for="prodBatch">Oznaczenie partii (opcjonalnie)</label><input type="text" id="prodBatch" placeholder="np. Gouda-07" /></div>
       </div>
-      <div style="margin-top:8px;"><label for="prodCheese">Nazwa sera</label><input type="text" id="prodCheese" list="prodRecipeOptions" placeholder="Wpisz nazwę sera" /><datalist id="prodRecipeOptions"></datalist></div>
+      <div style="margin-top:8px;"><label for="prodCheese">Nazwa sera</label><input type="text" id="prodCheese" list="prodRecipeOptions" placeholder="Wpisz nazwę sera" oninput="updateProductionPhTargetHint()" /><datalist id="prodRecipeOptions"></datalist></div>
       <div class="grid-2" style="margin-top:8px;">
         <div><label for="prodMilk">Ilość mleka (l)</label><input type="number" id="prodMilk" min="0" step="0.1" placeholder="np. 10" /></div>
         <div><label for="prodYield">Uzysk sera (g)</label><input type="number" id="prodYield" min="0" step="1" placeholder="np. 1200" /></div>
@@ -979,9 +979,24 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         <div id="prodYieldPreview" class="result-box" style="font-size:13px;font-weight:600;">Wpisz ilość mleka i uzysk sera, aby zobaczyć g sera/l mleka oraz uzysk procentowy.</div>
       </div>
       <div class="grid-3" style="margin-top:8px;">
-        <div><label for="prodPH">pH (opcjonalnie)</label><input type="number" id="prodPH" min="0" max="14" step="0.01" placeholder="np. 5.3" /></div>
+        <div><label for="prodPH">pH ogólne / końcowe (opcjonalnie)</label><input type="number" id="prodPH" min="0" max="14" step="0.01" placeholder="np. 5.3" /></div>
         <div><label for="prodTemp">Temp. procesu (°C)</label><input type="number" id="prodTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
         <div><label for="prodDuration">Czas produkcji (min)</label><input type="number" id="prodDuration" min="0" step="1" placeholder="np. 240" /></div>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px;border:1px solid var(--primary);">
+        <h3 style="margin:0 0 6px;font-size:15px;">🧪 Pomiary pH w trakcie procesu</h3>
+        <p id="prodPhTargetHint" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Po wybraniu receptury ZIBI pokaże zapisany punkt kontrolny pH, jeśli został określony. Temperatura próbki jest zapisywana jako informacja — ZIBI nie przelicza automatycznie wyniku pH.</p>
+        <div class="grid-2">
+          <div><label for="prodPHStage">Etap / moment pomiaru</label><input type="text" id="prodPHStage" placeholder="np. po zakwaszaniu, przed prasą" /></div>
+          <div><label for="prodPHValue">Wynik pH</label><input type="number" id="prodPHValue" min="0" max="14" step="0.01" placeholder="np. 5.35" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label for="prodPHSample">Rodzaj próbki</label><select id="prodPHSample"><option value="curd">Skrzep / ser</option><option value="whey">Serwatka</option><option value="milk">Mleko</option><option value="core">Rdzeń sera</option><option value="rind">Skórka sera</option><option value="brine">Solanka</option><option value="other">Inna próbka</option></select></div>
+          <div><label for="prodPHTemp">Temperatura próbki (°C)</label><input type="number" id="prodPHTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
+        </div>
+        <div style="margin-top:8px;"><label for="prodPHNote">Uwagi do pomiaru</label><input type="text" id="prodPHNote" placeholder="np. próbka z górnej części formy" /></div>
+        <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="addProductionPHMeasurement()">＋ Dodaj pomiar pH do partii</button>
+        <div id="prodPHMeasurements" style="margin-top:8px;"></div>
       </div>
       <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
 
@@ -1694,6 +1709,10 @@ function recalcBrine() {
 var DEFAULT_RECIPES = [
   {
     id: 1,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     category: 'Sery miękkie',
     name: 'Ser Podpuszczkowy Koryciński',
     baseVol: 10,
@@ -1709,6 +1728,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 2,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     category: 'Sery twarde',
     name: 'Ser Półtwardy typu Gouda',
     baseVol: 10,
@@ -1724,6 +1747,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 101,
+    "phTarget": "Zakres referencyjny pH 4,6–4,8; dotyczy wyłącznie etapu: Koniec fermentacji / koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook — acid-coagulated fresh cheeses.",
     category: 'Sery miękkie',
     name: 'Fromage blanc – świeży ser kremowy',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1739,6 +1766,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 102,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.",
     category: 'Sery miękkie',
     name: 'Queso blanco – świeży ser z mleka krowiego',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 1.5,
@@ -1753,6 +1784,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 103,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.",
     category: 'Włoskie zwarowe',
     name: 'Ricotta z pełnego mleka – wersja domowa',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
@@ -1767,6 +1802,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 104,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.",
     category: 'Sery miękkie',
     name: 'Paneer – indyjski ser do krojenia',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
@@ -1782,6 +1821,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 105,
+    "phTarget": "Zakres referencyjny pH 4,6–4,8; dotyczy wyłącznie etapu: Koniec fermentacji / koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook — acid-coagulated fresh cheeses.",
     category: 'Sery miękkie',
     name: 'Serek śmietankowy kulturowy – typu cream cheese',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1797,6 +1840,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 106,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.",
     category: 'Sery miękkie',
     name: 'Chèvre frais – świeży ser kozi',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1812,6 +1859,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 107,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     category: 'Sery miękkie',
     name: 'Mascarpone domowe – ser śmietankowy',
     baseVol: 2, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
@@ -1827,6 +1878,10 @@ var DEFAULT_RECIPES = [
 ,
   {
     id: 108,
+    "phTarget": "Zakres referencyjny pH 4,6–4,8; dotyczy wyłącznie etapu: Fermentacja, przed krojeniem.",
+    "phTargetStage": "Fermentacja, przed krojeniem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook — Tvarog / acid-coagulated fresh cheese.",
     category: 'Sery miękkie',
     name: 'Twaróg domowy – kulturowy',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0, caPerL: 0, saltPerL: 0,
@@ -1842,6 +1897,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 109,
+    "phTarget": "Zakres referencyjny pH 4,8–4,9; dotyczy wyłącznie etapu: Koniec odcieku, przed solanką.",
+    "phTargetStage": "Koniec odcieku, przed solanką",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Journal of Dairy Science: feta pH before brining; Handbook of Food and Beverage Fermentation Technology.",
     category: 'Sery miękkie',
     name: 'Ser świeży typu feta – krótko solankowany',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1858,6 +1917,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 110,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.",
     category: 'Sery miękkie',
     name: 'Neufchâtel – świeży wariant miękki',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1873,6 +1936,10 @@ var DEFAULT_RECIPES = [
   },
   {
     id: 111,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.",
     category: 'Sery miękkie',
     name: 'Serek świeży z ziołami',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
@@ -1889,7 +1956,11 @@ var DEFAULT_RECIPES = [
   }
 
   ,{
-    id: 112, category: 'Włoskie zwarowe', name: 'Mozzarella – pasta filata',
+    id: 112,
+    "phTarget": "Zakres referencyjny pH 5,2–5,3; dotyczy wyłącznie etapu: Dojrzewanie skrzepu, bezpośrednio przed rozciąganiem.",
+    "phTargetStage": "Dojrzewanie skrzepu, bezpośrednio przed rozciąganiem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Mozzarella Cheese Stretching: A Minireview (2021).", category: 'Włoskie zwarowe', name: 'Mozzarella – pasta filata',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura termofilna do mozzarelli; chlorek wapnia tylko gdy jest potrzebny i zgodnie z etykietą; sól do wody/solanki.',
     notes: 'Receptura bazowa do mleka pasteryzowanego, nie UHT. To wariant kulturowy: kluczowe jest osiągnięcie odpowiedniej kwasowości skrzepu przed rozciąganiem (orientacyjnie pH około 5,2–5,3). Czas fermentacji jest zmienny – nie rozciągaj skrzepu wyłącznie dlatego, że minął czas. Dawki kultur, CaCl₂ i podpuszczki dostosuj do producenta. Do rozciągania użyj gorącej wody, zachowaj ostrożność przed oparzeniem.',
@@ -1903,7 +1974,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 113, category: 'Włoskie zwarowe', name: 'Ricotta tradycyjna z serwatki',
+    id: 113,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.", category: 'Włoskie zwarowe', name: 'Ricotta tradycyjna z serwatki',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
     extra: 'Świeża serwatka słodka po produkcji sera podpuszczkowego; opcjonalnie niewielka ilość mleka lub śmietanki.',
     notes: 'To klasyczny typ ricotty z serwatki, a nie wariant z pełnego mleka zapisany osobno w bazie. Najlepszy uzysk daje świeża, słodka serwatka. Nie dodawaj podpuszczki. Kwas (np. kwas cytrynowy rozpuszczony w wodzie) dodawaj stopniowo tylko do wyraźnego wytrącenia drobnych płatków; ilość zależy od pH i rodzaju serwatki. Produkt świeży – szybko schłodź i przechowuj w lodówce.',
@@ -1916,7 +1991,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 114, category: 'Sery pleśniowe', name: 'Camembert – miękki ser z białą pleśnią',
+    id: 114,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.", category: 'Sery pleśniowe', name: 'Camembert – miękki ser z białą pleśnią',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultury mezofilne oraz Penicillium candidum; opcjonalnie Geotrichum candidum; sól do suchego solenia.',
     notes: 'Używaj kultur i pleśni serowarskich z pewnego źródła, zgodnie z dawkowaniem producenta. Mleko pasteryzowane. Nie spożywaj sera przy niepożądanej, barwnej lub śluzowatej pleśni, nietypowym zapachu ani oznakach zepsucia. Dojrzewanie wymaga czystej komory, kontroli wilgotności i regularnej obserwacji; podane czasy są orientacyjne.',
@@ -1931,7 +2010,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 115, category: 'Sery twarde', name: 'Tomme – ser górski o naturalnej skórce',
+    id: 115,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Tomme – ser górski o naturalnej skórce',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna lub mieszana dobrana do stylu; solanka około 18–20%.',
     notes: 'Tomme ma wiele regionalnych wariantów. Ta receptura jest bazowym, półtwardym wariantem z naturalną skórką, przypisanym do grupy serów twardych dla łatwiejszego katalogowania. Nie jest to jedna chroniona receptura regionalna. Kultury i podpuszczkę dobierz do mleka i instrukcji producenta.',
@@ -1946,7 +2029,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 116, category: 'Sery twarde', name: 'Edam – ser półtwardy',
+    id: 116,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Edam – ser półtwardy',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Woda do płukania ziarna; solanka 18–20%.',
     notes: 'Wariant domowy inspirowany technologią sera Edam. Płukanie ziarna obniża laktozę i łagodzi smak. Dawki kultur, CaCl₂ i podpuszczki dostosuj do producenta. Prasuj w sposób stopniowy, aby uzyskać zwartą masę bez zamknięcia nadmiernej ilości serwatki.',
@@ -1961,7 +2048,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 117, category: 'Sery maziowe', name: 'Raclette – ser do topienia',
+    id: 117,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery maziowe', name: 'Raclette – ser do topienia',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna z dodatkiem odpowiedniej kultury propionowej lub powierzchniowej zależnie od stylu; solanka 18–20%.',
     notes: 'Raclette występuje w kilku stylach. Ta wersja jest bazą sera półtwardego przeznaczonego do topienia z pielęgnowaną skórką. Maziowa pielęgnacja nie jest obowiązkowa dla wszystkich odmian; stosuj kulturę powierzchniową i solankę do skórki wyłącznie według sprawdzonego planu. Unikaj niekontrolowanego rozwoju mikroflory.',
@@ -1975,7 +2066,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 118, category: 'Sery twarde', name: 'Cheddar – ser prasowany i cheddaryzowany',
+    id: 118,
+    "phTarget": "Zakres referencyjny pH 5,35–5,40; dotyczy wyłącznie etapu: Koniec cheddaryzacji, przed mieleniem.",
+    "phTargetStage": "Koniec cheddaryzacji, przed mieleniem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Pasteurized Cheese Making SOP; Academy of Cheese Cheddar guide.", category: 'Sery twarde', name: 'Cheddar – ser prasowany i cheddaryzowany',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Sól niejodowana do solenia ziarna; kultura mezofilna.',
     notes: 'Wariant domowy technologii cheddarowania. Najważniejsza jest kontrola zakwaszenia, odciekania, krojenia/układania płatów skrzepu (cheddaryzacja) i solenia. Czas i pH są ważniejsze niż sam zegar; jeśli masz pH-metr, kontroluj pH serwatki i masy. Dawki kultur i podpuszczki według producenta.',
@@ -1990,7 +2085,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 119, category: 'Sery twarde', name: 'Grana – twardy ser długo dojrzewający',
+    id: 119,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Grana – twardy ser długo dojrzewający',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.10, saltPerL: 0,
     extra: 'Kultura termofilna; solanka 18–20%. Tradycyjne sery grana mają własne, ściśle określone wymagania surowcowe i technologiczne.',
     notes: 'To domowy ser w stylu grana, nie autentyczny Parmigiano Reggiano ani Grana Padano. Wymaga bardzo drobnego ziarna, wysokiego dogrzewania, mocnego prasowania i długiego dojrzewania. Nie używaj nazwy chronionej jako nazwy produktu. Dawki kultur i podpuszczki według producenta.',
@@ -2005,7 +2104,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 120, category: 'Sery twarde', name: 'Emmental – ser z oczkami',
+    id: 120,
+    "phTarget": "Zakres referencyjny pH 6,4–6,5; dotyczy wyłącznie etapu: Odlewanie serwatki.",
+    "phTargetStage": "Odlewanie serwatki",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Review: Cheese matrix and cheesemaking processes — Emmental whey-drain pH.", category: 'Sery twarde', name: 'Emmental – ser z oczkami',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura termofilna oraz kultura propionowa do oczek; solanka 18–20%.',
     notes: 'Domowy wariant sera typu Emmental. Oczka powstają dzięki kulturze propionowej i kontrolowanemu etapowi dojrzewania cieplejszego, po czym ser trafia do chłodniejszego dojrzewania. Nie gwarantuje to regularnych oczek – znaczenie mają pH, temperatura, wilgotność i jakość mleka. Użyj kultur przeznaczonych do serów szwajcarskich.',
@@ -2022,7 +2125,11 @@ var DEFAULT_RECIPES = [
   }
   ,
   {
-    id: 121, category: 'Sery miękkie', name: 'Gervais – francuski świeży serek śmietankowy',
+    id: 121,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.", category: 'Sery miękkie', name: 'Gervais – francuski świeży serek śmietankowy',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0, saltPerL: 0,
     extra: 'Mieszanka 4 l mleka pełnego i 2 l śmietanki 30–36%; sól 8–12 g/kg gotowego sera.',
     notes: 'Domowy wariant inspirowany francuskim Gervais: delikatny, bogaty w tłuszcz, świeży serek. Użyj kultur mezofilnych i mleka pasteryzowanego, nie UHT. Dawkę kultury i podpuszczki dostosuj do preparatu. Skrzepu nie rozdrabniaj; odsączaj powoli w chłodzie. Produkt świeży – przechowuj w lodówce.',
@@ -2036,7 +2143,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 122, category: 'Sery miękkie', name: 'Bondon – francuski ser normandzki',
+    id: 122,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.", category: 'Sery miękkie', name: 'Bondon – francuski ser normandzki',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna do skrzepu miękkiego; chlorek wapnia tylko przy mleku pasteryzowanym, według etykiety; sól do powierzchni.',
     notes: 'Domowa receptura typu Bondon z Normandii. Ser ma miękki, wilgotny środek i jest formowany z delikatnego skrzepu. Nie krój skrzepu w drobną kostkę. Dawki kultur, CaCl₂ i podpuszczki zależą od koncentracji preparatów. Odsączanie i ewentualne lekkie prasowanie prowadź ostrożnie, aby nie wysuszyć sera. Wariant świeży lub krótko dojrzewający wymaga chłodniczego przechowywania.',
@@ -2050,7 +2161,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 123, category: 'Sery miękkie', name: 'Chhena (Chenna) – indyjski świeży ser',
+    id: 123,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.", category: 'Sery miękkie', name: 'Chhena (Chenna) – indyjski świeży ser',
     baseVol: 6, cultPerL: 0, rennetPerL: 0, caPerL: 0, saltPerL: 0,
     extra: 'Ocet 5–6% lub sok z cytryny rozcieńczony wodą; ilość kwasu zależy od mleka.',
     notes: 'Ser kwasowo-termiczny z Indii, podobny do miękkiego paneer, ale zwykle delikatniejszy i bardziej wilgotny. Bez kultur i podpuszczki. Nie prasuj mocno: do deserów i słodyczy masa powinna pozostać miękka. Kwas dodawaj stopniowo do gorącego mleka, a po koagulacji można delikatnie przepłukać skrzep chłodną wodą, aby złagodzić kwasowość.',
@@ -2063,7 +2178,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 124, category: 'Sery miękkie', name: 'Queso Fresco – świeży ser meksykański',
+    id: 124,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery miękkie', name: 'Queso Fresco – świeży ser meksykański',
     baseVol: 6, cultPerL: 0.05, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna opcjonalnie; podpuszczka według mocy preparatu; sól niejodowana do skrzepu.',
     notes: 'Wariant podpuszczkowy Queso Fresco, odmienny od kwasowego Queso Blanco już obecnego w bazie. Daje biały, świeży, lekko kruchy ser. Użyj mleka pasteryzowanego, nie UHT. Przy mleku surowym pomiń CaCl₂. Kontroluj zakwaszenie i nie przesuszaj ziarna; przechowuj w lodówce.',
@@ -2078,7 +2197,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 125, category: 'Sery miękkie', name: 'Wiejski serek drobnoziarnisty (cottage cheese)',
+    id: 125,
+    "phTarget": "Zakres referencyjny pH 4,6–4,8; dotyczy wyłącznie etapu: Fermentacja, przed krojeniem.",
+    "phTargetStage": "Fermentacja, przed krojeniem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Applied Dairy Microbiology; Tetra Pak Dairy Processing Handbook.", category: 'Sery miękkie', name: 'Wiejski serek drobnoziarnisty (cottage cheese)',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.2, caPerL: 0, saltPerL: 0,
     extra: 'Kultura mezofilna do cottage cheese; śmietanka do zaprawy po odsączeniu; sól do smaku.',
     notes: 'Wariant cottage cheese z małym ziarnem. Koagulacja kulturowa z niewielkim dodatkiem podpuszczki jest opcjonalna; dawki kultur dostosuj do producenta. Drobne cięcie i łagodne dogrzewanie tworzą małe, sprężyste ziarno. Po odsączeniu można przepłukać chłodną wodą i połączyć z lekko osoloną śmietanką. Produkt świeży – przechowywać w lodówce.',
@@ -2092,7 +2215,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 126, category: 'Sery miękkie', name: 'Wiejski serek wielkoziarnisty (large-curd cottage cheese)',
+    id: 126,
+    "phTarget": "Zakres referencyjny pH 4,6–4,8; dotyczy wyłącznie etapu: Fermentacja, przed krojeniem.",
+    "phTargetStage": "Fermentacja, przed krojeniem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Applied Dairy Microbiology; Tetra Pak Dairy Processing Handbook.", category: 'Sery miękkie', name: 'Wiejski serek wielkoziarnisty (large-curd cottage cheese)',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 0.2, caPerL: 0, saltPerL: 0,
     extra: 'Kultura mezofilna; niewielka dawka podpuszczki opcjonalnie; śmietanka do zaprawy.',
     notes: 'Wariant cottage cheese z dużym ziarnem. W porównaniu z wersją drobnoziarnistą skrzep kroi się w większą kostkę (około 2 cm), a dogrzewanie prowadzi łagodniej, aby zachować wilgotne, miękkie ziarno. Po odsączeniu i płukaniu można dodać śmietankę. Produkt świeży, wymagający chłodniczego przechowywania.',
@@ -2106,7 +2233,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 127, category: 'Sery twarde', name: 'Derby – angielski ser półtwardy',
+    id: 127,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category: 'Sery twarde', name: 'Derby – angielski ser półtwardy',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna; sól niejodowana do ziarna; opcjonalnie szałwia do wariantu Sage Derby.',
     notes: 'Domowy wariant tradycyjnego Derby z Derbyshire. Jest łagodniejszy, bardziej wilgotny i dojrzewa krócej niż Cheddar. Proces przypomina cheddarowanie, ale bez intensywnego długiego cheddaryzowania; ziarno pozostaje wilgotniejsze. Dawkowanie kultur, CaCl₂ i podpuszczki dostosuj do etykiet. Orientacyjne dojrzewanie 2–3 miesiące w 10–12°C i wysokiej, kontrolowanej wilgotności.',
@@ -2122,7 +2253,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 128, category: 'Sery twarde', name: 'Red Leicester – angielski ser z annatto',
+    id: 128,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category: 'Sery twarde', name: 'Red Leicester – angielski ser z annatto',
     baseVol: 6, cultPerL: 0.10, rennetPerL: 1.5, caPerL: 0.15, saltPerL: 0,
     extra: 'Annatto/barwnik z nasion achiote według koncentracji producenta; kultura mezofilna; sól niejodowana.',
     notes: 'Domowy wariant Red Leicester. Technologia zbliżona do Cheddara: krojenie, dogrzewanie, cheddaryzacja, mielenie, solenie i prasowanie. Annatto nadaje pomarańczowo-czerwoną barwę; dawkę dobierz do koncentracji preparatu, nie traktuj kropli/l jako uniwersalnej normy. Dojrzewanie zwykle 3–6 miesięcy w 10–12°C; obracaj i kontroluj skórkę.',
@@ -2139,7 +2274,11 @@ var DEFAULT_RECIPES = [
   }
 ,
   {
-    id: 129, category: 'Sery włoskie', name: 'Fior di Latte – świeża mozzarella z mleka krowiego',
+    id: 129,
+    "phTarget": "Zakres referencyjny pH 5,2–5,3; dotyczy wyłącznie etapu: Przed rozciąganiem.",
+    "phTargetStage": "Przed rozciąganiem",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Mozzarella Cheese Stretching: A Minireview (2021).", category: 'Sery włoskie', name: 'Fior di Latte – świeża mozzarella z mleka krowiego',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Solanka 8–10%; kultura termofilna do pasta filata; CaCl₂ tylko do mleka pasteryzowanego, według etykiety.',
     notes: 'Domowy wariant Fior di Latte. To świeży ser pasta filata; nie jest to chroniona Mozzarella di Bufala Campana DOP. Kluczowy jest pomiar pH skrzepu: rozciąganie zwykle rozpoczyna się w zakresie około 5,2–5,3. Nie kieruj się samym czasem. Mleko UHT się nie nadaje. Dawkę kultury, podpuszczki i CaCl₂ dopasuj do preparatu.',
@@ -2154,7 +2293,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 130, category: 'Sery włoskie', name: 'Scamorza – ser pasta filata krótko dojrzewający',
+    id: 130,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.", category: 'Sery włoskie', name: 'Scamorza – ser pasta filata krótko dojrzewający',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Solanka 18–20%; opcjonalnie naturalne wędzenie po osuszeniu. Kultura termofilna.',
     notes: 'Domowy wariant Scamorzy, czyli sera z rodziny pasta filata o mniejszej wilgotności niż świeża mozzarella. Zakwaszenie skrzepu i próba rozciągania są ważniejsze niż czas. Dojrzewaj w kontrolowanych warunkach; wędzenie wykonuj dopiero po osuszeniu powierzchni.',
@@ -2169,7 +2312,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 131, category: 'Sery włoskie', name: 'Provolone – dojrzewający ser pasta filata',
+    id: 131,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.", category: 'Sery włoskie', name: 'Provolone – dojrzewający ser pasta filata',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Solanka 18–20%; opcjonalnie lipaza według zaleceń producenta; kultura termofilna.',
     notes: 'Domowy wariant Provolone. Ser rozciągany i dojrzewający. Wersja łagodna dojrzewa krócej, pikantna dłużej; aromat zależy m.in. od mleka, kultury i ewentualnej lipazy. Kontroluj pH skrzepu przed rozciąganiem. Nie używaj mleka UHT.',
@@ -2184,7 +2331,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 132, category: 'Sery włoskie', name: 'Caciocavallo – włoski ser w kształcie gruszki',
+    id: 132,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.", category: 'Sery włoskie', name: 'Caciocavallo – włoski ser w kształcie gruszki',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Solanka 18–20%; kultura mezofilna lub mieszana odpowiednia do pasta filata.',
     notes: 'Domowy wariant Caciocavallo. To ser pasta filata formowany w gruszkę i dojrzewający w parach, zawieszony za szyjkę. Właściwe zakwaszenie skrzepu potwierdź pH i próbą rozciągania. Nie jest to produkt DOP.',
@@ -2199,7 +2350,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 133, category: 'Sery włoskie', name: 'Burrata – mozzarella z kremowym wnętrzem',
+    id: 133,
+    "phTarget": "Zakres referencyjny pH 5,2–5,3; dotyczy wyłącznie etapu: Przed rozciąganiem skrzepu.",
+    "phTargetStage": "Przed rozciąganiem skrzepu",
+    "phTargetStatus": "reference-range",
+    "phTargetSource": "Mozzarella Cheese Stretching: A Minireview (2021); proces pasta-filata.", category: 'Sery włoskie', name: 'Burrata – mozzarella z kremowym wnętrzem',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Nadzienie: śmietanka pasteryzowana 30–36% i paski mozzarelli (stracciatella); solanka do schłodzenia.',
     notes: 'Burrata składa się z cienkiej osłonki z mozzarelli i kremowego nadzienia stracciatella (włókna mozzarelli ze śmietanką). Receptura wymaga wcześniejszego przygotowania skrzepu pasta filata. Produkt bardzo łatwo psujący się: utrzymuj higienę, użyj pasteryzowanej śmietanki i przechowuj w 0–4°C; spożyj najlepiej w ciągu 1–2 dni.',
@@ -2212,7 +2367,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 134, category: 'Sery twarde', name: 'Parmigiano-style – twardy ser typu parmezan',
+    id: 134,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Parmigiano-style – twardy ser typu parmezan',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Solanka nasycona; mleko krowie częściowo odtłuszczone; kultura termofilna. Drobne ziarno skrzepu.',
     notes: 'Domowy ser inspirowany technologią serów typu grana, nie Parmigiano Reggiano DOP. Oryginalny Parmigiano Reggiano ma określone pochodzenie, surowe mleko i minimum 12 miesięcy dojrzewania. Wariant domowy wykonuj z mleka odpowiedniego do serowarstwa; temperatury i pH kontroluj miernikiem. Dla twardej, kruchej struktury ważne są drobne ziarno, długie dogrzewanie i dobre odprowadzenie serwatki.',
@@ -2228,7 +2387,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 135, category: 'Sery twarde', name: 'Pecorino Romano-style – twardy ser owczy',
+    id: 135,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Pecorino Romano-style – twardy ser owczy',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0, saltPerL: 0,
     extra: 'Mleko owcze; kultura termofilna; podpuszczka zwierzęca lub mikrobiologiczna według preferencji; solanka.',
     notes: 'Domowy wariant inspirowany Pecorino Romano. Oryginalny ser DOP powstaje wyłącznie z mleka owczego z określonego obszaru i według ścisłej specyfikacji. W domu użyj świeżego, higienicznego mleka owczego. Ser jest twardy i wyrazisty; wersja do tarcia wymaga dłuższego dojrzewania. Dawki kultur i podpuszczki dostosuj do koncentracji preparatu.',
@@ -2244,7 +2407,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 136, category: 'Sery twarde', name: 'Asiago d’Allevo – dojrzewający ser alpejski',
+    id: 136,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Asiago d’Allevo – dojrzewający ser alpejski',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.2, saltPerL: 0,
     extra: 'Mleko krowie; kultura termofilna lub mieszana; solanka nasycona. Wariant d’Allevo, nie świeże Asiago Pressato.',
     notes: 'Domowy wariant Asiago d’Allevo. W odróżnieniu od świeżego Asiago Pressato jest przeznaczony do dłuższego dojrzewania. Dla wersji bardziej kruchej zastosuj drobniejsze ziarno i dokładniejsze osuszenie. Nazwa DOP jest zastrzeżona dla sera spełniającego wymagania pochodzenia i specyfikacji.',
@@ -2260,7 +2427,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 137, category: 'Sery twarde', name: 'Gruyère-style – szwajcarski ser alpejski',
+    id: 137,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Gruyère-style – szwajcarski ser alpejski',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura termofilna lub mieszana oraz niewielki dodatek kultury propionowej tylko dla wariantu z drobnymi oczkami; solanka nasycona.',
     notes: 'Domowy wariant inspirowany Gruyère, nie ser AOP. Receptura wymaga bardzo drobnego ziarna i dogrzewania do około 45–46°C. Dawkę kultur i podpuszczki dobierz do konkretnego preparatu; ilości w kalkulatorze są orientacyjne. Po solance prowadź wilgotne dojrzewanie i pielęgnację skórki lekką solanką. Klasyczny profil dojrzewa długo, około 8–14 miesięcy.',
@@ -2275,7 +2446,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 138, category: 'Sery twarde', name: 'Manchego-style – hiszpański ser owczy',
+    id: 138,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Manchego-style – hiszpański ser owczy',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3, caPerL: 0, saltPerL: 0,
     extra: 'Mleko owcze; kultura mezofilna/termofilna dobrana do stylu; solanka lub sól sucha.',
     notes: 'Domowy ser w stylu Manchego, nie Queso Manchego DOP. Autentyczne Queso Manchego wymaga mleka owiec rasy Manchega i produkcji w określonym regionie. Dla tej wersji stosuj świeże, higieniczne mleko owcze. Dawki kultur i podpuszczki według etykiety. Sól licz od masy sera/skrzepu albo czasu solankowania, nie od litrów mleka.',
@@ -2290,7 +2465,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 139, category: 'Sery twarde', name: 'Cantal-style – francuski ser prasowany',
+    id: 139,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Cantal-style – francuski ser prasowany',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 2.3, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura mezofilna; sól niejodowana 1,8–2,5% masy rozdrobnionego skrzepu.',
     notes: 'Domowy wariant Cantal, nie Cantal AOP. Charakterystyczne jest wstępne odciskanie i dojrzewanie masy skrzepu, jej ponowne rozdrobnienie, solenie w masie i prasowanie. Nie przeliczaj soli na litry mleka: zważ skrzep po rozdrobnieniu i zastosuj 1,8–2,5% jego masy. Dawkę kultury i podpuszczki dostosuj do preparatu.',
@@ -2306,7 +2485,11 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 140, category: 'Sery twarde', name: 'Appenzeller-style – szwajcarski ser z pielęgnowaną skórką',
+    id: 140,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Appenzeller-style – szwajcarski ser z pielęgnowaną skórką',
     baseVol: 10, cultPerL: 0.08, rennetPerL: 3.3, caPerL: 0.15, saltPerL: 0,
     extra: 'Kultura termofilna lub mieszana; solanka do solenia i późniejszej pielęgnacji skórki. Mieszanka do mycia skórki według bezpiecznej, sprawdzonej receptury.',
     notes: 'Domowy wariant Appenzeller-style, nie Appenzeller® pochodzący z chronionego regionu. Oryginalny ser jest regularnie nacierany specjalną solanką ziołową; jej oryginalna receptura jest chroniona tajemnicą. Nie stosuj przypadkowych mieszanek ziół ani alkoholu. Przygotuj czystą solankę pielęgnacyjną o znanym składzie, przechowuj ją chłodno i higienicznie. Dawki kultur i podpuszczki według etykiety.',
@@ -2322,7 +2505,11 @@ var DEFAULT_RECIPES = [
   }
 
   ,
-  { id:141, category:'Sery twarde', name:'Halloumi – cypryjski ser do grillowania (wariant domowy)', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:141,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category:'Sery twarde', name:'Halloumi – cypryjski ser do grillowania (wariant domowy)', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna opcjonalnie do mleka pasteryzowanego; sól do powierzchni, suszona mięta; zachowaj czystą serwatkę do gotowania skrzepu.',
     notes:'Domowy wariant z mleka krowiego inspirowany Halloumi, nie produkt certyfikowany. Po koagulacji i dogrzaniu skrzepu odciśnij go, pokrój w plastry i gotuj w serwatce powyżej 90°C przez co najmniej 30 minut, aż kawałki wypłyną i będą sprężyste. Posól, dodaj miętę, złóż i szybko schłodź. Przechowuj w chłodzie w odpowiedniej solance/serwatce. Nie używaj mleka UHT. Dawkę kultury i podpuszczki dostosuj do preparatu.',
     stages:[
@@ -2333,7 +2520,11 @@ var DEFAULT_RECIPES = [
       {title:'Gotowanie w serwatce',min:35,temp:92,ink:92,instruction:'Pokrój masę na plastry. W serwatce powyżej 90°C gotuj co najmniej 30 minut; wyjmij, gdy kawałki wypłyną i będą sprężyste. Uważaj na gorącą serwatkę.'},
       {title:'Solenie, mięta i chłodzenie',min:30,temp:20,ink:20,instruction:'Posól powierzchnię, dodaj miętę, złóż plastry. Szybko schłodź i przechowuj w lodówce.'}
     ]},
-  { id:142, category:'Sery miękkie', name:'Sirene – bułgarski biały ser solankowy (wariant domowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:142,
+    "phTarget": "Mierz pH skrzepu po odcieku i przed solanką. Nie przenoś zakresu fety na inne sery solankowe bez weryfikacji receptury.",
+    "phTargetStage": "Koniec odcieku, bezpośrednio przed solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: feta pH before brining; brak odmianowego zakresu dla tej receptury.", category:'Sery miękkie', name:'Sirene – bułgarski biały ser solankowy (wariant domowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna lub mieszana; solanka 8–12% (80–120 g soli na 1 l wody), opcjonalnie CaCl₂ do solanki według etykiety.',
     notes:'Domowy wariant Sirene z mleka krowiego. Tradycyjny profil opiera się na fermentacji i dojrzewaniu w solance. Używaj mleka pasteryzowanego lub prawidłowo pasteryzowanego, nigdy UHT. Odsączanie i dojrzewanie prowadź higienicznie i chłodniczo. To nie jest certyfikowane Sirene PDO.',
     stages:[
@@ -2345,7 +2536,11 @@ var DEFAULT_RECIPES = [
       {title:'Solankowanie',min:1440,temp:6,ink:6,instruction:'Pokrój blok i zalej całkowicie schłodzoną solanką 8–12%. Utrzymuj ser zanurzony.'},
       {title:'Dojrzewanie w solance',min:20160,temp:6,ink:6,instruction:'Dojrzewaj w lodówce około 2–4 tygodni, kontrolując zapach, wygląd solanki i strukturę.'}
     ]},
-  { id:143, category:'Sery twarde', name:'Lancashire – angielski ser kruchy (wariant jednodniowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:143,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category:'Sery twarde', name:'Lancashire – angielski ser kruchy (wariant jednodniowy)', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna; sól niejodowana około 2% masy odsączonego skrzepu – zważ skrzep przed soleniem.',
     notes:'Uproszczony, jednodniowy wariant kremowego Lancashire. Tradycyjny farmhouse Lancashire łączy skrzep z różnych dni, więc ta metoda nie odtwarza w pełni oryginalnego procesu. Sól licz jako procent masy skrzepu, nie na litr mleka. Dojrzewaj 4–12 tygodni dla łagodniejszego profilu lub dłużej dla ostrzejszego.',
     stages:[
@@ -2358,7 +2553,11 @@ var DEFAULT_RECIPES = [
       {title:'Formowanie i prasowanie',min:1620,temp:20,ink:20,instruction:'Wypełnij formę i prasuj stopniowo, obracając; łącznie około 24–27 godzin, zależnie od odpływu serwatki.'},
       {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Osusz i dojrzewaj w 10–13°C i 85–90% RH przez 1–3 miesiące lub dłużej. Regularnie obracaj.'}
     ]},
-  { id:144, category:'Sery twarde', name:'Cheshire – angielski ser kruchy i lekko kwaskowy', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:144,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category:'Sery twarde', name:'Cheshire – angielski ser kruchy i lekko kwaskowy', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna; annatto opcjonalnie, według koncentracji producenta; sól około 2% masy odsączonego skrzepu.',
     notes:'Domowy wariant Cheshire. Ser kruchy, lekko kwaskowy i prasowany. Annatto jest opcjonalne. Sól licz po zważeniu skrzepu. Dojrzewanie orientacyjnie 2–6 miesięcy; kontroluj pH, wilgotność i skórkę.',
     stages:[
@@ -2371,7 +2570,11 @@ var DEFAULT_RECIPES = [
       {title:'Prasowanie',min:720,temp:20,ink:20,instruction:'Prasuj stopniowo około 12 godzin, obracając i zmieniając tkaninę.'},
       {title:'Dojrzewanie',min:129600,temp:12,ink:12,instruction:'Dojrzewaj w 10–13°C i 80–85% RH przez 2–6 miesięcy. Regularnie obracaj.'}
     ]},
-  { id:145, category:'Sery twarde', name:'Wensleydale – angielski ser kruchy i delikatny', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:145,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category:'Sery twarde', name:'Wensleydale – angielski ser kruchy i delikatny', baseVol:7.5, cultPerL:0.10, rennetPerL:3, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna; sól niejodowana około 1,5–2% masy skrzepu; opcjonalnie czysta szałwia spożywcza.',
     notes:'Domowy wariant Wensleydale na 7,5 l mleka, przeskalowany z receptury na 8 l. Wilgotny, delikatnie kruchy, lekko kwaskowy. CaCl₂ tylko jeśli wymaga tego rodzaj mleka i etykieta. Dojrzewaj 3 tygodnie do 3 miesięcy.',
     stages:[
@@ -2385,7 +2588,11 @@ var DEFAULT_RECIPES = [
       {title:'Osuszanie',min:2880,temp:15,ink:15,instruction:'Osusz na macie około 2 dni, obracając, aż powierzchnia będzie sucha.'},
       {title:'Dojrzewanie',min:43200,temp:13,ink:13,instruction:'Dojrzewaj w 13–15°C i 80–85% RH od 3 tygodni do 3 miesięcy. Regularnie obracaj.'}
     ]},
-  { id:146, category:'Sery twarde', name:'Caerphilly – walijski ser szybko dojrzewający', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
+  { id:146,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.", category:'Sery twarde', name:'Caerphilly – walijski ser szybko dojrzewający', baseVol:7.5, cultPerL:0.10, rennetPerL:3.5, caPerL:0.15, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura mezofilna lub mieszana; sól około 2% masy skrzepu; solanka 18–20%.',
     notes:'Domowy wariant Caerphilly na 7,5 l mleka. Ser wilgotny, lekko kwaskowy, szybko dojrzewający. Użyj mleka pasteryzowanego lub prawidłowo pasteryzowanego surowego. Kontroluj pH; orientacyjny punkt po prasowaniu to 5,3–5,4. Dojrzewanie 4–8 tygodni w wysokiej wilgotności.',
     stages:[
@@ -2398,7 +2605,11 @@ var DEFAULT_RECIPES = [
       {title:'Solankowanie i osuszanie',min:120,temp:12,ink:12,instruction:'Użyj schłodzonej solanki 18–20%; czas dobierz do masy i grubości kręgu. Następnie osusz.'},
       {title:'Dojrzewanie',min:57600,temp:11,ink:11,instruction:'Dojrzewaj w 10–12°C i 90–95% RH przez 4–8 tygodni. Obracaj i kontroluj naturalną skórkę.'}
     ]},
-  { id:147, category:'Sery twarde', name:'Kasseri-style – grecki ser pasta filata (wariant krowi)', baseVol:7.5, cultPerL:0.08, rennetPerL:3, caPerL:0.10, saltPerL:0, qualityStatus:'requires-trial',
+  { id:147,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.", category:'Sery twarde', name:'Kasseri-style – grecki ser pasta filata (wariant krowi)', baseVol:7.5, cultPerL:0.08, rennetPerL:3, caPerL:0.10, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Kultura termofilna do pasta filata; solanka do końcowego solenia. Tradycyjny Kasseri powstaje głównie z mleka owczego lub mieszanki z udziałem koziego/krowiego.',
     notes:'Domowy wariant Kasseri-style na 7,5 l mleka krowiego, nie Kasseri PDO. Oryginał jest zwykle z mleka owczego lub mieszanki. Skrzep musi zakwasić się do pH umożliwiającego rozciąganie; sprawdź próbę w gorącej wodzie. Nie rozciągaj wyłącznie na podstawie zegara. Nie koryguj pH sodą ani kwasem na oko.',
     stages:[
@@ -2412,7 +2623,11 @@ var DEFAULT_RECIPES = [
       {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Dojrzewaj w 10–12°C i 80–85% RH przez 2–4 miesiące lub dłużej, regularnie obracając.'}
     ]}
   ,
-  { id:148, category:'Sery twarde', name:'Colby – amerykański ser półtwardy', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+  { id:148,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category:'Sery twarde', name:'Colby – amerykański ser półtwardy', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Barwnik annatto opcjonalnie, wyłącznie według stężenia i instrukcji producenta. Sól do skrzepu po odsączeniu: orientacyjnie 1,5–1,8% masy skrzepu.',
     notes:'Domowa receptura Colby na 7,5 l mleka. Użyj mleka pasteryzowanego, nie UHT. Charakterystyczne płukanie ziarna chłodną wodą ogranicza laktozę i łagodzi zakwaszenie. Dawki kultur i podpuszczki są orientacyjne — preparaty różnią się aktywnością. Kontroluj pH; docelowo po prasowaniu około 5,2–5,4. Młody ser dojrzewa zwykle 1–3 miesiące.',
     stages:[
@@ -2426,7 +2641,11 @@ var DEFAULT_RECIPES = [
       {title:'Formowanie i prasowanie',min:720,temp:20,ink:20,instruction:'Przełóż do formy wyłożonej tkaniną. Prasuj stopniowo przez około 8–12 godzin, obracając i kontrolując odpływ serwatki.'},
       {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz powierzchnię 1–2 dni. Dojrzewaj w 10–12°C i 85–90% RH przez 4–12 tygodni; obracaj regularnie. Kontroluj pH i stan skórki.'}
     ]},
-  { id:149, category:'Sery twarde', name:'Havarti – duński ser maślany', baseVol:7.5, cultPerL:0.08, rennetPerL:3.0, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+  { id:149,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category:'Sery twarde', name:'Havarti – duński ser maślany', baseVol:7.5, cultPerL:0.08, rennetPerL:3.0, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Opcjonalnie koperek lub inne suszone zioła przeznaczone do żywności. Solanka nasycona do końcowego solenia; czas dobierz do wielkości kręgu.',
     notes:'Domowa receptura Havarti na 7,5 l mleka. Mleko pasteryzowane, nie UHT. Ser jest wilgotny i elastyczny; kontrola zakwaszenia jest ważniejsza niż sztywne czasy. Po prasowaniu tradycyjny wariant może być moczony w chłodnej wodzie, ale ten etap pomiń, jeśli pH nie jest mierzone. Cel orientacyjny przed solanką: pH około 5,2–5,4. Dojrzewanie 5–10 tygodni dla młodego sera lub dłużej dla mocniejszego smaku.',
     stages:[
@@ -2440,7 +2659,11 @@ var DEFAULT_RECIPES = [
       {title:'Kontrola pH i solankowanie',min:360,temp:12,ink:12,instruction:'Sprawdź pH sera; cel orientacyjny 5,2–5,4. Solankuj w schłodzonej solance nasyconej, czas dobierz do masy i grubości kręgu.'},
       {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz 1–2 dni. Dojrzewaj w 10–12°C i 85–90% RH przez 5–10 tygodni, obracając codziennie w pierwszym tygodniu.'}
     ]},
-  { id:150, category:'Sery twarde', name:'Monterey Jack – łagodny ser amerykański', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+  { id:150,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category:'Sery twarde', name:'Monterey Jack – łagodny ser amerykański', baseVol:7.5, cultPerL:0.08, rennetPerL:3.5, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Sól do skrzepu po odsączeniu: orientacyjnie 1,5–1,8% masy skrzepu. Wariant Pepper Jack: dodaj wyłącznie czyste, przygotowane papryczki do żywności.',
     notes:'Domowa receptura Monterey Jack na 7,5 l mleka. Mleko pasteryzowane, nie UHT. Ser półtwardy, kremowy i dobrze topiący się. Płukanie ziarna ogranicza laktozę. Kontroluj pH końcowe około 5,2–5,4. Młody wariant dojrzewa około 3–6 tygodni; dłuższe dojrzewanie daje bardziej wyrazisty smak. Dawki kultur i podpuszczki dopasuj do etykiety preparatu.',
     stages:[
@@ -2453,7 +2676,11 @@ var DEFAULT_RECIPES = [
       {title:'Formowanie i prasowanie',min:360,temp:20,ink:20,instruction:'Przełóż do formy. Prasuj stopniowo przez 4–6 godzin, obracając kilka razy i zwiększając nacisk.'},
       {title:'Osuszanie i dojrzewanie',min:43200,temp:12,ink:12,instruction:'Osusz 1–2 dni, następnie dojrzewaj w 10–12°C i 85–90% RH przez 3–6 tygodni. Obracaj codziennie.'}
     ]},
-  { id:151, category:'Sery pleśniowe', name:'Blue Cheese – domowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+  { id:151,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.", category:'Sery pleśniowe', name:'Blue Cheese – domowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Penicillium roqueforti: dawkuj wyłącznie według etykiety producenta; nie przeliczaj łyżeczek między różnymi preparatami. Sól do suchego solenia około 2–2,5% masy sera.',
     notes:'Receptura próbna na 7,5 l mleka pasteryzowanego, nie UHT. Niezbędna jest kultura Penicillium roqueforti przeznaczona do serów oraz czysta, kontrolowana dojrzewalnia. Nie używaj przypadkowej pleśni z pieczywa ani innych produktów. Skrzep nakładaj luźno, bez mocnego prasowania, aby pozostawić przestrzeń dla rozwoju żyłek. Po wstępnym osuszeniu nakłuwaj wyłącznie czystym, zdezynfekowanym narzędziem. Utrzymuj oddzielne, higieniczne warunki dojrzewania; przy nietypowym zapachu, barwie lub śluzie partię odrzuć. Dojrzewanie orientacyjnie 6–10 tygodni.',
     stages:[
@@ -2466,7 +2693,11 @@ var DEFAULT_RECIPES = [
       {title:'Nakłuwanie',min:10080,temp:10,ink:10,instruction:'Po wstępnym osuszeniu nakłuj ser czystym, zdezynfekowanym stalowym szpikulcem, tworząc kanały powietrzne. Nie nakłuwaj, jeśli powierzchnia jest mokra lub zanieczyszczona.'},
       {title:'Dojrzewanie z niebieską pleśnią',min:86400,temp:10,ink:10,instruction:'Dojrzewaj w 8–10°C i 90–95% RH przez około 6–10 tygodni. Zapewnij delikatną wymianę powietrza, obracaj i kontroluj rozwój wyłącznie właściwej niebiesko-zielonej pleśni.'}
     ]},
-  { id:152, category:'Sery pleśniowe', name:'Gorgonzola Dolce-style – kremowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
+  { id:152,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.", category:'Sery pleśniowe', name:'Gorgonzola Dolce-style – kremowy ser z niebieską pleśnią', baseVol:7.5, cultPerL:0.08, rennetPerL:2.8, caPerL:0.12, saltPerL:0, qualityStatus:'requires-trial',
     extra:'Penicillium roqueforti: dawkuj zgodnie z etykietą. Sól do suchego solenia około 2% masy sera. Wariant domowy nie jest Gorgonzola PDO.',
     notes:'Domowy wariant inspirowany młodą, kremową Gorgonzolą Dolce, na 7,5 l mleka krowiego pasteryzowanego. Nie jest serem chronionym PDO. W porównaniu z wytrawnym serem blue utrzymuj wilgotniejszy skrzep, delikatne obchodzenie się z ziarnem i krótsze dojrzewanie. Wymaga kultury P. roqueforti, czystej formy z odpływem i osobnej higienicznej dojrzewalni. Dawki kultur i podpuszczki dopasuj do etykiety. Kontroluj pH, wilgotność i zapach; nie spożywaj partii z niepożądaną pleśnią lub oznakami zepsucia.',
     stages:[
@@ -2483,9 +2714,13 @@ var DEFAULT_RECIPES = [
 
   ,
   {
-    id: 153, category: 'Sery maziowe', name: 'Tilsit – ser półtwardy z mytą skórką',
+    id: 153,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.", category: 'Sery maziowe', name: 'Tilsit – ser półtwardy z mytą skórką',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'pH po fermentacji około 5,2–5,4; kontroluj także przed soleniem',
+    qualityStatus: 'requires-trial', 
     extra: 'Mieszanka kultury mezofilnej i termofilnej; Brevibacterium linens do skórki. Solanka nasycona. Opcjonalnie zioła.',
     notes: 'Receptura domowa typu Tilsit, opracowana na 7,5 l na podstawie tradycyjnego schematu powolnego zakwaszania i mytej skórki. Dawki kultur dobierz do koncentracji i instrukcji producenta – 0,1 g/l jest wyłącznie wartością orientacyjną, nie uniwersalną. Przy mleku pasteryzowanym dodaj CaCl₂ zgodnie z etykietą preparatu. Po prasowaniu sol w solance; rozwijaj skórkę przez regularne przecieranie solanką z B. linens. Nie jest to receptura chroniona ani certyfikowana.',
     stages: [
@@ -2500,9 +2735,13 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 154, category: 'Sery maziowe', name: 'Port Salut / Saint-Paulin – łagodny ser z mytą skórką',
+    id: 154,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.", category: 'Sery maziowe', name: 'Port Salut / Saint-Paulin – łagodny ser z mytą skórką',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'pH około 5,2–5,4 po fermentacji; sprawdź przed solanką',
+    qualityStatus: 'requires-trial', 
     extra: 'Kultura mezofilna; B. linens do skórki; solanka nasycona z dodatkiem CaCl₂ według potrzeb.',
     notes: 'Domowa wersja typu Saint-Paulin na 7,5 l. Charakterystyczne jest łagodne zakwaszanie, płukanie ziarna i pielęgnacja skórki. Dawki kultur oraz podpuszczki dopasuj do preparatów i mleka. Utrzymanie ciepła podczas fermentacji po formowaniu jest ważne; nie traktuj samych czasów jako zamiennika pomiaru pH. Wariant domowy, nie oryginalny ser AOP.',
     stages: [
@@ -2517,9 +2756,13 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 155, category: 'Sery twarde', name: 'Morbier – ser z linią węgla roślinnego',
+    id: 155,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Morbier – ser z linią węgla roślinnego',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przy formowaniu i przed solanką; orientacyjnie 5,2–5,4',
+    qualityStatus: 'requires-trial', 
     extra: 'Kultura mezofilno-termofilna; drobny jadalny węgiel roślinny do utworzenia cienkiej linii; solanka.',
     notes: 'Domowy ser inspirowany Morbier. Uwaga: chronione oznaczenie AOP Morbier wymaga określonego regionu i surowego mleka; ta receptura jest jedynie serem w stylu Morbier, nie produktem AOP. Węgiel musi być spożywczy, przeznaczony do żywności – nie używaj popiołu z grilla ani drewna. Oryginalny Morbier ma tradycyjne parametry większego kręgu; mała partia 7,5 l będzie się zachowywać inaczej. Kontroluj pH, nie tylko czas.',
     stages: [
@@ -2535,9 +2778,13 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 156, category: 'Sery włoskie', name: 'Bel Paese – włoski ser łagodny',
+    id: 156,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery włoskie', name: 'Bel Paese – włoski ser łagodny',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'kontroluj zakwaszenie przed solanką; orientacyjnie pH 5,2–5,4',
+    qualityStatus: 'requires-trial', 
     extra: 'Kultura mezofilna z dodatkiem termofilnej; Geotrichum candidum do powierzchni; solanka.',
     notes: 'Domowa receptura typu Bel Paese. Oryginalny profil kultur może obejmować kilka szczepów w bardzo małych dawkach; dawkuj według instrukcji producenta, a nie przez mechaniczne przeliczanie łyżeczek. Wersja z mlekiem pasteryzowanym wymaga ewentualnego CaCl₂ według zaleceń preparatu. Mycie skórki i kontrola wilgotności wpływają na rezultat.',
     stages: [
@@ -2552,9 +2799,13 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 157, category: 'Sery twarde', name: 'Double Gloucester – angielski ser półtwardy',
+    id: 157,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery twarde', name: 'Double Gloucester – angielski ser półtwardy',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przed prasowaniem i soleniem; orientacyjnie 5,2–5,4',
+    qualityStatus: 'requires-trial', 
     extra: 'Kultura mezofilna; opcjonalnie naturalny barwnik annatto spożywczy, wyłącznie zgodnie z dawką producenta; solanka.',
     notes: 'Domowa receptura w stylu Double Gloucester, opracowana jako wariant półtwardy. Barwa tradycyjnie może być wzmacniana annatto, ale dodatek jest opcjonalny i musi być przeznaczony do żywności. Nie ma jednej uniwersalnej dawki kultur – stosuj zalecenia producenta. Wymaga próby i korekty czasu prasowania oraz dojrzewania dla konkretnej formy.',
     stages: [
@@ -2569,9 +2820,13 @@ var DEFAULT_RECIPES = [
     ]
   },
   {
-    id: 158, category: 'Sery włoskie', name: 'Fontina – ser półmiękki do topienia',
+    id: 158,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.", category: 'Sery włoskie', name: 'Fontina – ser półmiękki do topienia',
     baseVol: 7.5, cultPerL: 0.1, rennetPerL: 4, caPerL: 0.2, saltPerL: 0,
-    qualityStatus: 'requires-trial', phTarget: 'kontroluj pH przed solanką i podczas dojrzewania; orientacyjnie 5,2–5,4',
+    qualityStatus: 'requires-trial', 
     extra: 'Kultura mezofilna; opcjonalnie lipaza łagodna według etykiety; chlorek wapnia w razie potrzeby; solanka.',
     notes: 'Domowa Fontina-style na 7,5 l. Opracowanie bazuje na schemacie niskotemperaturowym: mezofilna kultura, opcjonalna łagodna lipaza i umiarkowane dogrzanie ziarna. Dawki lipazy, kultur i podpuszczki zawsze według producenta. Młodszy ser można spożywać wcześniej; dłuższe dojrzewanie daje wyraźniejszy smak. Nie jest to ser AOP Fontina.',
     stages: [
@@ -2586,7 +2841,11 @@ var DEFAULT_RECIPES = [
     ]
   }
 ,
- {id:159,category:'Sery twarde',name:'Asiago Pressato – włoski ser prasowany',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura termofilna do sera półgotowanego; dawka według producenta.',cultureNotes:'Źródła opisują kulturę termofilną, ale nie podają uniwersalnej dawki gramowej. Pole dawki aplikacji jest tylko wartością techniczną — stosuj kartę preparatu.',phTarget:'Kontroluj zakwaszenie i strukturę ziarna; receptura wymaga próby.',extra:'Chlorek wapnia tylko w razie potrzeby i według etykiety. Sól do solanki lub solenia suchego.',notes:'Domowy Asiago Pressato-style na 7,5 l. Kultura termofilna, koagulacja, dogrzewanie ziarna do około 46–48°C, prasowanie około 12 godzin, solenie i krótkie dojrzewanie. Nie jest to certyfikowana receptura PDO. Dawki kultur i podpuszczki dobierz do mocy preparatów.',source:'https://cheesemaking.com/products/asiago-cheese-recipe ; https://dopitalianfood.com/en/brands-dop-italian-food/cheeses-pdo-pgi/asiago-cheese-pdo.html',stages:[
+ {id:159,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery twarde',name:'Asiago Pressato – włoski ser prasowany',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura termofilna do sera półgotowanego; dawka według producenta.',cultureNotes:'Źródła opisują kulturę termofilną, ale nie podają uniwersalnej dawki gramowej. Pole dawki aplikacji jest tylko wartością techniczną — stosuj kartę preparatu.',extra:'Chlorek wapnia tylko w razie potrzeby i według etykiety. Sól do solanki lub solenia suchego.',notes:'Domowy Asiago Pressato-style na 7,5 l. Kultura termofilna, koagulacja, dogrzewanie ziarna do około 46–48°C, prasowanie około 12 godzin, solenie i krótkie dojrzewanie. Nie jest to certyfikowana receptura PDO. Dawki kultur i podpuszczki dobierz do mocy preparatów.',source:'https://cheesemaking.com/products/asiago-cheese-recipe ; https://dopitalianfood.com/en/brands-dop-italian-food/cheeses-pdo-pgi/asiago-cheese-pdo.html',stages:[
  {title:'Podgrzanie i zaszczepienie',min:40,temp:33,ink:35,instruction:'Podgrzej mleko do 32–34°C. Dodaj kulturę termofilną według dawki producenta.'},
  {title:'Koagulacja',min:40,temp:33,ink:35,instruction:'Dodaj podpuszczkę w dawce producenta dla 7,5 l. Czekaj do czystego przełomu.'},
  {title:'Krojenie skrzepu',min:15,temp:33,ink:35,instruction:'Pokrój na ziarno wielkości kukurydzy i delikatnie mieszaj.'},
@@ -2596,7 +2855,11 @@ var DEFAULT_RECIPES = [
  {title:'Prasowanie',min:720,temp:22,ink:22,instruction:'Prasuj stopniowo i obracaj. Około 12 godzin to punkt odniesienia; nacisk dostosuj do formy.'},
  {title:'Solenie',min:720,temp:12,ink:12,instruction:'Solankuj lub sól na sucho; czas dobierz do masy, grubości i stężenia solanki.'},
  {title:'Dojrzewanie',min:86400,temp:12,ink:12,instruction:'Dojrzewaj w 10–15°C, regularnie obracając. Czas zależy od wielkości krążka.'}]},
- {id:160,category:'Sery twarde',name:'Queso de Mahón – ser hiszpański',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna MA 4002 lub równoważna; źródłowa dawka po przeliczeniu około 0,19 łyżeczki na 7,5 l.',cultureNotes:'Przeliczenie z 3/8 łyżeczki na 4 galony mleka. Przy innym preparacie użyj dawki z jego karty.',phTarget:'Kontroluj zakwaszenie przy odsączaniu i przed soleniem.',extra:'Dla 7,5 l około 0,25 ml CaCl₂, jeśli mleko pasteryzowane, oraz około 1,5 ml podpuszczki single-strength według przeliczenia źródła. Papryka wędzona i oliwa do skórki.',notes:'Domowy Mahón-style, nie certyfikowany Mahón-Menorca PDO. Dawki przeskalowano z receptury dla 4 galonów; potwierdź moc preparatów. Tradycyjna skórka jest pielęgnowana oliwą, czasem z papryką.',source:'https://cheesemaking.com/collections/recipes/products/queso-de-mahon-recipe ; https://quesomahonmenorca.com/en/our-cheeses/',stages:[
+ {id:160,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery twarde',name:'Queso de Mahón – ser hiszpański',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna MA 4002 lub równoważna; źródłowa dawka po przeliczeniu około 0,19 łyżeczki na 7,5 l.',cultureNotes:'Przeliczenie z 3/8 łyżeczki na 4 galony mleka. Przy innym preparacie użyj dawki z jego karty.',extra:'Dla 7,5 l około 0,25 ml CaCl₂, jeśli mleko pasteryzowane, oraz około 1,5 ml podpuszczki single-strength według przeliczenia źródła. Papryka wędzona i oliwa do skórki.',notes:'Domowy Mahón-style, nie certyfikowany Mahón-Menorca PDO. Dawki przeskalowano z receptury dla 4 galonów; potwierdź moc preparatów. Tradycyjna skórka jest pielęgnowana oliwą, czasem z papryką.',source:'https://cheesemaking.com/collections/recipes/products/queso-de-mahon-recipe ; https://quesomahonmenorca.com/en/our-cheeses/',stages:[
  {title:'Podgrzanie mleka',min:20,temp:36,ink:38,instruction:'Podgrzej do około 36°C. Dodaj rozcieńczony chlorek wapnia, jeśli wymaga tego mleko.'},
  {title:'Dodanie kultury',min:60,temp:36,ink:38,instruction:'Dodaj MA 4002 według dawki producenta; źródłowe przeliczenie wynosi około 0,19 łyżeczki na 7,5 l.'},
  {title:'Koagulacja',min:45,temp:36,ink:38,instruction:'Dodaj podpuszczkę single-strength w dawce dla 7,5 l i czekaj do czystego przełomu.'},
@@ -2605,7 +2868,11 @@ var DEFAULT_RECIPES = [
  {title:'Prasowanie',min:240,temp:22,ink:22,instruction:'Prasuj z obracaniem do zwartej formy; obciążenie dostosuj do formy.'},
  {title:'Solankowanie',min:360,temp:12,ink:12,instruction:'Solankuj, czas dobierz do masy i stężenia solanki. Następnie osusz.'},
  {title:'Dojrzewanie i skórka',min:43200,temp:12,ink:12,instruction:'Dojrzewaj od kilku tygodni do kilku miesięcy, obracaj i pielęgnuj skórkę oliwą; opcjonalnie papryką.'}]},
- {id:161,category:'Włoskie zwarowe',name:'Caciocavallo – włoski ser pasta filata',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna do pasta filata; typ i dawka według instrukcji producenta.',cultureNotes:'Dawka zależy od preparatu. Nie ma jednej uniwersalnej dawki dla wszystkich kultur.',phTarget:'Filuj dopiero po uzyskaniu odpowiedniej kwasowości; wykonaj próbę rozciągliwości małej próbki.',extra:'Solanka; do filowania gorąca woda lub serwatka. Używaj rękawic odpornych na temperaturę.',notes:'Domowy Caciocavallo-style na 7,5 l. Kształt gruszki z przewiązaną szyjką. Czas zakwaszania jest zmienny — decyduje pH i próba rozciągania, nie sam zegar.',source:'https://cheesemaking.com/pages/caciocavallo-recipe-instructions ; https://cheesemaking.com/products/caciocavallo-recipe',stages:[
+ {id:161,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.",category:'Włoskie zwarowe',name:'Caciocavallo – włoski ser pasta filata',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna do pasta filata; typ i dawka według instrukcji producenta.',cultureNotes:'Dawka zależy od preparatu. Nie ma jednej uniwersalnej dawki dla wszystkich kultur.',extra:'Solanka; do filowania gorąca woda lub serwatka. Używaj rękawic odpornych na temperaturę.',notes:'Domowy Caciocavallo-style na 7,5 l. Kształt gruszki z przewiązaną szyjką. Czas zakwaszania jest zmienny — decyduje pH i próba rozciągania, nie sam zegar.',source:'https://cheesemaking.com/pages/caciocavallo-recipe-instructions ; https://cheesemaking.com/products/caciocavallo-recipe',stages:[
  {title:'Podgrzanie i zaszczepienie',min:30,temp:33,ink:35,instruction:'Podgrzej do około 33°C, dodaj kulturę mezofilną według etykiety i pozostaw do wstępnego dojrzewania.'},
  {title:'Koagulacja',min:60,temp:33,ink:35,instruction:'Dodaj podpuszczkę w dawce producenta dla 7,5 l. Czekaj do czystego przełomu.'},
  {title:'Krojenie skrzepu',min:15,temp:33,ink:35,instruction:'Pokrój na kawałki około 1,5 cm i ostrożnie mieszaj.'},
@@ -2614,7 +2881,11 @@ var DEFAULT_RECIPES = [
  {title:'Filowanie i formowanie',min:30,temp:80,ink:80,instruction:'Rozciągaj skrzep w gorącej wodzie lub serwatce do gładkiej masy, uformuj gruszkę i przewiąż szyjkę.'},
  {title:'Chłodzenie i solankowanie',min:240,temp:12,ink:12,instruction:'Schłodź ser i solankuj; czas dostosuj do wielkości i stężenia solanki.'},
  {title:'Dojrzewanie',min:259200,temp:12,ink:12,instruction:'Osusz i dojrzewaj w kontrolowanej wilgotności, regularnie obracając. Kilka miesięcy to punkt wyjścia.'}]},
- {id:162,category:'Włoskie zwarowe',name:'Queso Oaxaca – meksykański ser nitkowy',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura termofilna C201 lub świeża kultura jogurtowa Y1; dawka według źródła i producenta.',cultureNotes:'Źródłowa receptura podaje 1 saszetkę C201 na 2 galony (7,57 l), niemal dokładnie 7,5 l. Nie stosuj tej ilości dla innego preparatu.',phTarget:'Do filowania wymagane właściwe zakwaszenie; literatura opisuje pH około 5,3. Potwierdź próbą rozciągliwości.',extra:'Sól do solanki. Przy mleku pasteryzowanym CaCl₂ według etykiety. Woda do filowania około 80–85°C.',notes:'Queso Oaxaca na 7,5 l według źródła dla 2 galonów. Świeży pasta filata, bez dojrzewania. Kwasowość skrzepu jest ważniejsza niż sztywny czas etapów.',source:'https://cheesemaking.com/products/queso-oaxaca-recipe ; https://www.journalofdairyscience.org/article/S0022-0302%2816%2900092-8/fulltext',stages:[
+ {id:162,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.",category:'Włoskie zwarowe',name:'Queso Oaxaca – meksykański ser nitkowy',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura termofilna C201 lub świeża kultura jogurtowa Y1; dawka według źródła i producenta.',cultureNotes:'Źródłowa receptura podaje 1 saszetkę C201 na 2 galony (7,57 l), niemal dokładnie 7,5 l. Nie stosuj tej ilości dla innego preparatu.',extra:'Sól do solanki. Przy mleku pasteryzowanym CaCl₂ według etykiety. Woda do filowania około 80–85°C.',notes:'Queso Oaxaca na 7,5 l według źródła dla 2 galonów. Świeży pasta filata, bez dojrzewania. Kwasowość skrzepu jest ważniejsza niż sztywny czas etapów.',source:'https://cheesemaking.com/products/queso-oaxaca-recipe ; https://www.journalofdairyscience.org/article/S0022-0302%2816%2900092-8/fulltext',stages:[
  {title:'Podgrzanie i zaszczepienie',min:30,temp:34,ink:36,instruction:'Podgrzej do 34°C i dodaj C201 — źródłowa saszetka jest na 2 galony, około 7,5 l — lub kulturę jogurtową według instrukcji.'},
  {title:'Dojrzewanie mleka',min:180,temp:34,ink:36,instruction:'Utrzymuj około 34°C, pozwól kulturze pracować. Czas zależy od aktywności kultury i mleka.'},
  {title:'Koagulacja',min:40,temp:34,ink:36,instruction:'Dodaj podpuszczkę w dawce producenta. Pozostaw do czystego przełomu.'},
@@ -2623,7 +2894,11 @@ var DEFAULT_RECIPES = [
  {title:'Filowanie i rozciąganie',min:30,temp:82,ink:82,instruction:'Zanurzaj porcje skrzepu w gorącej wodzie, rozciągaj w długie pasma, formuj wstęgi, schłodź i zwiń w kulę.'},
  {title:'Solankowanie',min:90,temp:12,ink:12,instruction:'Solankuj krótko. Źródło podaje 1,5–2 godziny na funt sera; uwzględnij masę i wielkość.'},
  {title:'Chłodzenie',min:60,temp:4,ink:4,instruction:'Schłodź i przechowuj w lodówce. To ser świeży, nie do długiego dojrzewania.'}]},
- {id:163,category:'Sery twarde',name:'Provolone – włoski ser pasta filata dojrzewający',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna C101 i aktywny jogurt bułgarski według receptury źródłowej.',cultureNotes:'Źródło: 1 saszetka C101 i 5,75 oz jogurtu na 3 galony. Na 7,5 l: około 0,66 saszetki i 108 g jogurtu. Potwierdź dawkowanie kultury na etykiecie.',phTarget:'Filowanie po osiągnięciu właściwej kwasowości i elastyczności skrzepu; sprawdzaj pH lub próbę rozciągania.',extra:'Sól do solanki. Opcjonalna lipaza wyłącznie według karty producenta.',notes:'Domowy Provolone na 7,5 l według źródła dla 3 galonów. Kultura i jogurt przeliczone proporcjonalnie; podpuszczkę dobierz do mocy preparatu. Dłuższe dojrzewanie rozwija ostrzejszy smak.',source:'https://cheesemaking.com/products/provolone-cheese-making-recipe',stages:[
+ {id:163,
+    "phTarget": "Mierz pH skrzepu przed rozciąganiem i potwierdź gotowość próbą małej próbki. Nie przenoś automatycznie zakresu mozzarelli na inne sery pasta-filata.",
+    "phTargetStage": "Zakwaszanie skrzepu, bezpośrednio przed próbą rozciągania/filowania",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Pasta-filata process; brak potwierdzonego, odmianowego zakresu liczbowego dla tej receptury.",category:'Sery twarde',name:'Provolone – włoski ser pasta filata dojrzewający',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna C101 i aktywny jogurt bułgarski według receptury źródłowej.',cultureNotes:'Źródło: 1 saszetka C101 i 5,75 oz jogurtu na 3 galony. Na 7,5 l: około 0,66 saszetki i 108 g jogurtu. Potwierdź dawkowanie kultury na etykiecie.',extra:'Sól do solanki. Opcjonalna lipaza wyłącznie według karty producenta.',notes:'Domowy Provolone na 7,5 l według źródła dla 3 galonów. Kultura i jogurt przeliczone proporcjonalnie; podpuszczkę dobierz do mocy preparatu. Dłuższe dojrzewanie rozwija ostrzejszy smak.',source:'https://cheesemaking.com/products/provolone-cheese-making-recipe',stages:[
  {title:'Podgrzanie mleka',min:20,temp:32,ink:34,instruction:'Podgrzej do około 32°C.'},
  {title:'Dodanie kultur',min:45,temp:32,ink:34,instruction:'Dodaj około 0,66 saszetki C101 i 108 g aktywnego jogurtu bułgarskiego (przeliczenie ze źródła dla 3 galonów).'},
  {title:'Koagulacja',min:40,temp:32,ink:34,instruction:'Dodaj podpuszczkę single-strength w dawce producenta dla 7,5 l. Czekaj do czystego przełomu.'},
@@ -2632,7 +2907,11 @@ var DEFAULT_RECIPES = [
  {title:'Filowanie i formowanie',min:30,temp:80,ink:80,instruction:'Filuj w gorącej wodzie lub serwatce, rozciągnij do gładkiej masy, uformuj i schłodź.'},
  {title:'Solankowanie',min:240,temp:12,ink:12,instruction:'Solankuj w chłodnej solance; czas dostosuj do wielkości sera i stężenia.'},
  {title:'Osuszanie i dojrzewanie',min:345600,temp:12,ink:12,instruction:'Osusz powierzchnię, następnie dojrzewaj w kontrolowanej wilgotności, regularnie obracając.'}]},
- {id:164,category:'Sery miękkie',name:'Queso Fresco – meksykański ser świeży',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna C101; źródłowa receptura podaje 3/4 saszetki na 2 galony mleka.',cultureNotes:'Dawka źródłowa odpowiada około 7,57 l. Przy innym starterze zastosuj dawkę z etykiety.',phTarget:'Ser świeży; zachowaj rygor higieny i używaj mleka pasteryzowanego lub prawidłowo pasteryzowanego.',extra:'Na 7,5 l około 1 ml podpuszczki single-strength; CaCl₂ dla mleka pasteryzowanego według etykiety; sól do smaku.',notes:'Queso Fresco na 7,5 l według receptury dla 2 galonów. Świeży, kruchy ser; przechowuj w lodówce i spożywaj szybko. Nie używaj surowego mleka bez właściwej obróbki cieplnej.',source:'https://cheesemaking.com/products/queso-fresco-cheese-making-recipe ; https://pubs.extension.wsu.edu/product/fresh-cheese-made-safely/',stages:[
+ {id:164,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery miękkie',name:'Queso Fresco – meksykański ser świeży',baseVol:7.5,cultPerL:0.1,rennetPerL:4,caPerL:0.2,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Kultura mezofilna C101; źródłowa receptura podaje 3/4 saszetki na 2 galony mleka.',cultureNotes:'Dawka źródłowa odpowiada około 7,57 l. Przy innym starterze zastosuj dawkę z etykiety.',extra:'Na 7,5 l około 1 ml podpuszczki single-strength; CaCl₂ dla mleka pasteryzowanego według etykiety; sól do smaku.',notes:'Queso Fresco na 7,5 l według receptury dla 2 galonów. Świeży, kruchy ser; przechowuj w lodówce i spożywaj szybko. Nie używaj surowego mleka bez właściwej obróbki cieplnej.',source:'https://cheesemaking.com/products/queso-fresco-cheese-making-recipe ; https://pubs.extension.wsu.edu/product/fresh-cheese-made-safely/',stages:[
  {title:'Podgrzanie mleka',min:20,temp:32,ink:34,instruction:'Podgrzej mleko do 32°C. Przy mleku pasteryzowanym dodaj CaCl₂ zgodnie z etykietą.'},
  {title:'Dodanie kultury',min:45,temp:32,ink:34,instruction:'Dodaj 3/4 saszetki C101 (dawka źródłowa na 2 galony, około 7,57 l).'},
  {title:'Koagulacja',min:45,temp:32,ink:34,instruction:'Dodaj około 1 ml podpuszczki single-strength rozcieńczonej w niechlorowanej wodzie. Czekaj do czystego przełomu.'},
@@ -2640,7 +2919,11 @@ var DEFAULT_RECIPES = [
  {title:'Mieszanie i odsączanie',min:30,temp:32,ink:34,instruction:'Delikatnie wymieszaj, odlej serwatkę i przełóż skrzep do formy lub chusty.'},
  {title:'Formowanie i solenie',min:120,temp:20,ink:20,instruction:'Odsączaj w formie, obracając. Dodaj sól do smaku lub krótko solankuj.'},
  {title:'Chłodzenie',min:240,temp:4,ink:4,instruction:'Schłodź i przechowuj w lodówce. To ser świeży, nie do dojrzewania.'}]},
- {id:165,category:'Sery miękkie',name:'Queso Blanco – latynoamerykański ser do smażenia',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Nie wymaga kultury starterowej ani podpuszczki w wariancie kwasowo-cieplnym.',cultureNotes:'Koagulacja octem 5%; nie dodawaj kultur ani podpuszczki w tym wariancie.',phTarget:'Dodawaj rozcieńczony ocet stopniowo, tylko do wyraźnego oddzielenia skrzepu i półprzezroczystej serwatki.',extra:'Na 7,5 l: orientacyjnie 274 ml octu 5%, 547 ml wody i 9,2 g soli — proporcjonalne przeliczenie przepisu NMSU dla 3,76 l. Może nie być potrzebna cała ilość octu.',notes:'Wariant kwasowo-cieplny według New Mexico State University. Ser świeży do smażenia/grillowania. Ocet dodawaj powoli; ilość zależy od mleka. Użyj mleka pasteryzowanego lub prawidłowo poddanego obróbce cieplnej.',source:'https://pubs.nmsu.edu/_e/E216/index.html',stages:[
+ {id:165,
+    "phTarget": "Zapisuj pH i ilość dodanego kwasu przy wytrącaniu białek; oceniaj także wygląd skrzepu i serwatki. Nie stosuj celu z serów kulturowych.",
+    "phTargetStage": "Koagulacja kwasowo-cieplna",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Acid-Curd and Acid-Heat Coagulated Cheeses; Acid-Heat Coagulated Cheeses.",category:'Sery miękkie',name:'Queso Blanco – latynoamerykański ser do smażenia',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',starterCulture:'Nie wymaga kultury starterowej ani podpuszczki w wariancie kwasowo-cieplnym.',cultureNotes:'Koagulacja octem 5%; nie dodawaj kultur ani podpuszczki w tym wariancie.',extra:'Na 7,5 l: orientacyjnie 274 ml octu 5%, 547 ml wody i 9,2 g soli — proporcjonalne przeliczenie przepisu NMSU dla 3,76 l. Może nie być potrzebna cała ilość octu.',notes:'Wariant kwasowo-cieplny według New Mexico State University. Ser świeży do smażenia/grillowania. Ocet dodawaj powoli; ilość zależy od mleka. Użyj mleka pasteryzowanego lub prawidłowo poddanego obróbce cieplnej.',source:'https://pubs.nmsu.edu/_e/E216/index.html',stages:[
  {title:'Podgrzanie mleka',min:20,temp:80,ink:80,instruction:'Podgrzej mleko do około 80°C i utrzymuj 20 minut, delikatnie mieszając.'},
  {title:'Przygotowanie kwasu',min:5,temp:80,ink:80,instruction:'Wymieszaj około 274 ml octu 5% z 547 ml wody. Ilość orientacyjna; nie musisz zużyć całości.'},
  {title:'Koagulacja kwasowa',min:15,temp:80,ink:80,instruction:'Dodawaj roztwór octu powoli, aż serwatka stanie się półprzezroczysta, a skrzep zacznie się łączyć. Przerwij dodawanie po uzyskaniu efektu.'},
@@ -2649,10 +2932,14 @@ var DEFAULT_RECIPES = [
  {title:'Chłodzenie',min:60,temp:4,ink:4,instruction:'Schłodź szybko i przechowuj w lodówce. Ser świeży, nie do dojrzewania.'}]}
 ,
  {
-  id:166,category:'Sery pleśniowe',name:'Cornish Yarg – ser owinięty liśćmi pokrzywy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:166,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery pleśniowe',name:'Cornish Yarg – ser owinięty liśćmi pokrzywy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura mezofilna; ewentualna kultura powierzchniowa zgodnie z wybranym sposobem pielęgnacji skórki.',
   cultureNotes:'Dawki startera, podpuszczki i ewentualnych kultur skórki dobierz wyłącznie z etykiety producenta. Nie stosuj pokrzyw z niepewnego źródła.',
-  phTarget:'Kontroluj prawidłowe zakwaszenie przed formowaniem i soleniem; nie zastępuj pomiaru pH samym czasem.',
+  
   extra:'Mleko krowie, czyste i dokładnie umyte młode liście pokrzywy, sól niejodowana. Dawki kultur i podpuszczki według etykiety.',
   notes:'Domowa interpretacja sera w stylu Cornish Yarg. Charakterystyczne liście pokrzywy nakłada się na osuszoną powierzchnię kręgu. Oryginalna nazwa i status regionalny dotyczą produkcji w Kornwalii; ta receptura nie jest certyfikowanym Cornish Yarg.',
   source:'https://www.albionfinefoods.com/cornish-yarg/p/104',
@@ -2668,10 +2955,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:167,category:'Sery twarde',name:'Cotherstone – kruchy ser w stylu Dales',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:167,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.",category:'Sery twarde',name:'Cotherstone – kruchy ser w stylu Dales',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura mezofilna do sera o świeżym, lekko kwaśnym profilu.',
   cultureNotes:'Dawki kultury i podpuszczki ustal według etykiet wybranych preparatów. Tradycyjny Cotherstone występuje jako ser świeży lub krótko dojrzewający.',
-  phTarget:'Dąż do łagodnego zakwaszenia i kruchej, wilgotnej tekstury; w próbach zapisuj pH przy odsączaniu i soleniu.',
+  
   extra:'Mleko krowie; sól niejodowana. Wariant domowy inspirowany serami Dales, nie certyfikowany produkt regionalny.',
   notes:'Cotherstone jest serem z Teesdale, podobnym do Wensleydale i Swaledale: jasnym, kruchym i lacticznym. Receptura jest interpretacją małej partii; tradycyjne wykonanie i dojrzewanie różnią się między wytwórcami.',
   source:'https://www.nealsyarddairy.co.uk/products/cotherstone',
@@ -2686,10 +2977,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:168,category:'Sery maziowe',name:'Taleggio – włoski ser z mytą skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:168,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",category:'Sery maziowe',name:'Taleggio – włoski ser z mytą skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura mezofilna; do skórki Brevibacterium linens oraz Geotrichum candidum według planu dojrzewania.',
   cultureNotes:'Dawki kultur i podpuszczki wyłącznie według danych producenta. Nie zaszczepiaj powierzchni preparatem bez potwierdzonego przeznaczenia do serów.',
-  phTarget:'Kontroluj zakwaszenie podczas formowania i po odcieku; etap ciepłego odciekania powinien rozwijać sprężystą, wilgotną teksturę.',
+  
   extra:'Mleko krowie, sól niejodowana, czysta solanka do mycia skórki. Tradycyjnie ser formowany w kwadratowych formach.',
   notes:'Domowy wariant Taleggio. Kluczowe są wilgotny skrzep, ciepłe odciekanie w formie oraz regularna, higieniczna pielęgnacja skórki. Nazwa PDO jest zastrzeżona dla sera spełniającego wymagania pochodzenia i specyfikacji.',
   source:'https://cheesemaking.com/pages/taleggio-cheese-making-recipe-instructions',
@@ -2704,10 +2999,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:169,category:'Sery maziowe',name:'Munster – francuski ser z pomarańczową skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:169,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",category:'Sery maziowe',name:'Munster – francuski ser z pomarańczową skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura mezofilna; Geotrichum candidum i Brevibacterium linens do dojrzewania powierzchniowego.',
   cultureNotes:'Dawki kultur i podpuszczki dobierz z etykiet producentów. Kultury skórkowe muszą być przeznaczone do dojrzewania serów.',
-  phTarget:'Kontroluj pH po koagulacji, odcieku i podczas dojrzewania; regularne mycie skórki nie zastępuje kontroli higieny.',
+  
   extra:'Mleko krowie, sól niejodowana, solanka do przemywania skórki. Wymaga komory o stabilnej wysokiej wilgotności.',
   notes:'Domowy wariant Munster/Géromé. Charakterystyczny aromat i pomarańczowa maź powstają dzięki pielęgnacji powierzchni. Oryginalny status PDO dotyczy określonego obszaru i specyfikacji.',
   source:'https://cheesemaking.com/products/munster-recipe',
@@ -2721,10 +3020,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:170,category:'Sery maziowe',name:'Saint-Nectaire – francuski ser z naturalną skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:170,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery maziowe',name:'Saint-Nectaire – francuski ser z naturalną skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura mezofilna; Geotrichum candidum do rozwoju skórki.',
   cultureNotes:'Dawki kultur i podpuszczki według producenta. W recepturze nie przypisano konkretnego handlowego preparatu.',
-  phTarget:'Kontroluj pH podczas formowania i prasowania; dojrzewanie prowadź dopiero po prawidłowym odcieku i osuszeniu.',
+  
   extra:'Mleko krowie, sól niejodowana. Pielęgnacja naturalnej skórki wymaga czystej komory i regularnego obracania.',
   notes:'Domowa interpretacja sera w stylu Saint-Nectaire. Oryginalny Saint-Nectaire AOP może być produkowany wyłącznie w określonym regionie Francji; receptura nie nadaje prawa do tej nazwy handlowej.',
   source:'https://cheesemaking.com/pages/saint-nectaire-cheese-making-recipe-instructions',
@@ -2738,10 +3041,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:171,category:'Sery twarde',name:'Ossau-Iraty – owczy ser pirenejski',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:171,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery twarde',name:'Ossau-Iraty – owczy ser pirenejski',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura odpowiednia do serów owczych, zwykle mezofilna lub mieszana dobrana do mleka i profilu technologicznego.',
   cultureNotes:'Dawki startera i podpuszczki według producenta. Użyj mleka owczego; nie zakładaj identycznego zachowania mleka krowiego.',
-  phTarget:'Kontroluj pH podczas zakwaszania, prasowania i przed soleniem. Zapisuj pH oraz czas odcieku dla kolejnych prób.',
+  
   extra:'Mleko owcze, sól niejodowana, forma do sera prasowanego. Wariant domowy poza regionem nie jest serem PDO Ossau-Iraty.',
   notes:'Domowy ser w stylu pirenejskiego sera owczego. Tradycyjny Ossau-Iraty jest wytwarzany z mleka owczego w określonym obszarze; receptura wymaga mleka owczego i dostosowania parametrów do jego składu.',
   source:'https://academyofcheese.org/wp-content/uploads/2023/05/AC_75_CHEESE_BROCHURE_L2_FEB22_v2.pdf',
@@ -2756,10 +3063,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:172,category:'Sery maziowe',name:'Tête de Moine – szwajcarski ser do skrawania w rozetki',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:172,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery maziowe',name:'Tête de Moine – szwajcarski ser do skrawania w rozetki',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura termofilna; Geotrichum candidum i Brevibacterium linens do pielęgnacji skórki.',
   cultureNotes:'Dawki wszystkich kultur i podpuszczki dobierz z etykiet. Wariant domowy nie odtwarza automatycznie wymagań PDO.',
-  phTarget:'Kontroluj zakwaszenie w trakcie prasowania i po soleniu; pielęgnacja skórki powinna być prowadzona w stabilnej temperaturze i wilgotności.',
+  
   extra:'Mleko krowie, sól niejodowana, deski do dojrzewania i preparat do higienicznego mycia skórki. Tradycyjnie ser podaje się skrawany w rozetki.',
   notes:'Domowa interpretacja półtwardego sera w stylu Tête de Moine. Oryginalny ser PDO ma szczegółową specyfikację, w tym tradycyjne warunki produkcji i dojrzewania.',
   source:'https://cheesemaking.com/pages/tete-de-moine-cheese-making-recipe-instructions',
@@ -2773,10 +3084,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:173,category:'Sery twarde',name:'Sbrinz – szwajcarski ser ekstra twardy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:173,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery twarde',name:'Sbrinz – szwajcarski ser ekstra twardy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Kultura do sera długo dojrzewającego, dobrana do mleka i wysokiej temperatury dogrzewania.',
   cultureNotes:'Dawki kultur i podpuszczki wyłącznie według producenta. Nie stosuj niezweryfikowanej dawki startera do małej partii.',
-  phTarget:'Wymagana kontrola pH w trakcie zakwaszania, dogrzewania, prasowania i przed solanką. Zapisuj pH każdej próby.',
+  
   extra:'Mleko krowie, sól niejodowana, mocna forma i prasa. Sbrinz tradycyjnie dojrzewa bardzo długo; w tej skali partii wynik może różnić się od oryginału.',
   notes:'Domowa interpretacja sera ekstra twardego w stylu Sbrinz. Oryginalny Sbrinz AOP jest związany z określonym regionem Szwajcarii i surowym mlekiem; domowy wyrób nie jest produktem AOP.',
   source:'https://www.fondazioneslowfood.com/en/slow-food-presidia/mountain-pasture-sbrinz/',
@@ -2791,10 +3106,14 @@ var DEFAULT_RECIPES = [
   ]
  },
  {
-  id:174,category:'Sery twarde',name:'Toma Piemontese – włoski ser półgotowany',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  id:174,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",category:'Sery twarde',name:'Toma Piemontese – włoski ser półgotowany',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
   starterCulture:'Starter biologiczny odpowiedni do mleka krowiego; w produkcji z mleka pasteryzowanego dobór kultury zależy od procesu.',
   cultureNotes:'Dawki kultury i podpuszczki według etykiet. Tradycyjne warianty mogą różnić się odtłuszczeniem mleka, wielkością ziarna i czasem dojrzewania.',
-  phTarget:'Kontroluj pH przed prasowaniem i soleniem; czas odcieku oraz zakwaszenie dostosuj do wielkości formy.',
+  
   extra:'Mleko krowie pełne lub częściowo odtłuszczone, sól niejodowana. Solanka lub solenie na sucho; wariant domowy inspirowany Toma Piemontese.',
   notes:'Domowa interpretacja Toma Piemontese. Oryginalny ser DOP ma określone pochodzenie i specyfikację; receptura poza regionem nie jest certyfikowanym Toma Piemontese DOP.',
   source:'https://natura.provincia.cuneo.it/prodotti-tipici/formaggi/toma-piemontese-dop/?lang=en',
@@ -2812,6 +3131,10 @@ var DEFAULT_RECIPES = [
 ,
   {
     "id": 175,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     "category": "Sery twarde",
     "name": "Berkswell – owczy ser twardy",
     "baseVol": 7.5,
@@ -2823,7 +3146,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów twardych.",
     "ripeningCulture": "Naturalna skórka; bez obowiązkowej kultury dojrzewania.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Notuj pH po zakwaszaniu, przy formowaniu i soleniu; decyzje opieraj na pomiarze i strukturze skrzepu.",
+    
     "extra": "Baza: 7,5 l mleka (owcze). Pełne mleko owcze, sól niejodowana, forma cylindryczna. Ser prasowany, orzechowy, dojrzewający 6–12 miesięcy.",
     "notes": "Notuj pH po zakwaszaniu, przy formowaniu i soleniu; decyzje opieraj na pomiarze i strukturze skrzepu. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -2881,6 +3204,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 176,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     "category": "Sery pleśniowe",
     "name": "Cerney Ash – kozi ser popiołowy",
     "baseVol": 7.5,
@@ -2892,7 +3219,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów miękkich, wolno koagulowanych.",
     "ripeningCulture": "Geotrichum candidum i/lub Penicillium candidum; popiół spożywczy serowarski.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj pH przy odsączaniu i przed soleniem; nie oceniaj gotowości wyłącznie po czasie.",
+    
     "extra": "Baza: 7,5 l mleka (kozie). Mleko kozie, popiół spożywczy do serów, małe formy, sól niejodowana.",
     "notes": "Kontroluj pH przy odsączaniu i przed soleniem; nie oceniaj gotowości wyłącznie po czasie. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -2950,6 +3277,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 177,
+    "phTarget": "Mierz pod koniec fermentacji i przed odsączaniem/krojeniem. Nie traktuj czasu jako zamiennika pomiaru; cel liczbowy zależy od kultury i sposobu koagulacji.",
+    "phTargetStage": "Koniec fermentacji / koagulacji, przed odsączaniem lub krojeniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Tetra Pak Dairy Processing Handbook; kontrola świeżych serów kulturowych.",
     "category": "Sery miękkie",
     "name": "Crowdie – szkocki ser świeży",
     "baseVol": 7.5,
@@ -2961,7 +3292,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów świeżych.",
     "ripeningCulture": "Bez obowiązkowej kultury dojrzewania; produkt świeży.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj spadek pH podczas fermentacji; zakończ odsączanie według konsystencji, przechowuj w chłodzie.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Sól do smaku; opcjonalnie śmietanka i zioła. Ser świeży, bez długiego dojrzewania.",
     "notes": "Kontroluj spadek pH podczas fermentacji; zakończ odsączanie według konsystencji, przechowuj w chłodzie. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.dunlopdairy.co.uk/cheese/",
@@ -3005,6 +3336,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 178,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.",
     "category": "Sery pleśniowe",
     "name": "Dorset Blue Vinny – ser z niebieską pleśnią",
     "baseVol": 7.5,
@@ -3016,7 +3351,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów niebieskich.",
     "ripeningCulture": "Penicillium roqueforti, preparat spożywczy do serów.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Zapisuj pH przy odsączaniu, soleniu i nakłuwaniu. Nakłuwaj dopiero po ustabilizowaniu struktury.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Sól niejodowana, forma, zdezynfekowane igły. Styl obejmuje lekkie prasowanie, nakłuwanie i długie dojrzewanie.",
     "notes": "Zapisuj pH przy odsączaniu, soleniu i nakłuwaniu. Nakłuwaj dopiero po ustabilizowaniu struktury. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.dorsetblue.com/dorset-blue-vinny",
@@ -3081,6 +3416,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 179,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.",
     "category": "Sery twarde",
     "name": "Ayrshire Dunlop – szkocki ser prasowany",
     "baseVol": 7.5,
@@ -3092,7 +3431,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do sera prasowanego.",
     "ripeningCulture": "Naturalna skórka; płócienna osłona opcjonalnie.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj pH po zakwaszeniu, przy formowaniu i przed soleniem; zapisuj ubytek masy.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Pełne mleko krowie, sól niejodowana, płótno serowarskie. Styl tradycyjny dojrzewa wiele miesięcy.",
     "notes": "Kontroluj pH po zakwaszeniu, przy formowaniu i przed soleniem; zapisuj ubytek masy. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://dunlopdairy.co.uk/cheesemaking-process/",
@@ -3150,6 +3489,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 180,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.",
     "category": "Sery pleśniowe",
     "name": "Lanark Blue – owczy ser niebieski",
     "baseVol": 7.5,
@@ -3161,7 +3504,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów niebieskich.",
     "ripeningCulture": "Penicillium roqueforti do sera niebieskiego.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Mierz pH podczas fermentacji i odsączania; zapisuj pH przy soleniu i nakłuwaniu.",
+    
     "extra": "Baza: 7,5 l mleka (owcze). Mleko owcze, sól niejodowana, formy z odpływem serwatki, igły do nakłuwania.",
     "notes": "Mierz pH podczas fermentacji i odsączania; zapisuj pH przy soleniu i nakłuwaniu. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -3219,6 +3562,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 181,
+    "phTarget": "Mierz przy odlewaniu, w trakcie rozwoju kwasowości skrzepu i bezpośrednio przed mieleniem/soleniem. Nie kopiuj automatycznie zakresu cheddara do innego sera.",
+    "phTargetStage": "Odlew serwatki; podczas cheddaryzacji/zakwaszania; przed mieleniem i soleniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; Academy of Cheese Cheddar guide.",
     "category": "Sery twarde",
     "name": "Lincolnshire Poacher – twardy ser krowi",
     "baseVol": 7.5,
@@ -3230,7 +3577,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów typu cheddar.",
     "ripeningCulture": "Naturalna skórka lub powłoka spożywcza do sera.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Notuj pH przed cheddaringiem, po mieleniu skrzepu i przy soleniu; dopasuj czas do pomiaru.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Sól niejodowana; opcjonalna powłoka dojrzewalnicza. Styl farmhouse łączy cechy cheddara i sera dojrzewającego.",
     "notes": "Notuj pH przed cheddaringiem, po mieleniu skrzepu i przy soleniu; dopasuj czas do pomiaru. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -3295,6 +3642,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 182,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",
     "category": "Sery maziowe",
     "name": "Rollright – miękki ser z mytą skórką",
     "baseVol": 7.5,
@@ -3306,7 +3657,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów miękkich.",
     "ripeningCulture": "Geotrichum candidum i kultura czerwonej mazi do serów, według producenta.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj pH przy odsączaniu i przed pielęgnacją skórki; notuj pH, zapach i wygląd.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Forma z obręczą, sól niejodowana, roztwór do pielęgnacji skórki przygotowany higienicznie.",
     "notes": "Kontroluj pH przy odsączaniu i przed pielęgnacją skórki; notuj pH, zapach i wygląd. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -3364,6 +3715,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 183,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.",
     "category": "Sery pleśniowe",
     "name": "Shropshire Blue – pomarańczowy ser niebieski",
     "baseVol": 7.5,
@@ -3375,7 +3730,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów niebieskich.",
     "ripeningCulture": "Penicillium roqueforti; annatto spożywcze opcjonalnie do barwienia.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Zapisuj pH podczas zakwaszania, odsączania i solenia; nakłuwaj dopiero po ustabilizowaniu.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Annatto spożywcze opcjonalnie, sól niejodowana, forma, igły do nakłuwania.",
     "notes": "Zapisuj pH podczas zakwaszania, odsączania i solenia; nakłuwaj dopiero po ustabilizowaniu. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes/products/shropshire-blue-cheese-making-recipe",
@@ -3433,6 +3788,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 184,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.",
     "category": "Sery pleśniowe",
     "name": "Stichelton – niebieski ser w stylu Stiltona",
     "baseVol": 7.5,
@@ -3444,7 +3803,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura w małej dawce zgodnie z etykietą.",
     "ripeningCulture": "Penicillium roqueforti do sera niebieskiego.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Proces zakłada powolne zakwaszanie; mierz pH w kolejnych etapach i zapisuj przebieg.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Mleko pasteryzowane w wariancie domowym, sól niejodowana, forma cylindryczna, igły do nakłuwania.",
     "notes": "Proces zakłada powolne zakwaszanie; mierz pH w kolejnych etapach i zapisuj przebieg. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.slowfood.com/blog-and-news/stichelton/",
@@ -3509,6 +3868,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 185,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",
     "category": "Sery maziowe",
     "name": "Stinking Bishop – aromatyczny ser z mytą skórką",
     "baseVol": 7.5,
@@ -3520,7 +3883,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do miękkich serów.",
     "ripeningCulture": "Geotrichum candidum i kultura czerwonej mazi do serów.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj pH przy odsączaniu i w trakcie dojrzewania. Intensywny zapach nie potwierdza prawidłowego procesu.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Sól niejodowana, forma, roztwór do mycia skórki przygotowany higienicznie.",
     "notes": "Kontroluj pH przy odsączaniu i w trakcie dojrzewania. Intensywny zapach nie potwierdza prawidłowego procesu. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.cheesemaking.com/collections/recipes",
@@ -3578,6 +3941,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 186,
+    "phTarget": "Mierz przy odlewaniu serwatki, po prasowaniu/formowaniu i przed soleniem/solanką. Porównuj wyłącznie wyniki pobrane tą samą metodą i z tego samego rodzaju próbki.",
+    "phTargetStage": "Odlew serwatki, po prasowaniu/formowaniu i przed soleniem lub solanką",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Center for Dairy Research: Measuring and Controlling Acidity and Moisture; punkt docelowy liczbowy nie został potwierdzony dla tej odmiany.",
     "category": "Sery miękkie",
     "name": "Banon – kozi ser w liściach kasztanowca",
     "baseVol": 7.5,
@@ -3589,7 +3956,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów koagulowanych wolno.",
     "ripeningCulture": "Geotrichum candidum; liście kasztanowca przeznaczone do kontaktu z żywnością.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Mierz pH przy odsączaniu i przed zawijaniem. Nie zawijaj wilgotnego, niestabilnego sera; kontroluj stan liści.",
+    
     "extra": "Baza: 7,5 l mleka (kozie). Liście kasztanowca z pewnego źródła, naturalny sznurek, sól niejodowana. Wariant domowy na mleku pasteryzowanym.",
     "notes": "Mierz pH przy odsączaniu i przed zawijaniem. Nie zawijaj wilgotnego, niestabilnego sera; kontroluj stan liści. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32019D0523%2801%29",
@@ -3647,6 +4014,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 187,
+    "phTarget": "Mierz przy odlewaniu, przed soleniem i przed nakłuwaniem. Szeroki zakres pH publikowany dla serów niebieskich opisuje grupę gotowych serów, a nie uniwersalny próg etapu.",
+    "phTargetStage": "Odlew serwatki, przed soleniem i przed nakłuwaniem",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "The Basics of Cheesemaking, Microbiology Spectrum.",
     "category": "Sery pleśniowe",
     "name": "Fourme d’Ambert – francuski ser niebieski",
     "baseVol": 7.5,
@@ -3658,7 +4029,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów niebieskich.",
     "ripeningCulture": "Penicillium roqueforti.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Mierz pH podczas zakwaszania, odsączania i solenia; nakłuwaj dopiero po ustabilizowaniu struktury.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Forma cylindryczna, sól niejodowana, igły do nakłuwania. Wariant domowy w małej formie nie spełnia wymogów AOP.",
     "notes": "Mierz pH podczas zakwaszania, odsączania i solenia; nakłuwaj dopiero po ustabilizowaniu struktury. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.fourme-ambert.com/en/aop-quality/specifications/",
@@ -3716,6 +4087,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 188,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",
     "category": "Sery maziowe",
     "name": "Langres – miękki ser z mytą skórką",
     "baseVol": 7.5,
@@ -3727,7 +4102,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów kwasowo-podpuszczkowych.",
     "ripeningCulture": "Geotrichum candidum i kultura do mytej skórki, według producenta.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Kontroluj powolny spadek pH podczas koagulacji i odsączania; mierz przed pielęgnacją skórki.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Małe formy, sól niejodowana, roztwór do pielęgnacji skórki. Domowa interpretacja nie jest produktem PDO.",
     "notes": "Kontroluj powolny spadek pH podczas koagulacji i odsączania; mierz przed pielęgnacją skórki. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://academyofcheese.org/wp-content/uploads/2023/05/AC_75_CHEESE_BROCHURE_L2_FEB22_v2.pdf",
@@ -3785,6 +4160,10 @@ var DEFAULT_RECIPES = [
   },
   {
     "id": 189,
+    "phTarget": "Mierz po odcieku i przed soleniem. Podczas dojrzewania zapisuj oddzielnie pH rdzenia i skórki; warianty i kultury powierzchniowe powodują duże różnice.",
+    "phTargetStage": "Odciek/formowanie, przed soleniem; podczas dojrzewania oddzielnie rdzeń i powierzchnia",
+    "phTargetStatus": "stage-only",
+    "phTargetSource": "Journal of Dairy Science: Camembert-type recipes; review: Understanding the role of pH in cheese manufacturing.",
     "category": "Sery maziowe",
     "name": "Maroilles – francuski ser z mytą skórką",
     "baseVol": 7.5,
@@ -3796,7 +4175,7 @@ var DEFAULT_RECIPES = [
     "starterCulture": "Mezofilna kultura do serów miękkich.",
     "ripeningCulture": "Geotrichum candidum i kultura czerwonej mazi do serów.",
     "cultureNotes": "Nie wpisano fikcyjnych dawek. Dobierz preparat i dawkę wyłącznie według etykiety producenta; używaj tylko kultur spożywczych przeznaczonych do serowarstwa.",
-    "phTarget": "Zapisuj pH przy formowaniu, soleniu i podczas dojrzewania. Utrzymuj higienę pielęgnacji skórki.",
+    
     "extra": "Baza: 7,5 l mleka (krowie). Sól niejodowana, formy prostokątne, roztwór do mycia skórki przygotowany higienicznie. Domowa interpretacja nie jest produktem AOP.",
     "notes": "Zapisuj pH przy formowaniu, soleniu i podczas dojrzewania. Utrzymuj higienę pielęgnacji skórki. Domowa interpretacja stylu, nie certyfikowany ser regionalny ani wierna kopia chronionej receptury. Warianty tradycyjnie wykonywane z mleka surowego opisano jako domowe wersje na mleku pasteryzowanym; profil będzie inny. Kontroluj pH, higienę i warunki dojrzewania.",
     "source": "https://www.inao.gouv.fr/",
@@ -5016,6 +5395,7 @@ function saveVoiceSettings() {
 
 var productionEntries = [];
 var editingProductionId = null;
+var pendingPHMeasurements = [];
 try {
   var savedProduction = localStorage.getItem('zibi_production_journal');
   if (savedProduction) {
@@ -5038,7 +5418,8 @@ function refreshProductionRecipeOptions() {
 
 function clearProductionForm() {
   editingProductionId = null;
-  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes'].forEach(function(id) {
+  pendingPHMeasurements = [];
+  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes','prodPHStage','prodPHValue','prodPHSample','prodPHTemp','prodPHNote'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
   });
   document.getElementById('prodDate').value = todayISO();
@@ -5046,6 +5427,8 @@ function clearProductionForm() {
   document.getElementById('prodCancelEdit').style.display = 'none';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz partię';
   updateProductionYieldPreview();
+  renderProductionPHMeasurements();
+  updateProductionPhTargetHint();
 }
 
 function productionNumber(id) {
@@ -5081,10 +5464,138 @@ function productionSnapshot(entry) {
     milkLiters: entry.milkLiters == null ? null : entry.milkLiters,
     yieldGrams: entry.yieldGrams == null ? null : entry.yieldGrams,
     ph: entry.ph == null ? null : entry.ph,
+    phMeasurements: Array.isArray(entry.phMeasurements) ? JSON.parse(JSON.stringify(entry.phMeasurements)) : [],
     tempC: entry.tempC == null ? null : entry.tempC,
     durationMin: entry.durationMin == null ? null : entry.durationMin,
     notes: entry.notes || ''
   };
+}
+
+function findProductionRecipe(cheese) {
+  var name = String(cheese || '').trim().toLocaleLowerCase('pl');
+  if (!name) return null;
+  return (Array.isArray(recipes) ? recipes : []).find(function(r) {
+    return String(r.name || '').trim().toLocaleLowerCase('pl') === name;
+  }) || null;
+}
+
+function productionPhRecipe(entry) {
+  return entry && entry.recipeId != null
+    ? recipes.find(function(r) { return String(r.id) === String(entry.recipeId); })
+    : findProductionRecipe(entry && entry.cheese);
+}
+
+function productionPhTargetText(entry) {
+  var recipe = productionPhRecipe(entry);
+  return recipe && String(recipe.phTarget || '').trim() ? String(recipe.phTarget).trim() : '';
+}
+
+function parseProductionPhRange(text) {
+  var match = String(text || '').replace(/,/g, '.').match(/(\d(?:\.\d+)?)\s*(?:–|—|-|do)\s*(\d(?:\.\d+)?)/i);
+  if (!match) return null;
+  var low = Number(match[1]), high = Number(match[2]);
+  if (!Number.isFinite(low) || !Number.isFinite(high) || low < 0 || high > 14 || low >= high) return null;
+  return { low: low, high: high };
+}
+
+function productionPhMeasurementStatus(entry, measurement) {
+  var recipe = productionPhRecipe(entry);
+  var range = recipe && recipe.phTargetStatus === 'reference-range' ? parseProductionPhRange(recipe.phTarget) : null;
+  if (!range) return null;
+  var value = Number(measurement && measurement.value);
+  if (!Number.isFinite(value)) return null;
+  if (value < range.low) return 'Poniżej zapisanego zakresu receptury (' + range.low.toFixed(2) + '–' + range.high.toFixed(2) + '). Sprawdź etap, kalibrację i powtórz pomiar.';
+  if (value > range.high) return 'Powyżej zapisanego zakresu receptury (' + range.low.toFixed(2) + '–' + range.high.toFixed(2) + '). Sprawdź etap, kalibrację i powtórz pomiar.';
+  return null;
+}
+
+function renderProductionPHChart(entry) {
+  var measurements = Array.isArray(entry && entry.phMeasurements) ? entry.phMeasurements.filter(function(m) { return m && Number.isFinite(Number(m.value)); }) : [];
+  if (measurements.length < 2) return '';
+  var recipe = productionPhRecipe(entry);
+  var range = recipe && recipe.phTargetStatus === 'reference-range' ? parseProductionPhRange(recipe.phTarget) : null;
+  var values = measurements.map(function(m) { return Number(m.value); });
+  var low = Math.max(0, Math.min.apply(null, values.concat(range ? [range.low] : [])) - 0.15);
+  var high = Math.min(14, Math.max.apply(null, values.concat(range ? [range.high] : [])) + 0.15);
+  if (high - low < 0.3) { low = Math.max(0, low - 0.15); high = Math.min(14, high + 0.15); }
+  var width = 320, height = 132, left = 32, right = 10, top = 10, bottom = 25;
+  var plotW = width - left - right, plotH = height - top - bottom;
+  function x(i) { return left + (measurements.length === 1 ? plotW / 2 : i * plotW / (measurements.length - 1)); }
+  function y(v) { return top + (high - v) / (high - low) * plotH; }
+  var points = measurements.map(function(m,i) { return x(i).toFixed(1)+','+y(Number(m.value)).toFixed(1); }).join(' ');
+  var grid = [0,0.5,1].map(function(t) {
+    var yy=top+t*plotH, val=high-t*(high-low);
+    return '<line x1="'+left+'" y1="'+yy.toFixed(1)+'" x2="'+(width-right)+'" y2="'+yy.toFixed(1)+'" stroke="currentColor" opacity="0.13"/><text x="'+(left-5)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="currentColor">'+val.toFixed(1)+'</text>';
+  }).join('');
+  var band = range ? '<rect x="'+left+'" y="'+y(range.high).toFixed(1)+'" width="'+plotW+'" height="'+Math.max(1,y(range.low)-y(range.high)).toFixed(1)+'" fill="#16a34a" opacity="0.12"/><line x1="'+left+'" y1="'+y(range.low).toFixed(1)+'" x2="'+(width-right)+'" y2="'+y(range.low).toFixed(1)+'" stroke="#16a34a" stroke-dasharray="3 3"/><line x1="'+left+'" y1="'+y(range.high).toFixed(1)+'" x2="'+(width-right)+'" y2="'+y(range.high).toFixed(1)+'" stroke="#16a34a" stroke-dasharray="3 3"/>' : '';
+  var dots = measurements.map(function(m,i) { return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(Number(m.value)).toFixed(1)+'" r="3.5" fill="var(--primary)"/><text x="'+x(i).toFixed(1)+'" y="'+(height-8)+'" text-anchor="middle" font-size="8" fill="currentColor">'+(i+1)+'</text>'; }).join('');
+  return '<div style="margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:10px;"><strong style="font-size:12px;">Przebieg pH</strong><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Wykres kolejnych pomiarów pH" style="display:block;width:100%;height:auto;color:var(--muted);">'+grid+band+'<polyline points="'+points+'" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg><div style="font-size:10px;color:var(--muted);">Numery punktów odpowiadają kolejności pomiarów w historii. Zielony pas pojawia się tylko wtedy, gdy receptura zawiera jawny zakres liczbowy pH.</div></div>';
+}
+
+function updateProductionPhTargetHint() {
+  var hint = document.getElementById('prodPhTargetHint');
+  if (!hint) return;
+  var recipe = findProductionRecipe(document.getElementById('prodCheese').value);
+  if (!recipe) {
+    hint.textContent = 'Wpisz dokładną nazwę receptury z bazy, aby zobaczyć jej punkt kontrolny pH. Brak celu nie blokuje zapisu pomiarów.';
+  } else if (String(recipe.phTarget || '').trim()) {
+    var statusLabel = recipe.phTargetStatus === 'reference-range'
+      ? 'Zakres referencyjny dla wskazanego etapu'
+      : 'Kontrola etapowa — bez potwierdzonego celu liczbowego';
+    hint.textContent = statusLabel + ': ' + recipe.phTarget +
+      ' Etap pomiaru: ' + (recipe.phTargetStage || 'zgodnie z opisem receptury') +
+      (recipe.phTargetSource ? ' Źródło / podstawa: ' + recipe.phTargetSource : '') +
+      ' Zawsze zapisuj rodzaj próbki. Kalibruj miernik pH co najmniej dwoma buforami (zwykle pH 4 i 7); temperatura próbki i buforów wpływa na odczyt, a ATC nie usuwa zmian chemicznych pH próbki.';
+  } else {
+    hint.textContent = 'Brak zweryfikowanego punktu pH. Zapisuj pomiary bez automatycznego celu liczbowego.';
+  }
+}
+
+function renderProductionPHMeasurements() {
+  var box = document.getElementById('prodPHMeasurements');
+  if (!box) return;
+  if (!pendingPHMeasurements.length) {
+    box.innerHTML = '<p style="font-size:11px;color:var(--muted);margin:6px 0 0;">Nie dodano jeszcze pomiarów pH.</p>';
+    return;
+  }
+  box.innerHTML = '<strong style="font-size:12px;">Pomiary tej partii (' + pendingPHMeasurements.length + ')</strong>' +
+    pendingPHMeasurements.map(function(m, index) {
+      return '<div class="stage-item" style="margin-top:6px;padding:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+        '<div style="font-size:12px;min-width:0;"><strong>pH ' + agingEsc(m.value) + '</strong> · ' + agingEsc(m.stage || 'Etap nieopisany') +
+        '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' + agingEsc(m.measuredAtLabel || m.measuredAt || '') +
+        (m.sampleType ? ' · próbka: ' + agingEsc(m.sampleType) : '') +
+        (m.tempC != null ? ' · ' + agingEsc(m.tempC) + '°C' : '') +
+        (m.note ? ' · ' + agingEsc(m.note) : '') + '</div></div>' +
+        '<button type="button" class="btn-danger btn-sm" onclick="removeProductionPHMeasurement(' + index + ')">Usuń</button></div>';
+    }).join('');
+}
+
+function addProductionPHMeasurement() {
+  var valueText = document.getElementById('prodPHValue').value;
+  var value = valueText === '' ? null : Number(valueText);
+  var tempText = document.getElementById('prodPHTemp').value;
+  var tempC = tempText === '' ? null : Number(tempText);
+  if (value === null || !Number.isFinite(value) || value < 0 || value > 14) return alert('Wpisz prawidłowy wynik pH w zakresie 0–14.');
+  if (tempC !== null && (!Number.isFinite(tempC) || tempC < -10 || tempC > 120)) return alert('Sprawdź temperaturę próbki.');
+  pendingPHMeasurements.push({
+    measuredAt: new Date().toISOString(),
+    measuredAtLabel: new Date().toLocaleString('pl-PL'),
+    stage: document.getElementById('prodPHStage').value.trim(),
+    value: Math.round(value * 100) / 100,
+    sampleType: document.getElementById('prodPHSample').value || 'curd',
+    tempC: tempC,
+    note: document.getElementById('prodPHNote').value.trim()
+  });
+  document.getElementById('prodPHValue').value = '';
+  document.getElementById('prodPHTemp').value = '';
+  document.getElementById('prodPHNote').value = '';
+  renderProductionPHMeasurements();
+}
+
+function removeProductionPHMeasurement(index) {
+  if (index < 0 || index >= pendingPHMeasurements.length) return;
+  pendingPHMeasurements.splice(index, 1);
+  renderProductionPHMeasurements();
 }
 
 function saveProductionEntry() {
@@ -5102,14 +5613,18 @@ function saveProductionEntry() {
   if (ph !== null && (ph < 0 || ph > 14)) return alert('pH musi mieścić się w zakresie 0–14.');
   if (tempC !== null && (tempC < -10 || tempC > 120)) return alert('Sprawdź temperaturę procesu.');
   if (durationMin !== null && durationMin < 0) return alert('Czas produkcji nie może być ujemny.');
+  var matchedRecipe = findProductionRecipe(cheese);
+  var latestPHMeasurement = pendingPHMeasurements.length ? pendingPHMeasurements[pendingPHMeasurements.length - 1].value : null;
   var entry = {
     id: editingProductionId || Date.now(),
     date: document.getElementById('prodDate').value || todayISO(),
     batch: document.getElementById('prodBatch').value.trim(),
     cheese: cheese,
+    recipeId: matchedRecipe ? matchedRecipe.id : null,
     milkLiters: milk,
     yieldGrams: yieldGrams,
-    ph: ph,
+    ph: latestPHMeasurement !== null ? latestPHMeasurement : ph,
+    phMeasurements: pendingPHMeasurements.slice(),
     tempC: tempC,
     durationMin: durationMin,
     notes: document.getElementById('prodNotes').value.trim(),
@@ -5146,6 +5661,9 @@ function editProductionEntry(id) {
   document.getElementById('prodTemp').value = entry.tempC == null ? '' : entry.tempC;
   document.getElementById('prodDuration').value = entry.durationMin == null ? '' : entry.durationMin;
   document.getElementById('prodNotes').value = entry.notes || '';
+  pendingPHMeasurements = Array.isArray(entry.phMeasurements) ? JSON.parse(JSON.stringify(entry.phMeasurements)) : [];
+  renderProductionPHMeasurements();
+  updateProductionPhTargetHint();
   document.getElementById('prodEditHint').style.display = 'block';
   document.getElementById('prodCancelEdit').style.display = 'block';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz zmiany';
@@ -5210,7 +5728,9 @@ function renderProductionJournal() {
       '</div>' +
       '<div style="font-size:12px;margin-top:8px;">' + (e.milkLiters != null ? 'Mleko: <strong>' + agingEsc(e.milkLiters) + ' l</strong>' : '') + (e.milkLiters != null && e.yieldGrams != null ? ' · ' : '') + (e.yieldGrams != null ? 'Uzysk: <strong>' + agingEsc(e.yieldGrams) + ' g</strong>' : '') + '</div>' +
       (m ? '<div style="font-size:12px;margin-top:5px;">Wydajność: <strong>' + m.gramsPerLiter.toFixed(1) + ' g/l</strong> · <strong>' + m.percent.toFixed(2) + '%</strong></div>' : '') +
-      '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
+      '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'Ostatnie pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
+      (productionPhTargetText(e) ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + (e.recipeId != null && recipes.find(function(r) { return String(r.id) === String(e.recipeId); }) ? 'Etap kontroli pH: ' + agingEsc(recipes.find(function(r) { return String(r.id) === String(e.recipeId); }).phTargetStage || '') + ' · ' : '') + agingEsc(productionPhTargetText(e)) + '</div>' : '') +
+      (Array.isArray(e.phMeasurements) && e.phMeasurements.length ? '<div style="margin-top:7px;">' + e.phMeasurements.map(function(pm) { var warning = productionPhMeasurementStatus(e,pm); return warning ? '<div style="font-size:11px;padding:7px;margin-top:5px;border-radius:8px;background:rgba(217,119,6,.10);color:var(--text);">⚠️ ' + agingEsc(warning) + ' <strong>Pomiar pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '</div>' : ''; }).join('') + '</div>' + renderProductionPHChart(e) + '<details style="margin-top:7px;"><summary style="font-size:12px;cursor:pointer;">Historia pomiarów pH (' + e.phMeasurements.length + ')</summary>' + e.phMeasurements.map(function(pm) { return '<div style="font-size:11px;border-top:1px solid var(--border);padding:6px 0;margin-top:4px;"><strong>pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '<br>' + agingEsc(pm.measuredAtLabel || pm.measuredAt || '') + (pm.sampleType ? ' · próbka: ' + agingEsc(pm.sampleType) : '') + (pm.tempC != null ? ' · ' + agingEsc(pm.tempC) + '°C' : '') + (pm.note ? ' · ' + agingEsc(pm.note) : '') + '</div>'; }).join('') + '</details>' : '') +
       (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
       (history.length ? '<details style="margin-top:8px;"><summary style="font-size:12px;cursor:pointer;">Historia zmian (' + history.length + ')</summary>' + history.map(function(h) {
         var hm = productionMetrics(h.milkLiters,h.yieldGrams);
