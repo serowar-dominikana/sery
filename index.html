@@ -4988,9 +4988,10 @@ function renderProductionAssistant() {
     '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + (activeProductionSession.batch ? 'Partia: ' + recipeEscape(activeProductionSession.batch) + ' · ' : '') + (activeProductionSession.milkLiters ? 'Mleko: ' + recipeEscape(activeProductionSession.milkLiters) + ' l · ' : '') + 'Start: ' + recipeEscape(new Date(activeProductionSession.startedAt).toLocaleString('pl-PL')) + '</div>' +
     '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + progress + '%"></div></div>' +
     (stage ? '<strong>Teraz: ' + recipeEscape(stage.title) + '</strong><div style="font-size:12px;margin-top:4px;">' + stage.min + ' min · wsad ' + stage.temp + '°C · nastawa Inkbirda ' + stage.ink + '°C</div>' : '<strong>Wszystkie etapy receptury zostały zakończone.</strong>') +
+    (recipe.phTarget ? '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Kontrola pH: ' + recipeEscape(recipe.phTarget) + '</div>' : '') +
     (activeRecipeRun ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;"><button type="button" class="btn-outline btn-sm" onclick="switchTab(\'journal\')">Otwórz recepturę</button><button type="button" class="btn-outline btn-sm" onclick="pauseProductionAssistant()">Wstrzymaj prowadzenie</button></div>' : '<button type="button" class="btn-primary btn-sm" style="margin-top:9px;" onclick="resumeProductionAssistant()">Wznów prowadzenie</button>') +
     '</div>' +
-    '<div class="stage-item"><strong style="font-size:12px;">Zapis pomiaru / obserwacji</strong><div class="grid-2" style="margin-top:7px;"><div><label for="assistantObservedTemp">Temperatura (°C)</label><input id="assistantObservedTemp" type="number" step="0.1" placeholder="np. 32,0" /></div><div><label for="assistantObservedPH">pH (opcjonalnie)</label><input id="assistantObservedPH" type="number" min="0" max="14" step="0.01" placeholder="np. 5,35" /></div></div><input id="assistantObservationNote" type="text" placeholder="Uwagi: wygląd skrzepu, mieszanie, zapach..." style="margin-top:7px;" /><button type="button" class="btn-outline btn-block btn-sm" style="margin-top:7px;" onclick="addProductionAssistantObservation()">＋ Zapisz pomiar</button><div style="font-size:11px;color:var(--muted);margin-top:7px;">Zapisane obserwacje: ' + observations.length + '</div>' +
+    '<div class="stage-item"><strong style="font-size:12px;">Zapis pomiaru / obserwacji</strong><div class="grid-2" style="margin-top:7px;"><div><label for="assistantObservedTemp">Temperatura (°C)</label><input id="assistantObservedTemp" type="number" step="0.1" placeholder="np. 32,0" /></div><div><label for="assistantObservedPH">pH (opcjonalnie)</label><input id="assistantObservedPH" type="number" min="0" max="14" step="0.01" placeholder="np. 5,35" /></div></div><div style="margin-top:7px;"><label for="assistantSampleType">Rodzaj próbki pH</label><select id="assistantSampleType"><option value="curd">Skrzep / ser</option><option value="whey">Serwatka</option><option value="milk">Mleko</option><option value="core">Rdzeń sera</option><option value="rind">Skórka sera</option><option value="brine">Solanka</option><option value="other">Inna próbka</option></select></div><input id="assistantObservationNote" type="text" placeholder="Uwagi: wygląd skrzepu, mieszanie, zapach..." style="margin-top:7px;" /><button type="button" class="btn-outline btn-block btn-sm" style="margin-top:7px;" onclick="addProductionAssistantObservation()">＋ Zapisz pomiar</button><div style="font-size:11px;color:var(--muted);margin-top:7px;">Zapisane obserwacje: ' + observations.length + '</div>' +
     (observations.length ? '<div class="aging-log">' + observations.slice(-4).reverse().map(function(o) { return '<div>' + recipeEscape(new Date(o.at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})) + ' · ' + (o.tempC != null ? recipeEscape(o.tempC) + '°C · ' : '') + (o.ph != null ? 'pH ' + recipeEscape(o.ph) + ' · ' : '') + recipeEscape(o.note || 'Pomiar') + '</div>'; }).join('') + '</div>' : '') +
     '</div>' +
     '<button type="button" class="btn-success btn-block" onclick="finishProductionAssistant()">💾 Zakończ i zapisz partię w dzienniku</button>' +
@@ -5026,7 +5027,8 @@ function addProductionAssistantObservation() {
   var recipe = recipes.find(function(r) { return Number(r.id) === Number(activeProductionSession.recipeId); });
   var stage = recipe && recipe.stages[activeProductionSession.stageIndex];
   activeProductionSession.observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
-  activeProductionSession.observations.push({ at:new Date().toISOString(), stage:stage ? stage.title : 'Po zakończeniu etapów', tempC:temp, ph:ph, note:note });
+  var sampleInput = document.getElementById('assistantSampleType');
+  activeProductionSession.observations.push({ at:new Date().toISOString(), stage:stage ? stage.title : 'Po zakończeniu etapów', tempC:temp, ph:ph, sampleType:sampleInput ? sampleInput.value : 'other', note:note });
   saveProductionAssistantSession();
   renderProductionAssistant();
 }
@@ -5062,7 +5064,7 @@ function finishProductionAssistant() {
   var timerButton = document.getElementById('btnStartPause');
   if (timerButton) { timerButton.textContent = '▶ Start'; timerButton.className = 'btn-success'; }
   var observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
-  var phMeasurements = observations.filter(function(o) { return o.ph != null; }).map(function(o) { return { value:o.ph, stage:o.stage, sampleType:'other', measuredAt:o.at, measuredAtLabel:new Date(o.at).toLocaleString('pl-PL'), tempC:o.tempC, note:o.note || 'Pomiar z asystenta produkcji' }; });
+  var phMeasurements = observations.filter(function(o) { return o.ph != null; }).map(function(o) { return { value:o.ph, stage:o.stage, sampleType:o.sampleType || 'other', measuredAt:o.at, measuredAtLabel:new Date(o.at).toLocaleString('pl-PL'), tempC:o.tempC, note:o.note || 'Pomiar z asystenta produkcji' }; });
   var temps = observations.filter(function(o) { return o.tempC != null; });
   var entry = { id:Date.now(), date:todayISO(), batch:activeProductionSession.batch || '', cheese:recipe.name, recipeId:recipe.id, milkLiters:activeProductionSession.milkLiters, yieldGrams:null, ph:phMeasurements.length ? phMeasurements[phMeasurements.length-1].value : null, phMeasurements:phMeasurements, tempC:temps.length ? temps[temps.length-1].tempC : null, durationMin:Math.max(0,Math.round((Date.now()-new Date(activeProductionSession.startedAt).getTime())/60000)), notes:'Partia prowadzona przez inteligentnego asystenta ZIBI. Obserwacje: ' + observations.map(function(o) { return [o.stage,o.tempC != null ? o.tempC+'°C' : '',o.ph != null ? 'pH '+o.ph : '',o.note].filter(Boolean).join(' · '); }).join(' | ') };
   productionEntries.unshift(entry);
@@ -5841,6 +5843,21 @@ function saveProductionEntry() {
   clearProductionForm();
   renderProductionJournal();
 renderProductionAssistant();
+if (activeRecipeRun) {
+  var restoredRecipe = recipes.find(function(r) { return Number(r.id) === Number(activeRecipeRun.recipeId); });
+  var restoredStage = restoredRecipe && restoredRecipe.stages && restoredRecipe.stages[activeRecipeRun.stageIndex];
+  if (restoredStage) {
+    totalSec = Math.max(1, Number(restoredStage.min) || 1) * 60;
+    remainingSec = totalSec;
+    rampConfig = null;
+    document.getElementById('activeStageName').textContent = restoredRecipe.name + ': ' + restoredStage.title;
+    document.getElementById('liveCurdTemp').textContent = restoredStage.temp + ' °C';
+    document.getElementById('liveInkbirdTemp').textContent = restoredStage.ink + ' °C';
+    document.getElementById('customMin').value = restoredStage.min;
+    document.getElementById('customSec').value = 0;
+    updateTimerUI();
+  }
+}
 updateBackupReminder();
 }
 
