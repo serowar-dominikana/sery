@@ -121,6 +121,7 @@ private struct RecipeEditorView: View {
     @State private var category: String
     @State private var milkLiters: String
     @State private var notes: String
+    @State private var stages: [RecipeStage]
 
     private let categories = [
         "Sery miękkie", "Sery twarde", "Włoskie zwarowe",
@@ -133,6 +134,7 @@ private struct RecipeEditorView: View {
         _category = State(initialValue: recipe?.category ?? "Sery miękkie")
         _milkLiters = State(initialValue: recipe.map { String($0.milkLiters) } ?? "7.5")
         _notes = State(initialValue: recipe?.notes ?? "")
+        _stages = State(initialValue: recipe?.stages ?? [])
     }
 
     var body: some View {
@@ -147,36 +149,27 @@ private struct RecipeEditorView: View {
                         .keyboardType(.decimalPad)
                 }
 
+                Section("Etapy receptury") {
+                    if stages.isEmpty {
+                        Text("Nie dodano jeszcze etapów.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach($stages) { $stage in
+                        StageEditorRow(stage: $stage)
+                    }
+                    .onDelete { offsets in
+                        stages.remove(atOffsets: offsets)
+                    }
+                    Button {
+                        stages.append(RecipeStage(name: "Nowy etap"))
+                    } label: {
+                        Label("Dodaj etap", systemImage: "plus.circle.fill")
+                    }
+                }
+
                 Section("Notatki technologiczne") {
                     TextEditor(text: $notes)
                         .frame(minHeight: 110)
-                }
-
-                if let original, !original.stages.isEmpty {
-                    Section("Etapy receptury") {
-                        ForEach(original.stages) { stage in
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(stage.name).font(.headline)
-                                Text("Czas: \(stage.durationMinutes) min")
-                                    .font(.caption)
-                                if let milkTemp = stage.milkTemperatureCelsius {
-                                    Text("Temperatura mleka: \(milkTemp.formatted()) °C")
-                                        .font(.subheadline)
-                                }
-                                if let bathTemp = stage.inkbirdTemperatureCelsius {
-                                    Text("Nastawa Inkbird: \(bathTemp.formatted()) °C")
-                                        .font(.subheadline)
-                                }
-                                if !stage.instruction.isEmpty {
-                                    Text(stage.instruction).font(.subheadline)
-                                }
-                            }
-                            .padding(.vertical, 3)
-                        }
-                        Text("Pełna edycja etapów i ich parametrów będzie kolejnym modułem.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
                 }
             }
             .navigationTitle(original == nil ? "Nowa receptura" : "Edytuj recepturę")
@@ -204,10 +197,48 @@ private struct RecipeEditorView: View {
             recipe.category = category
             recipe.milkLiters = parsedMilk
             recipe.notes = notes
+            recipe.stages = stages
             store.update(recipe)
         } else {
-            store.add(Recipe(name: trimmedName, category: category, milkLiters: parsedMilk, notes: notes))
+            store.add(Recipe(name: trimmedName, category: category, milkLiters: parsedMilk, notes: notes, stages: stages))
         }
         dismiss()
+    }
+}
+
+private struct StageEditorRow: View {
+    @Binding var stage: RecipeStage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField("Nazwa etapu", text: $stage.name)
+                .font(.headline)
+            TextField("Czas trwania (min)", text: durationText)
+                .keyboardType(.numberPad)
+            TextField("Temperatura mleka (°C)", text: optionalNumber(\.milkTemperatureCelsius))
+                .keyboardType(.decimalPad)
+            TextField("Nastawa Inkbird (°C)", text: optionalNumber(\.inkbirdTemperatureCelsius))
+                .keyboardType(.decimalPad)
+            TextField("Instrukcja / uwagi do etapu", text: $stage.instruction, axis: .vertical)
+                .lineLimit(2...5)
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var durationText: Binding<String> {
+        Binding(
+            get: { String(stage.durationMinutes) },
+            set: { stage.durationMinutes = max(0, Int($0) ?? 0) }
+        )
+    }
+
+    private func optionalNumber(_ keyPath: WritableKeyPath<RecipeStage, Double?>) -> Binding<String> {
+        Binding(
+            get: { stage[keyPath: keyPath].map { String($0) } ?? "" },
+            set: {
+                let value = $0.replacingOccurrences(of: ",", with: ".")
+                stage[keyPath: keyPath] = value.isEmpty ? nil : Double(value)
+            }
+        )
     }
 }
