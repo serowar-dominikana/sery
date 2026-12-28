@@ -983,6 +983,20 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
         <div><label for="prodTemp">Temp. procesu (°C)</label><input type="number" id="prodTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
         <div><label for="prodDuration">Czas produkcji (min)</label><input type="number" id="prodDuration" min="0" step="1" placeholder="np. 240" /></div>
       </div>
+      <div class="card" style="margin-top:12px;padding:12px;border:1px solid var(--primary);">
+        <h3 style="margin:0 0 6px;font-size:15px;">🧪 Pomiary pH w trakcie procesu</h3>
+        <p id="prodPhTargetHint" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Po wybraniu receptury ZIBI pokaże zapisany punkt kontrolny pH, jeśli został określony.</p>
+        <div class="grid-2">
+          <div><label for="prodPHStage">Etap / moment pomiaru</label><input type="text" id="prodPHStage" placeholder="np. po zakwaszaniu, przed prasą" /></div>
+          <div><label for="prodPHValue">Wynik pH</label><input type="number" id="prodPHValue" min="0" max="14" step="0.01" placeholder="np. 5.35" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label for="prodPHTemp">Temperatura próbki (°C, opcjonalnie)</label><input type="number" id="prodPHTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
+          <div><label for="prodPHNote">Uwagi do pomiaru</label><input type="text" id="prodPHNote" placeholder="np. próbka skrzepu" /></div>
+        </div>
+        <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="addProductionPHMeasurement()">＋ Dodaj pomiar pH do partii</button>
+        <div id="prodPHMeasurements" style="margin-top:8px;"></div>
+      </div>
       <div style="margin-top:8px;"><label for="prodNotes">Przebieg, obserwacje i uwagi</label><textarea id="prodNotes" rows="4" placeholder="Np. zachowanie skrzepu, czas prasowania, smak, problemy i wnioski na następną partię..."></textarea></div>
 
       <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="saveProductionEntry()">💾 Zapisz partię</button>
@@ -5016,6 +5030,7 @@ function saveVoiceSettings() {
 
 var productionEntries = [];
 var editingProductionId = null;
+var pendingPHMeasurements = [];
 try {
   var savedProduction = localStorage.getItem('zibi_production_journal');
   if (savedProduction) {
@@ -5038,7 +5053,8 @@ function refreshProductionRecipeOptions() {
 
 function clearProductionForm() {
   editingProductionId = null;
-  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes'].forEach(function(id) {
+  pendingPHMeasurements = [];
+  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes','prodPHStage','prodPHValue','prodPHTemp','prodPHNote'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
   });
   document.getElementById('prodDate').value = todayISO();
@@ -5046,6 +5062,8 @@ function clearProductionForm() {
   document.getElementById('prodCancelEdit').style.display = 'none';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz partię';
   updateProductionYieldPreview();
+  renderProductionPHMeasurements();
+  updateProductionPhTargetHint();
 }
 
 function productionNumber(id) {
@@ -5081,10 +5099,83 @@ function productionSnapshot(entry) {
     milkLiters: entry.milkLiters == null ? null : entry.milkLiters,
     yieldGrams: entry.yieldGrams == null ? null : entry.yieldGrams,
     ph: entry.ph == null ? null : entry.ph,
+    phMeasurements: Array.isArray(entry.phMeasurements) ? JSON.parse(JSON.stringify(entry.phMeasurements)) : [],
     tempC: entry.tempC == null ? null : entry.tempC,
     durationMin: entry.durationMin == null ? null : entry.durationMin,
     notes: entry.notes || ''
   };
+}
+
+function findProductionRecipe(cheese) {
+  var name = String(cheese || '').trim().toLocaleLowerCase('pl');
+  if (!name) return null;
+  return (Array.isArray(recipes) ? recipes : []).find(function(r) {
+    return String(r.name || '').trim().toLocaleLowerCase('pl') === name;
+  }) || null;
+}
+
+function productionPhTargetText(entry) {
+  var recipe = entry && entry.recipeId != null
+    ? recipes.find(function(r) { return String(r.id) === String(entry.recipeId); })
+    : findProductionRecipe(entry && entry.cheese);
+  return recipe && String(recipe.phTarget || '').trim() ? String(recipe.phTarget).trim() : '';
+}
+
+function updateProductionPhTargetHint() {
+  var hint = document.getElementById('prodPhTargetHint');
+  if (!hint) return;
+  var recipe = findProductionRecipe(document.getElementById('prodCheese').value);
+  if (!recipe) {
+    hint.textContent = 'Wpisz dokładną nazwę receptury z bazy, aby zobaczyć jej punkt kontrolny pH. Brak celu nie blokuje zapisu pomiarów.';
+  } else if (String(recipe.phTarget || '').trim()) {
+    hint.textContent = 'Punkt kontrolny z receptury: ' + recipe.phTarget + ' — traktuj go jako wskazówkę technologiczną dla właściwego etapu.';
+  } else {
+    hint.textContent = 'Ta receptura nie ma jawnie określonego celu pH. Nie wpisujemy wartości domyślnej; zapisuj pomiary i ustal cel na podstawie sprawdzonej technologii.';
+  }
+}
+
+function renderProductionPHMeasurements() {
+  var box = document.getElementById('prodPHMeasurements');
+  if (!box) return;
+  if (!pendingPHMeasurements.length) {
+    box.innerHTML = '<p style="font-size:11px;color:var(--muted);margin:6px 0 0;">Nie dodano jeszcze pomiarów pH.</p>';
+    return;
+  }
+  box.innerHTML = '<strong style="font-size:12px;">Pomiary tej partii (' + pendingPHMeasurements.length + ')</strong>' +
+    pendingPHMeasurements.map(function(m, index) {
+      return '<div class="stage-item" style="margin-top:6px;padding:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+        '<div style="font-size:12px;min-width:0;"><strong>pH ' + agingEsc(m.value) + '</strong> · ' + agingEsc(m.stage || 'Etap nieopisany') +
+        '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' + agingEsc(m.measuredAt || '') +
+        (m.tempC != null ? ' · ' + agingEsc(m.tempC) + '°C' : '') +
+        (m.note ? ' · ' + agingEsc(m.note) : '') + '</div></div>' +
+        '<button type="button" class="btn-danger btn-sm" onclick="removeProductionPHMeasurement(' + index + ')">Usuń</button></div>';
+    }).join('');
+}
+
+function addProductionPHMeasurement() {
+  var valueText = document.getElementById('prodPHValue').value;
+  var value = valueText === '' ? null : Number(valueText);
+  var tempText = document.getElementById('prodPHTemp').value;
+  var tempC = tempText === '' ? null : Number(tempText);
+  if (value === null || !Number.isFinite(value) || value < 0 || value > 14) return alert('Wpisz prawidłowy wynik pH w zakresie 0–14.');
+  if (tempC !== null && (!Number.isFinite(tempC) || tempC < -10 || tempC > 120)) return alert('Sprawdź temperaturę próbki.');
+  pendingPHMeasurements.push({
+    measuredAt: new Date().toLocaleString('pl-PL'),
+    stage: document.getElementById('prodPHStage').value.trim(),
+    value: Math.round(value * 100) / 100,
+    tempC: tempC,
+    note: document.getElementById('prodPHNote').value.trim()
+  });
+  document.getElementById('prodPHValue').value = '';
+  document.getElementById('prodPHTemp').value = '';
+  document.getElementById('prodPHNote').value = '';
+  renderProductionPHMeasurements();
+}
+
+function removeProductionPHMeasurement(index) {
+  if (index < 0 || index >= pendingPHMeasurements.length) return;
+  pendingPHMeasurements.splice(index, 1);
+  renderProductionPHMeasurements();
 }
 
 function saveProductionEntry() {
@@ -5102,14 +5193,18 @@ function saveProductionEntry() {
   if (ph !== null && (ph < 0 || ph > 14)) return alert('pH musi mieścić się w zakresie 0–14.');
   if (tempC !== null && (tempC < -10 || tempC > 120)) return alert('Sprawdź temperaturę procesu.');
   if (durationMin !== null && durationMin < 0) return alert('Czas produkcji nie może być ujemny.');
+  var matchedRecipe = findProductionRecipe(cheese);
+  var latestPHMeasurement = pendingPHMeasurements.length ? pendingPHMeasurements[pendingPHMeasurements.length - 1].value : null;
   var entry = {
     id: editingProductionId || Date.now(),
     date: document.getElementById('prodDate').value || todayISO(),
     batch: document.getElementById('prodBatch').value.trim(),
     cheese: cheese,
+    recipeId: matchedRecipe ? matchedRecipe.id : null,
     milkLiters: milk,
     yieldGrams: yieldGrams,
-    ph: ph,
+    ph: latestPHMeasurement !== null ? latestPHMeasurement : ph,
+    phMeasurements: pendingPHMeasurements.slice(),
     tempC: tempC,
     durationMin: durationMin,
     notes: document.getElementById('prodNotes').value.trim(),
@@ -5146,6 +5241,9 @@ function editProductionEntry(id) {
   document.getElementById('prodTemp').value = entry.tempC == null ? '' : entry.tempC;
   document.getElementById('prodDuration').value = entry.durationMin == null ? '' : entry.durationMin;
   document.getElementById('prodNotes').value = entry.notes || '';
+  pendingPHMeasurements = Array.isArray(entry.phMeasurements) ? JSON.parse(JSON.stringify(entry.phMeasurements)) : [];
+  renderProductionPHMeasurements();
+  updateProductionPhTargetHint();
   document.getElementById('prodEditHint').style.display = 'block';
   document.getElementById('prodCancelEdit').style.display = 'block';
   document.querySelector('#tab-production .btn-primary.btn-block').textContent = '💾 Zapisz zmiany';
@@ -5210,7 +5308,9 @@ function renderProductionJournal() {
       '</div>' +
       '<div style="font-size:12px;margin-top:8px;">' + (e.milkLiters != null ? 'Mleko: <strong>' + agingEsc(e.milkLiters) + ' l</strong>' : '') + (e.milkLiters != null && e.yieldGrams != null ? ' · ' : '') + (e.yieldGrams != null ? 'Uzysk: <strong>' + agingEsc(e.yieldGrams) + ' g</strong>' : '') + '</div>' +
       (m ? '<div style="font-size:12px;margin-top:5px;">Wydajność: <strong>' + m.gramsPerLiter.toFixed(1) + ' g/l</strong> · <strong>' + m.percent.toFixed(2) + '%</strong></div>' : '') +
-      '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
+      '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'Ostatnie pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
+      (productionPhTargetText(e) ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">Punkt kontrolny receptury: ' + agingEsc(productionPhTargetText(e)) + '</div>' : '') +
+      (Array.isArray(e.phMeasurements) && e.phMeasurements.length ? '<details style="margin-top:7px;"><summary style="font-size:12px;cursor:pointer;">Historia pomiarów pH (' + e.phMeasurements.length + ')</summary>' + e.phMeasurements.map(function(pm) { return '<div style="font-size:11px;border-top:1px solid var(--border);padding:6px 0;margin-top:4px;"><strong>pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '<br>' + agingEsc(pm.measuredAt || '') + (pm.tempC != null ? ' · ' + agingEsc(pm.tempC) + '°C' : '') + (pm.note ? ' · ' + agingEsc(pm.note) : '') + '</div>'; }).join('') + '</details>' : '') +
       (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
       (history.length ? '<details style="margin-top:8px;"><summary style="font-size:12px;cursor:pointer;">Historia zmian (' + history.length + ')</summary>' + history.map(function(h) {
         var hm = productionMetrics(h.milkLiters,h.yieldGrams);
