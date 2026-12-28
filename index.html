@@ -5037,6 +5037,8 @@ function pauseProductionAssistant() {
   activeProductionSession.autoNext = !!activeRecipeRun.autoNext;
   activeRecipeRun = null;
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; releaseScreenWakeLock(); }
+  var timerButton = document.getElementById('btnStartPause');
+  if (timerButton) { timerButton.textContent = '▶ Start'; timerButton.className = 'btn-success'; }
   saveProductionAssistantSession();
   renderRecipeGuide();
   renderProductionAssistant();
@@ -5053,12 +5055,12 @@ function resumeProductionAssistant() {
 
 function finishProductionAssistant() {
   if (!activeProductionSession) return;
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; releaseScreenWakeLock(); }
-  var timerButton = document.getElementById('btnStartPause');
-  if (timerButton) { timerButton.textContent = '▶ Start'; timerButton.className = 'btn-success'; }
   var recipe = recipes.find(function(r) { return Number(r.id) === Number(activeProductionSession.recipeId); });
   if (!recipe) return alert('Nie można odnaleźć receptury. Sesja pozostaje zachowana.');
   if (!confirm('Zapisać tę partię w dzienniku produkcji? Dotychczasowe wpisy nie zostaną zmienione.')) return;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; releaseScreenWakeLock(); }
+  var timerButton = document.getElementById('btnStartPause');
+  if (timerButton) { timerButton.textContent = '▶ Start'; timerButton.className = 'btn-success'; }
   var observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
   var phMeasurements = observations.filter(function(o) { return o.ph != null; }).map(function(o) { return { value:o.ph, stage:o.stage, sampleType:'other', measuredAt:o.at, measuredAtLabel:new Date(o.at).toLocaleString('pl-PL'), tempC:o.tempC, note:o.note || 'Pomiar z asystenta produkcji' }; });
   var temps = observations.filter(function(o) { return o.tempC != null; });
@@ -6255,7 +6257,7 @@ function exportAllData() {
   var backup = {
     app: 'ZIBI Asystent Serowarski',
     format: 'zibi-full-backup',
-    version: 5,
+    version: 6,
     exportedAt: new Date().toISOString(),
     recipes: recipes,
     agingBatches: agingBatches,
