@@ -991,9 +991,10 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
           <div><label for="prodPHValue">Wynik pH</label><input type="number" id="prodPHValue" min="0" max="14" step="0.01" placeholder="np. 5.35" /></div>
         </div>
         <div class="grid-2" style="margin-top:8px;">
-          <div><label for="prodPHTemp">Temperatura próbki (°C, opcjonalnie)</label><input type="number" id="prodPHTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
-          <div><label for="prodPHNote">Uwagi do pomiaru</label><input type="text" id="prodPHNote" placeholder="np. próbka skrzepu" /></div>
+          <div><label for="prodPHSample">Rodzaj próbki</label><select id="prodPHSample"><option value="curd">Skrzep / ser</option><option value="whey">Serwatka</option><option value="milk">Mleko</option><option value="core">Rdzeń sera</option><option value="rind">Skórka sera</option><option value="brine">Solanka</option><option value="other">Inna próbka</option></select></div>
+          <div><label for="prodPHTemp">Temperatura próbki (°C)</label><input type="number" id="prodPHTemp" min="-10" max="120" step="0.1" placeholder="np. 32" /></div>
         </div>
+        <div style="margin-top:8px;"><label for="prodPHNote">Uwagi do pomiaru</label><input type="text" id="prodPHNote" placeholder="np. próbka z górnej części formy" /></div>
         <button type="button" class="btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="addProductionPHMeasurement()">＋ Dodaj pomiar pH do partii</button>
         <div id="prodPHMeasurements" style="margin-top:8px;"></div>
       </div>
@@ -5418,7 +5419,7 @@ function refreshProductionRecipeOptions() {
 function clearProductionForm() {
   editingProductionId = null;
   pendingPHMeasurements = [];
-  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes','prodPHStage','prodPHValue','prodPHTemp','prodPHNote'].forEach(function(id) {
+  ['prodBatch','prodCheese','prodMilk','prodYield','prodPH','prodTemp','prodDuration','prodNotes','prodPHStage','prodPHValue','prodPHSample','prodPHTemp','prodPHNote'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
   });
   document.getElementById('prodDate').value = todayISO();
@@ -5538,7 +5539,7 @@ function updateProductionPhTargetHint() {
     hint.textContent = statusLabel + ': ' + recipe.phTarget +
       ' Etap pomiaru: ' + (recipe.phTargetStage || 'zgodnie z opisem receptury') +
       (recipe.phTargetSource ? ' Źródło / podstawa: ' + recipe.phTargetSource : '') +
-      ' Wynik pH zapisuj zawsze z informacją, czy próbka pochodzi z mleka, serwatki, skrzepu, rdzenia czy skórki.';
+      ' Zawsze zapisuj rodzaj próbki. Kalibruj miernik pH co najmniej dwoma buforami (zwykle pH 4 i 7); temperatura próbki i buforów wpływa na odczyt, a ATC nie usuwa zmian chemicznych pH próbki.';
   } else {
     hint.textContent = 'Brak zweryfikowanego punktu pH. Zapisuj pomiary bez automatycznego celu liczbowego.';
   }
@@ -5556,6 +5557,7 @@ function renderProductionPHMeasurements() {
       return '<div class="stage-item" style="margin-top:6px;padding:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
         '<div style="font-size:12px;min-width:0;"><strong>pH ' + agingEsc(m.value) + '</strong> · ' + agingEsc(m.stage || 'Etap nieopisany') +
         '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' + agingEsc(m.measuredAtLabel || m.measuredAt || '') +
+        (m.sampleType ? ' · próbka: ' + agingEsc(m.sampleType) : '') +
         (m.tempC != null ? ' · ' + agingEsc(m.tempC) + '°C' : '') +
         (m.note ? ' · ' + agingEsc(m.note) : '') + '</div></div>' +
         '<button type="button" class="btn-danger btn-sm" onclick="removeProductionPHMeasurement(' + index + ')">Usuń</button></div>';
@@ -5574,6 +5576,7 @@ function addProductionPHMeasurement() {
     measuredAtLabel: new Date().toLocaleString('pl-PL'),
     stage: document.getElementById('prodPHStage').value.trim(),
     value: Math.round(value * 100) / 100,
+    sampleType: document.getElementById('prodPHSample').value || 'curd',
     tempC: tempC,
     note: document.getElementById('prodPHNote').value.trim()
   });
@@ -5721,7 +5724,7 @@ function renderProductionJournal() {
       (m ? '<div style="font-size:12px;margin-top:5px;">Wydajność: <strong>' + m.gramsPerLiter.toFixed(1) + ' g/l</strong> · <strong>' + m.percent.toFixed(2) + '%</strong></div>' : '') +
       '<div style="font-size:12px;margin-top:5px;">' + (e.ph != null ? 'Ostatnie pH: <strong>' + agingEsc(e.ph) + '</strong> · ' : '') + (e.tempC != null ? 'Temperatura: <strong>' + agingEsc(e.tempC) + '°C</strong> · ' : '') + (e.durationMin != null ? 'Czas: <strong>' + agingEsc(e.durationMin) + ' min</strong>' : '') + '</div>' +
       (productionPhTargetText(e) ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + (e.recipeId != null && recipes.find(function(r) { return String(r.id) === String(e.recipeId); }) ? 'Etap kontroli pH: ' + agingEsc(recipes.find(function(r) { return String(r.id) === String(e.recipeId); }).phTargetStage || '') + ' · ' : '') + agingEsc(productionPhTargetText(e)) + '</div>' : '') +
-      (Array.isArray(e.phMeasurements) && e.phMeasurements.length ? '<div style="margin-top:7px;">' + e.phMeasurements.map(function(pm) { var warning = productionPhMeasurementStatus(e,pm); return warning ? '<div style="font-size:11px;padding:7px;margin-top:5px;border-radius:8px;background:rgba(217,119,6,.10);color:var(--text);">⚠️ ' + agingEsc(warning) + ' <strong>Pomiar pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '</div>' : ''; }).join('') + '</div>' + renderProductionPHChart(e) + '<details style="margin-top:7px;"><summary style="font-size:12px;cursor:pointer;">Historia pomiarów pH (' + e.phMeasurements.length + ')</summary>' + e.phMeasurements.map(function(pm) { return '<div style="font-size:11px;border-top:1px solid var(--border);padding:6px 0;margin-top:4px;"><strong>pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '<br>' + agingEsc(pm.measuredAtLabel || pm.measuredAt || '') + (pm.tempC != null ? ' · ' + agingEsc(pm.tempC) + '°C' : '') + (pm.note ? ' · ' + agingEsc(pm.note) : '') + '</div>'; }).join('') + '</details>' : '') +
+      (Array.isArray(e.phMeasurements) && e.phMeasurements.length ? '<div style="margin-top:7px;">' + e.phMeasurements.map(function(pm) { var warning = productionPhMeasurementStatus(e,pm); return warning ? '<div style="font-size:11px;padding:7px;margin-top:5px;border-radius:8px;background:rgba(217,119,6,.10);color:var(--text);">⚠️ ' + agingEsc(warning) + ' <strong>Pomiar pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '</div>' : ''; }).join('') + '</div>' + renderProductionPHChart(e) + '<details style="margin-top:7px;"><summary style="font-size:12px;cursor:pointer;">Historia pomiarów pH (' + e.phMeasurements.length + ')</summary>' + e.phMeasurements.map(function(pm) { return '<div style="font-size:11px;border-top:1px solid var(--border);padding:6px 0;margin-top:4px;"><strong>pH ' + agingEsc(pm.value) + '</strong> · ' + agingEsc(pm.stage || 'Etap nieopisany') + '<br>' + agingEsc(pm.measuredAtLabel || pm.measuredAt || '') + (pm.sampleType ? ' · próbka: ' + agingEsc(pm.sampleType) : '') + (pm.tempC != null ? ' · ' + agingEsc(pm.tempC) + '°C' : '') + (pm.note ? ' · ' + agingEsc(pm.note) : '') + '</div>'; }).join('') + '</details>' : '') +
       (e.notes ? '<p style="font-size:12px;line-height:1.5;margin:8px 0 0;white-space:pre-wrap;">' + agingEsc(e.notes) + '</p>' : '') +
       (history.length ? '<details style="margin-top:8px;"><summary style="font-size:12px;cursor:pointer;">Historia zmian (' + history.length + ')</summary>' + history.map(function(h) {
         var hm = productionMetrics(h.milkLiters,h.yieldGrams);
