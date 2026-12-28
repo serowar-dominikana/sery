@@ -1,9 +1,13 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct RecipesView: View {
     @Environment(RecipeStore.self) private var store
     @State private var showingEditor = false
     @State private var editingRecipe: Recipe?
+    @State private var showingImporter = false
+    @State private var importMessage = ""
+    @State private var showingImportResult = false
 
     var body: some View {
         NavigationStack {
@@ -12,7 +16,7 @@ struct RecipesView: View {
                     ContentUnavailableView(
                         "Brak receptur",
                         systemImage: "book.closed",
-                        description: Text("Receptury zostaną przeniesione z kopii zapasowej dotychczasowego ZIBI. Możesz też dodać nową.")
+                        description: Text("Zaimportuj kopię JSON z dotychczasowego ZIBI albo dodaj nową recepturę.")
                     )
                 } else {
                     List {
@@ -44,13 +48,51 @@ struct RecipesView: View {
             }
             .navigationTitle("Receptury")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showingImporter = true
+                    } label: {
+                        Label("Importuj", systemImage: "square.and.arrow.down")
+                    }
                     Button {
                         showingEditor = true
                     } label: {
                         Label("Nowa", systemImage: "plus")
                     }
                 }
+            }
+            .fileImporter(
+                isPresented: $showingImporter,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                do {
+                    guard let url = try result.get().first else { return }
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    let data = try Data(contentsOf: url)
+                    let summary = try store.importLegacyBackup(data: data)
+                    let preserved = summary.preservedOtherSections
+                        .map { "\($0.key): \($0.value)" }
+                        .joined(separator: "\n")
+                    importMessage = """
+                    Dodano receptury: \(summary.importedRecipes)
+                    Pominięto już istniejące: \(summary.skippedRecipes)
+
+                    Oryginalna kopia została zachowana w pamięci aplikacji.
+                    Pozostałe dane w kopii:
+                    \(preserved)
+                    """
+                    showingImportResult = true
+                } catch {
+                    importMessage = "Import nie został wykonany.\n\(error.localizedDescription)"
+                    showingImportResult = true
+                }
+            }
+            .alert("Wynik importu ZIBI", isPresented: $showingImportResult) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(importMessage)
             }
             .sheet(isPresented: $showingEditor) {
                 RecipeEditorView()
@@ -113,15 +155,25 @@ private struct RecipeEditorView: View {
                 if let original, !original.stages.isEmpty {
                     Section("Etapy receptury") {
                         ForEach(original.stages) { stage in
-                            VStack(alignment: .leading) {
+                            VStack(alignment: .leading, spacing: 5) {
                                 Text(stage.name).font(.headline)
-                                Text("\(stage.durationMinutes) min")
+                                Text("Czas: \(stage.durationMinutes) min")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                Text(stage.instruction).font(.subheadline)
+                                if let milkTemp = stage.milkTemperatureCelsius {
+                                    Text("Temperatura mleka: \(milkTemp.formatted()) °C")
+                                        .font(.subheadline)
+                                }
+                                if let bathTemp = stage.inkbirdTemperatureCelsius {
+                                    Text("Nastawa Inkbird: \(bathTemp.formatted()) °C")
+                                        .font(.subheadline)
+                                }
+                                if !stage.instruction.isEmpty {
+                                    Text(stage.instruction).font(.subheadline)
+                                }
                             }
+                            .padding(.vertical, 3)
                         }
-                        Text("Edytor etapów zostanie dodany w następnym etapie portowania.")
+                        Text("Pełna edycja etapów i ich parametrów będzie kolejnym modułem.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
