@@ -2773,6 +2773,168 @@ var RECIPE_CULTURE_SOURCES = [
   {label:'Lallemand — kultury powierzchniowe, pleśniowe i propionowe',url:'https://www.lallemandspecialtycultures.com/en/our-solutions/dairy-cultures/cheese-surface-ripening-cultures/'},
   {label:'Optiferm — kultury białej i niebieskiej pleśni oraz propionowe',url:'https://www.optiferm.de/en/produkt/surface-and-ripening-cultures/'},
   {label:'Cheesemaking Australia — tabela kultur i zastosowań',url:'https://www.cheesemaking.com.au/wp-content/uploads/2020/11/Cultures-Reference-Chart-11-20.pdf'}
+,
+ {
+  id:166,category:'Sery pleśniowe',name:'Cornish Yarg – ser owinięty liśćmi pokrzywy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura mezofilna; ewentualna kultura powierzchniowa zgodnie z wybranym sposobem pielęgnacji skórki.',
+  cultureNotes:'Dawki startera, podpuszczki i ewentualnych kultur skórki dobierz wyłącznie z etykiety producenta. Nie stosuj pokrzyw z niepewnego źródła.',
+  phTarget:'Kontroluj prawidłowe zakwaszenie przed formowaniem i soleniem; nie zastępuj pomiaru pH samym czasem.',
+  extra:'Mleko krowie, czyste i dokładnie umyte młode liście pokrzywy, sól niejodowana. Dawki kultur i podpuszczki według etykiety.',
+  notes:'Domowa interpretacja sera w stylu Cornish Yarg. Charakterystyczne liście pokrzywy nakłada się na osuszoną powierzchnię kręgu. Oryginalna nazwa i status regionalny dotyczą produkcji w Kornwalii; ta receptura nie jest certyfikowanym Cornish Yarg.',
+  source:'https://www.albionfinefoods.com/cornish-yarg/p/104',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:45,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C. Dodaj kulturę mezofilną zgodnie z dawką producenta i pozostaw do dojrzewania.'},
+   {title:'Koagulacja',min:45,temp:32,ink:32,instruction:'Dodaj rozcieńczoną podpuszczkę według etykiety. Pozostaw bez ruchu do uzyskania czystego przełomu.'},
+   {title:'Krojenie skrzepu',min:15,temp:32,ink:32,instruction:'Pokrój skrzep w kostkę około 1–1,5 cm i pozostaw na kilka minut, aby ziarno się obkurczyło.'},
+   {title:'Delikatne osuszanie ziarna',min:20,temp:35,ink:35,instruction:'Powoli podnieś temperaturę do około 35°C, delikatnie mieszając. Nie przesusz ziarna; ma pozostać dość wilgotne.'},
+   {title:'Odsączanie i formowanie',min:90,temp:25,ink:25,instruction:'Odlej serwatkę, przełóż skrzep do formy i pozwól mu odciekać. Obracaj kilkukrotnie; prasuj lekko, tylko do zamknięcia powierzchni.'},
+   {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Posól powierzchnię według masy sera i zaleceń technologicznych. Osusz w chłodnym, przewiewnym miejscu, aż powierzchnia będzie sucha w dotyku.'},
+   {title:'Nakładanie pokrzyw',min:60,temp:12,ink:12,instruction:'Ułóż dokładnie umyte, sparzone i osuszone młode liście pokrzywy na powierzchni i bokach sera. Dociśnij je delikatnie do skórki.'},
+   {title:'Dojrzewanie',min:57600,temp:11,ink:11,instruction:'Dojrzewaj orientacyjnie 4–6 tygodni w 10–12°C i wysokiej wilgotności, regularnie obracając. Kontroluj skórkę i higienę komory.'}
+  ]
+ },
+ {
+  id:167,category:'Sery twarde',name:'Cotherstone – kruchy ser w stylu Dales',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura mezofilna do sera o świeżym, lekko kwaśnym profilu.',
+  cultureNotes:'Dawki kultury i podpuszczki ustal według etykiet wybranych preparatów. Tradycyjny Cotherstone występuje jako ser świeży lub krótko dojrzewający.',
+  phTarget:'Dąż do łagodnego zakwaszenia i kruchej, wilgotnej tekstury; w próbach zapisuj pH przy odsączaniu i soleniu.',
+  extra:'Mleko krowie; sól niejodowana. Wariant domowy inspirowany serami Dales, nie certyfikowany produkt regionalny.',
+  notes:'Cotherstone jest serem z Teesdale, podobnym do Wensleydale i Swaledale: jasnym, kruchym i lacticznym. Receptura jest interpretacją małej partii; tradycyjne wykonanie i dojrzewanie różnią się między wytwórcami.',
+  source:'https://www.nealsyarddairy.co.uk/products/cotherstone',
+  stages:[
+   {title:'Podgrzanie i dodanie kultury',min:40,temp:30,ink:30,instruction:'Podgrzej mleko do 30°C. Dodaj kulturę mezofilną zgodnie z instrukcją producenta i pozostaw do łagodnego zakwaszenia.'},
+   {title:'Koagulacja',min:40,temp:30,ink:30,instruction:'Dodaj podpuszczkę według etykiety. Pozostaw bez poruszania do odpowiednio zwartego skrzepu.'},
+   {title:'Krojenie i odpoczynek',min:15,temp:30,ink:30,instruction:'Pokrój skrzep na większe ziarno około 1,5–2 cm. Pozostaw na 5–10 minut.'},
+   {title:'Łagodne mieszanie',min:20,temp:32,ink:32,instruction:'Delikatnie mieszaj i podnieś temperaturę najwyżej do około 32°C. Zachowaj wilgotność ziarna charakterystyczną dla sera kruchego.'},
+   {title:'Odsączanie',min:60,temp:25,ink:25,instruction:'Odlej serwatkę i odsączaj skrzep w chuście lub formie. Nie ugniataj nadmiernie, aby zachować kruchą strukturę.'},
+   {title:'Solenie i formowanie',min:1440,temp:12,ink:12,instruction:'Posól według masy sera i uformuj. Obracaj podczas dalszego odciekania; dla bardziej zwartego wariantu zastosuj tylko lekkie prasowanie.'},
+   {title:'Dojrzewanie krótkie',min:43200,temp:10,ink:10,instruction:'Możesz spożywać świeży po schłodzeniu albo dojrzewać około 3–4 tygodni w 8–10°C. Regularnie obracaj i kontroluj skórkę.'}
+  ]
+ },
+ {
+  id:168,category:'Sery maziowe',name:'Taleggio – włoski ser z mytą skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura mezofilna; do skórki Brevibacterium linens oraz Geotrichum candidum według planu dojrzewania.',
+  cultureNotes:'Dawki kultur i podpuszczki wyłącznie według danych producenta. Nie zaszczepiaj powierzchni preparatem bez potwierdzonego przeznaczenia do serów.',
+  phTarget:'Kontroluj zakwaszenie podczas formowania i po odcieku; etap ciepłego odciekania powinien rozwijać sprężystą, wilgotną teksturę.',
+  extra:'Mleko krowie, sól niejodowana, czysta solanka do mycia skórki. Tradycyjnie ser formowany w kwadratowych formach.',
+  notes:'Domowy wariant Taleggio. Kluczowe są wilgotny skrzep, ciepłe odciekanie w formie oraz regularna, higieniczna pielęgnacja skórki. Nazwa PDO jest zastrzeżona dla sera spełniającego wymagania pochodzenia i specyfikacji.',
+  source:'https://cheesemaking.com/pages/taleggio-cheese-making-recipe-instructions',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:45,temp:34,ink:34,instruction:'Podgrzej mleko do 34°C. Dodaj kulturę mezofilną zgodnie z etykietą; kultury skórkowe stosuj tylko według instrukcji producenta.'},
+   {title:'Koagulacja',min:45,temp:34,ink:34,instruction:'Dodaj podpuszczkę według mocy preparatu i pozostaw do uzyskania delikatnego, ale dającego się kroić skrzepu.'},
+   {title:'Krojenie skrzepu',min:15,temp:34,ink:34,instruction:'Pokrój skrzep na większe kostki około 2–3 cm. Mieszaj bardzo delikatnie i krótko, aby nie przesuszyć ziarna.'},
+   {title:'Odsączanie w formie',min:180,temp:30,ink:30,instruction:'Przełóż ziarno do kwadratowej formy. Obracaj wielokrotnie, pozwalając serwatce odpływać bez silnego prasowania.'},
+   {title:'Ciepłe odciekanie',min:1080,temp:22,ink:22,instruction:'Pozostaw w kontrolowanych, czystych warunkach około 18 godzin, obracając. Nie dopuszczaj do nadmiernego zakwaszenia; kontroluj pH.'},
+   {title:'Solenie',min:720,temp:12,ink:12,instruction:'Zastosuj solenie powierzchniowe lub solankę dobraną do wielkości sera. Po soleniu osusz powierzchnię.'},
+   {title:'Dojrzewanie i mycie skórki',min:86400,temp:11,ink:11,instruction:'Dojrzewaj orientacyjnie około 2 miesiące w 10–12°C i wysokiej wilgotności. Regularnie obracaj i przemywaj skórkę czystą, odpowiednio przygotowaną solanką.'}
+  ]
+ },
+ {
+  id:169,category:'Sery maziowe',name:'Munster – francuski ser z pomarańczową skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura mezofilna; Geotrichum candidum i Brevibacterium linens do dojrzewania powierzchniowego.',
+  cultureNotes:'Dawki kultur i podpuszczki dobierz z etykiet producentów. Kultury skórkowe muszą być przeznaczone do dojrzewania serów.',
+  phTarget:'Kontroluj pH po koagulacji, odcieku i podczas dojrzewania; regularne mycie skórki nie zastępuje kontroli higieny.',
+  extra:'Mleko krowie, sól niejodowana, solanka do przemywania skórki. Wymaga komory o stabilnej wysokiej wilgotności.',
+  notes:'Domowy wariant Munster/Géromé. Charakterystyczny aromat i pomarańczowa maź powstają dzięki pielęgnacji powierzchni. Oryginalny status PDO dotyczy określonego obszaru i specyfikacji.',
+  source:'https://cheesemaking.com/products/munster-recipe',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:60,temp:32,ink:32,instruction:'Podgrzej mleko do 32°C. Dodaj kulturę mezofilną oraz kultury dojrzewania zgodnie z ich etykietami.'},
+   {title:'Koagulacja',min:45,temp:32,ink:32,instruction:'Dodaj podpuszczkę zgodnie z mocą preparatu. Pozostaw do uzyskania czystego przełomu.'},
+   {title:'Krojenie skrzepu',min:15,temp:32,ink:32,instruction:'Pokrój skrzep w kostkę około 2 cm. Pozostaw na kilka minut, następnie delikatnie zamieszaj.'},
+   {title:'Odsączanie i formowanie',min:180,temp:25,ink:25,instruction:'Przełóż skrzep do małych form. Obracaj regularnie, pozwalając serwatce swobodnie odpływać; nie prasuj mocno.'},
+   {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Posól powierzchnię lub zastosuj solankę odpowiednią do wielkości sera. Osusz do powstania stabilnej powierzchni.'},
+   {title:'Dojrzewanie i mycie skórki',min:129600,temp:12,ink:12,instruction:'Dojrzewaj około 3 miesiące w 10–13°C i wysokiej wilgotności. Regularnie obracaj i przemywaj skórkę delikatną solanką zgodnie z planem pielęgnacji.'}
+  ]
+ },
+ {
+  id:170,category:'Sery maziowe',name:'Saint-Nectaire – francuski ser z naturalną skórką',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura mezofilna; Geotrichum candidum do rozwoju skórki.',
+  cultureNotes:'Dawki kultur i podpuszczki według producenta. W recepturze nie przypisano konkretnego handlowego preparatu.',
+  phTarget:'Kontroluj pH podczas formowania i prasowania; dojrzewanie prowadź dopiero po prawidłowym odcieku i osuszeniu.',
+  extra:'Mleko krowie, sól niejodowana. Pielęgnacja naturalnej skórki wymaga czystej komory i regularnego obracania.',
+  notes:'Domowa interpretacja sera w stylu Saint-Nectaire. Oryginalny Saint-Nectaire AOP może być produkowany wyłącznie w określonym regionie Francji; receptura nie nadaje prawa do tej nazwy handlowej.',
+  source:'https://cheesemaking.com/pages/saint-nectaire-cheese-making-recipe-instructions',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:45,temp:32,ink:32,instruction:'Podgrzej mleko do około 32°C. Dodaj kulturę mezofilną i Geotrichum candidum zgodnie z etykietami.'},
+   {title:'Koagulacja',min:45,temp:32,ink:32,instruction:'Dodaj podpuszczkę według zaleceń producenta i pozostaw bez ruchu do czystego przełomu.'},
+   {title:'Krojenie i osiadanie',min:20,temp:32,ink:32,instruction:'Pokrój skrzep na ziarno wielkości orzecha laskowego. Pozostaw na kilka minut, aby ziarno osiadło.'},
+   {title:'Odsączanie i formowanie',min:90,temp:25,ink:25,instruction:'Odlej serwatkę, przełóż skrzep do formy i obracaj. Stosuj umiarkowane prasowanie, kontrolując odpływ serwatki.'},
+   {title:'Solenie i osuszanie',min:1440,temp:12,ink:12,instruction:'Posól zgodnie z masą sera lub zastosuj odpowiednio dobraną solankę. Osusz powierzchnię przed dojrzewaniem.'},
+   {title:'Dojrzewanie',min:86400,temp:11,ink:11,instruction:'Dojrzewaj orientacyjnie około 2 miesiące w 10–12°C i wysokiej wilgotności. Obracaj, kontroluj skórkę i zapisuj zmiany.'}
+  ]
+ },
+ {
+  id:171,category:'Sery twarde',name:'Ossau-Iraty – owczy ser pirenejski',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura odpowiednia do serów owczych, zwykle mezofilna lub mieszana dobrana do mleka i profilu technologicznego.',
+  cultureNotes:'Dawki startera i podpuszczki według producenta. Użyj mleka owczego; nie zakładaj identycznego zachowania mleka krowiego.',
+  phTarget:'Kontroluj pH podczas zakwaszania, prasowania i przed soleniem. Zapisuj pH oraz czas odcieku dla kolejnych prób.',
+  extra:'Mleko owcze, sól niejodowana, forma do sera prasowanego. Wariant domowy poza regionem nie jest serem PDO Ossau-Iraty.',
+  notes:'Domowy ser w stylu pirenejskiego sera owczego. Tradycyjny Ossau-Iraty jest wytwarzany z mleka owczego w określonym obszarze; receptura wymaga mleka owczego i dostosowania parametrów do jego składu.',
+  source:'https://academyofcheese.org/wp-content/uploads/2023/05/AC_75_CHEESE_BROCHURE_L2_FEB22_v2.pdf',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie mleka owczego',min:45,temp:32,ink:32,instruction:'Podgrzej mleko owcze do około 32°C. Dodaj dobraną kulturę zgodnie z etykietą i pozostaw do wstępnego zakwaszenia.'},
+   {title:'Koagulacja',min:40,temp:32,ink:32,instruction:'Dodaj podpuszczkę według mocy preparatu. Pozostaw do zwartego skrzepu.'},
+   {title:'Krojenie skrzepu',min:15,temp:32,ink:32,instruction:'Pokrój skrzep na drobne ziarno. Rozpocznij delikatne mieszanie, aby zapobiec sklejaniu.'},
+   {title:'Dogrzewanie i osuszanie',min:30,temp:38,ink:38,instruction:'Powoli dogrzej do około 38°C, stale delikatnie mieszając. Ziarno powinno się obkurczyć, ale nie przesuszyć.'},
+   {title:'Formowanie i prasowanie',min:360,temp:25,ink:25,instruction:'Odlej serwatkę, przełóż do formy i prasuj stopniowo, obracając. Kontroluj odpływ serwatki i zakwaszenie.'},
+   {title:'Solenie',min:1440,temp:12,ink:12,instruction:'Zastosuj solankę dobraną do masy i grubości kręgu albo solenie powierzchniowe według sprawdzonej procedury.'},
+   {title:'Dojrzewanie',min:172800,temp:11,ink:11,instruction:'Dojrzewaj co najmniej około 80–120 dni w 10–12°C i wilgotności około 80–85%. Regularnie obracaj i kontroluj skórkę.'}
+  ]
+ },
+ {
+  id:172,category:'Sery maziowe',name:'Tête de Moine – szwajcarski ser do skrawania w rozetki',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura termofilna; Geotrichum candidum i Brevibacterium linens do pielęgnacji skórki.',
+  cultureNotes:'Dawki wszystkich kultur i podpuszczki dobierz z etykiet. Wariant domowy nie odtwarza automatycznie wymagań PDO.',
+  phTarget:'Kontroluj zakwaszenie w trakcie prasowania i po soleniu; pielęgnacja skórki powinna być prowadzona w stabilnej temperaturze i wilgotności.',
+  extra:'Mleko krowie, sól niejodowana, deski do dojrzewania i preparat do higienicznego mycia skórki. Tradycyjnie ser podaje się skrawany w rozetki.',
+  notes:'Domowa interpretacja półtwardego sera w stylu Tête de Moine. Oryginalny ser PDO ma szczegółową specyfikację, w tym tradycyjne warunki produkcji i dojrzewania.',
+  source:'https://cheesemaking.com/pages/tete-de-moine-cheese-making-recipe-instructions',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:60,temp:35,ink:35,instruction:'Podgrzej mleko do około 35°C. Dodaj kulturę termofilną oraz kultury dojrzewania zgodnie z etykietami.'},
+   {title:'Koagulacja',min:40,temp:35,ink:35,instruction:'Dodaj podpuszczkę według zaleceń producenta i pozostaw do uzyskania zwartego skrzepu.'},
+   {title:'Krojenie i dogrzewanie',min:35,temp:48,ink:48,instruction:'Pokrój skrzep na drobne ziarno i stopniowo dogrzej do około 48°C, delikatnie mieszając.'},
+   {title:'Odsączanie i prasowanie',min:360,temp:25,ink:25,instruction:'Przełóż ziarno do formy, prasuj stopniowo i obracaj, aż powierzchnia będzie zwarta.'},
+   {title:'Solenie w solance',min:720,temp:12,ink:12,instruction:'Zastosuj solankę dobraną do wielkości kręgu; czas solenia zależy od masy i grubości sera.'},
+   {title:'Dojrzewanie i pielęgnacja skórki',min:86400,temp:13,ink:13,instruction:'Dojrzewaj orientacyjnie około 2 miesiące w 13–14°C i około 90% wilgotności. Regularnie obracaj i delikatnie pielęgnuj skórkę solanką z właściwą kulturą.'}
+  ]
+ },
+ {
+  id:173,category:'Sery twarde',name:'Sbrinz – szwajcarski ser ekstra twardy',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Kultura do sera długo dojrzewającego, dobrana do mleka i wysokiej temperatury dogrzewania.',
+  cultureNotes:'Dawki kultur i podpuszczki wyłącznie według producenta. Nie stosuj niezweryfikowanej dawki startera do małej partii.',
+  phTarget:'Wymagana kontrola pH w trakcie zakwaszania, dogrzewania, prasowania i przed solanką. Zapisuj pH każdej próby.',
+  extra:'Mleko krowie, sól niejodowana, mocna forma i prasa. Sbrinz tradycyjnie dojrzewa bardzo długo; w tej skali partii wynik może różnić się od oryginału.',
+  notes:'Domowa interpretacja sera ekstra twardego w stylu Sbrinz. Oryginalny Sbrinz AOP jest związany z określonym regionem Szwajcarii i surowym mlekiem; domowy wyrób nie jest produktem AOP.',
+  source:'https://www.fondazioneslowfood.com/en/slow-food-presidia/mountain-pasture-sbrinz/',
+  stages:[
+   {title:'Podgrzanie i zaszczepienie',min:45,temp:32,ink:32,instruction:'Podgrzej mleko do około 32°C. Dodaj kulturę zgodnie z instrukcją producenta i pozostaw do wstępnego zakwaszenia.'},
+   {title:'Koagulacja',min:35,temp:32,ink:32,instruction:'Dodaj podpuszczkę według etykiety. Pozostaw do zwartego skrzepu.'},
+   {title:'Bardzo drobne krojenie',min:20,temp:32,ink:32,instruction:'Pokrój skrzep bardzo drobno, stopniowo zmniejszając ziarno. Mieszaj ostrożnie, aby uzyskać równomierną strukturę.'},
+   {title:'Intensywne dogrzewanie',min:60,temp:55,ink:55,instruction:'Stopniowo dogrzej ziarno do około 54–57°C, stale mieszając. Uważaj na przypalenie i zbyt szybkie podnoszenie temperatury.'},
+   {title:'Odsączanie i mocne prasowanie',min:720,temp:25,ink:25,instruction:'Zbierz ziarno do formy i prasuj stopniowo, aż powstanie bardzo zwarty krąg. Obracaj zgodnie z planem.'},
+   {title:'Długie solankowanie',min:21600,temp:12,ink:12,instruction:'Tradycyjne duże kręgi są solankowane długo; dla małej formy czas trzeba dobrać do masy i grubości, nie kopiuj automatycznie 15–20 dni.'},
+   {title:'Dojrzewanie długie',min:777600,temp:15,ink:15,instruction:'Dojrzewaj orientacyjnie 18–24 miesiące w kontrolowanej piwnicy. Regularnie obracaj i pielęgnuj skórkę; zapisuj ubytek masy i stan sera.'}
+  ]
+ },
+ {
+  id:174,category:'Sery twarde',name:'Toma Piemontese – włoski ser półgotowany',baseVol:7.5,cultPerL:0,rennetPerL:0,caPerL:0,saltPerL:0,qualityStatus:'requires-trial',
+  starterCulture:'Starter biologiczny odpowiedni do mleka krowiego; w produkcji z mleka pasteryzowanego dobór kultury zależy od procesu.',
+  cultureNotes:'Dawki kultury i podpuszczki według etykiet. Tradycyjne warianty mogą różnić się odtłuszczeniem mleka, wielkością ziarna i czasem dojrzewania.',
+  phTarget:'Kontroluj pH przed prasowaniem i soleniem; czas odcieku oraz zakwaszenie dostosuj do wielkości formy.',
+  extra:'Mleko krowie pełne lub częściowo odtłuszczone, sól niejodowana. Solanka lub solenie na sucho; wariant domowy inspirowany Toma Piemontese.',
+  notes:'Domowa interpretacja Toma Piemontese. Oryginalny ser DOP ma określone pochodzenie i specyfikację; receptura poza regionem nie jest certyfikowanym Toma Piemontese DOP.',
+  source:'https://natura.provincia.cuneo.it/prodotti-tipici/formaggi/toma-piemontese-dop/?lang=en',
+  stages:[
+   {title:'Podgrzanie mleka',min:30,temp:34,ink:34,instruction:'Podgrzej mleko do 32–35°C. W przypadku mleka pasteryzowanego dobierz starter zgodnie z etykietą.'},
+   {title:'Koagulacja',min:40,temp:34,ink:34,instruction:'Dodaj podpuszczkę według mocy preparatu i pozostaw do uzyskania skrzepu.'},
+   {title:'Pierwsze krojenie i odpoczynek',min:15,temp:34,ink:34,instruction:'Wstępnie pokrój skrzep na większe kawałki, odczekaj kilka minut, aby rozpoczął się odpływ serwatki.'},
+   {title:'Drugie krojenie i dogrzewanie',min:35,temp:46,ink:46,instruction:'Rozdrobnij skrzep do ziarna wielkości kukurydzy i stopniowo dogrzej do 44–48°C, delikatnie mieszając.'},
+   {title:'Osiadanie i formowanie',min:60,temp:30,ink:30,instruction:'Pozwól ziarnu osiąść, odlej serwatkę i przełóż masę do formy. Prasuj wstępnie i obracaj.'},
+   {title:'Odciek i prasowanie',min:720,temp:20,ink:20,instruction:'Pozostaw do odcieku przez kilka godzin, obracając kilkukrotnie. Dostosuj prasowanie do wielkości formy.'},
+   {title:'Solenie',min:1440,temp:12,ink:12,instruction:'Zastosuj solankę przez czas dobrany do masy i grubości kręgu albo solenie powierzchniowe.'},
+   {title:'Dojrzewanie',min:86400,temp:8,ink:8,instruction:'Dojrzewaj co najmniej około 60 dni w 6–10°C i około 85% wilgotności. Obracaj regularnie; niektóre mniejsze warianty dojrzewają krócej.'}
+  ]
+ }
 ];
 function recipeCultureData(recipe) {
   var mapped = recipe && RECIPE_CULTURE_GUIDE[String(recipe.id)];
