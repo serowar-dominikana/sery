@@ -2,41 +2,29 @@
 
 ## Otwieranie projektu
 
-W repozytorium znajduje się gotowy projekt Xcode: `ZIBI.xcodeproj`.
+W repozytorium znajduje się projekt Xcode: \`ZIBI.xcodeproj\`.
 
-1. Pobierz ZIP tej gałęzi z GitHuba: `ios/native-swiftui-foundation`.
+1. Pobierz ZIP gałęzi \`ios/native-recipe-import\` z GitHuba.
 2. Rozpakuj archiwum na Macu.
-3. Otwórz plik `ZIBI.xcodeproj`.
+3. Otwórz plik \`ZIBI.xcodeproj\`.
 4. W Xcode wybierz projekt **ZIBI**, następnie target **ZIBI** → **Signing & Capabilities**.
-5. W polu **Team** wybierz swoje Apple ID / Personal Team. Jeśli Xcode poprosi o Bundle Identifier, pozostaw `pl.serowar.zibi` albo zmień na własny unikalny identyfikator.
-6. Podłącz iPhone'a przewodem, zaakceptuj komunikat „Zaufaj temu komputerowi” i wybierz iPhone'a jako urządzenie uruchomieniowe.
+5. W polu **Team** wybierz swoje Apple ID / Personal Team.
+6. Podłącz iPhone'a i wybierz go jako urządzenie uruchomieniowe.
 7. Naciśnij ▶ **Run**.
 
-Do prywatnego testowania nie trzeba publikować aplikacji w App Store. Darmowe podpisywanie Apple ID ma ograniczenia czasowe i może wymagać ponownego podpisania aplikacji po wygaśnięciu profilu.
+## Co zawiera ten etap
 
-## Co zawiera obecny fundament
+- natywny interfejs SwiftUI (bez WKWebView);
+- lokalny zapis receptur;
+- import pliku JSON eksportowanego przez dotychczasowe ZIBI;
+- mapowanie identyfikatorów, kategorii, bazowej ilości mleka, dawek na litr, pH, przypisań kultur, notatek i etapów;
+- zachowanie oryginalnej kopii JSON w katalogu dokumentów aplikacji;
+- bezpieczne scalanie: receptury o już zaimportowanym identyfikatorze nie są dodawane ponownie.
 
-- natywny interfejs SwiftUI (bez WKWebView i bez otwierania strony internetowej);
-- zakładki Start, Receptury, Kalkulator, Produkcja i Dojrzewalnia;
-- model receptury i etapów;
-- lokalny zapis receptur w pliku JSON;
-- dodawanie, podstawowa edycja i usuwanie receptur;
-- prosty przelicznik proporcjonalny dawek wpisanych w recepturze.
+Importowana kopia ZIBI może zawierać także dziennik produkcji, dojrzewalnię i katalog kultur. Na tym etapie te sekcje są zachowywane w oryginalnym pliku kopii, ale ich natywne ekrany i modele nie są jeszcze zaimplementowane.
 
-## Co jest jeszcze do przeniesienia
+## Ważne ograniczenia
 
-To nie jest jeszcze pełny zamiennik dotychczasowego ZIBI. W kolejnych etapach trzeba przenieść i przetestować:
-- kompletną bazę receptur oraz edytor wszystkich etapów;
-- katalog kultur i dawki preparatów;
-- kalkulator serowarski, kąpiel wodną i rampy temperatury dla Inkbird ISV-200W;
-- minutnik, alarmy i przypomnienia;
-- dziennik produkcji i raporty;
-- dojrzewalnię;
-- kalkulator solanki i soli;
-- import/eksport kopii zapasowej, w tym bezpieczny import danych z dotychczasowej aplikacji.
+To nadal etap rozwoju, a nie gotowy zamiennik całej aplikacji webowej. Edytor wszystkich pól receptury i etapów, pozostałe moduły, eksport natywny oraz pełne testy wymagają dalszej pracy. Projekt nie został tutaj skompilowany w Xcode ani przetestowany na iPhonie.
 
-**Nie kasuj dotychczasowej aplikacji webowej ani jej danych.** Natywna aplikacja ma osobny magazyn danych. Import kopii JSON przygotujemy przed przenoszeniem Twoich właściwych receptur i dzienników.
-
-## Zasada projektu
-
-Wersja webowa jest źródłem istniejącej logiki i funkcji, ale aplikacja iOS jest rozwijana osobno. Nie scalaj tej gałęzi z wersją webową i nie publikuj jej na GitHub Pages.
+**Nie kasuj dotychczasowej aplikacji webowej ani jej danych.** Wersja iOS jest rozwijana osobno; tej gałęzi nie należy scalać z \`main\` ani publikować na GitHub Pages.
