@@ -155,10 +155,19 @@ private struct RecipeEditorView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach($stages) { $stage in
-                        StageEditorRow(stage: $stage)
-                    }
-                    .onDelete { offsets in
-                        stages.remove(atOffsets: offsets)
+                        VStack(alignment: .leading, spacing: 4) {
+                            StageEditorRow(stage: $stage)
+                            HStack {
+                                Spacer()
+                                Button(role: .destructive) {
+                                    let stageID = stage.id
+                                    stages.removeAll { $0.id == stageID }
+                                } label: {
+                                    Label("Usuń etap", systemImage: "trash")
+                                        .font(.caption)
+                                }
+                            }
+                        }
                     }
                     Button {
                         stages.append(RecipeStage(name: "Nowy etap"))
