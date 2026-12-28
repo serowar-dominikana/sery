@@ -4652,7 +4652,6 @@ function completeRecipeStage() {
 function previousRecipeStage() {
   if (!activeRecipeRun || activeRecipeRun.stageIndex <= 0) return;
   activeRecipeRun.stageIndex -= 1;
-  visibleRecipes.forEach(function(r) { loadRecipeImage(Number(r.id), r.name || 'ser'); });
   renderRecipeGuide();
 }
 
@@ -4919,6 +4918,7 @@ function renderRecipes() {
       '<label style="margin-top:8px;">Status sprawdzenia</label><select aria-label="Status sprawdzenia receptury" onchange="updateRecipeQuality('+r.id+',this.value)"><option value="requires-trial" '+(qualityStatus==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(qualityStatus==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div>' +
     '</div>';
   }).join('') || (selectedRecipeId !== null ? '<p style="font-size:13px;color:var(--muted);">Nie znaleziono wybranej receptury. Wróć do listy serów.</p>' : '');
+  visibleRecipes.forEach(function(r) { loadRecipeImage(Number(r.id), r.name || 'ser'); });
   renderRecipeGuide();
 }
 
