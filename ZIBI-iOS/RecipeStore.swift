@@ -31,6 +31,10 @@ final class RecipeStore {
         save()
     }
 
+    func clearPersistenceError() {
+        persistenceError = nil
+    }
+
     private var fileURL: URL? {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
             .first?
