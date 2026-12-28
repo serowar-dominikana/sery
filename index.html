@@ -4941,11 +4941,9 @@ try {
     var parsedAssistantSession = JSON.parse(savedAssistantSession);
     if (parsedAssistantSession && typeof parsedAssistantSession === 'object' && parsedAssistantSession.recipeId != null) {
       activeProductionSession = parsedAssistantSession;
-      activeRecipeRun = {
-        recipeId: Number(parsedAssistantSession.recipeId),
-        stageIndex: Math.max(0, Number(parsedAssistantSession.stageIndex) || 0),
-        autoNext: !!parsedAssistantSession.autoNext
-      };
+      // Po ponownym uruchomieniu sesja jest wstrzymana.
+      // Użytkownik świadomie wybiera „Wznów prowadzenie”, co ponownie ładuje etap do minutnika.
+      activeRecipeRun = null;
     }
   }
 } catch (e) { activeProductionSession = null; activeRecipeRun = null; }
