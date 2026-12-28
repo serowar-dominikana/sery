@@ -4747,6 +4747,86 @@ function recipeMatchesSearch(recipe, query) {
   });
 }
 
+// ZDJĘCIA SERÓW — wyszukiwanie w Wikimedia Commons z informacją o licencji.
+var RECIPE_IMAGE_CACHE_KEY = 'zibi_recipe_image_cache_v1';
+function recipeImageSearchTerm(name) {
+  var term = String(name || '').split(/\s+[–—-]\s+/)[0].trim();
+  term = term.replace(/^(ser|serek)\s+/i, '').trim();
+  if (/^queso\s+/i.test(term)) term += ' cheese';
+  else if (!/\b(cheese|fromage|käse|ser)\b/i.test(term)) term += ' cheese';
+  return term;
+}
+function recipeImageCacheRead() {
+  try { return JSON.parse(localStorage.getItem(RECIPE_IMAGE_CACHE_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function recipeImageCacheWrite(cache) {
+  try { localStorage.setItem(RECIPE_IMAGE_CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+}
+function recipeImageSearchUrl(term) {
+  return 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(term) + '&title=Special:MediaSearch&type=image';
+}
+function recipeImageText(value) {
+  return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+}
+function renderRecipeImagePlaceholder(id, term, message) {
+  var box = document.getElementById('recipeImage-' + id);
+  if (!box) return;
+  box.innerHTML = '<div style="min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;padding:12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;text-align:center;color:var(--muted);font-size:12px;">' +
+    '<span aria-hidden="true" style="font-size:26px;">🧀</span><span>' + recipeEscape(message || 'Nie znaleziono pewnego dopasowania zdjęcia.') + '</span>' +
+    '<a href="' + recipeEscape(recipeImageSearchUrl(term)) + '" target="_blank" rel="noopener noreferrer">Wyszukaj zdjęcie w Wikimedia Commons</a></div>';
+}
+function loadRecipeImage(id, recipeName) {
+  var box = document.getElementById('recipeImage-' + id);
+  if (!box || box.getAttribute('data-loaded') === '1') return;
+  box.setAttribute('data-loaded', '1');
+  var term = recipeImageSearchTerm(recipeName);
+  var cache = recipeImageCacheRead();
+  var cached = cache[String(id)];
+  function show(item) {
+    var target = document.getElementById('recipeImage-' + id);
+    if (!target) return;
+    if (!item || !item.thumburl || !item.descriptionurl) {
+      renderRecipeImagePlaceholder(id, term, item && item.message ? item.message : 'Brak potwierdzonego zdjęcia tego sera.');
+      return;
+    }
+    target.innerHTML = '<a href="' + recipeEscape(item.descriptionurl) + '" target="_blank" rel="noopener noreferrer" style="display:block;color:inherit;text-decoration:none;">' +
+      '<img src="' + recipeEscape(item.thumburl) + '" alt="' + recipeEscape('Zdjęcie sera: ' + recipeName) + '" loading="lazy" decoding="async" style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg);border-radius:10px;">' +
+      '<span style="display:block;margin-top:4px;font-size:10px;color:var(--muted);">Źródło: Wikimedia Commons · ' + recipeEscape(item.artist || 'autor podany na stronie pliku') + ' · licencja: ' + recipeEscape(item.license || 'sprawdź na stronie pliku') + '</span></a>';
+  }
+  if (cached && Date.now() - Number(cached.savedAt || 0) < 30 * 24 * 60 * 60 * 1000) { show(cached); return; }
+  renderRecipeImagePlaceholder(id, term, 'Szukam zdjęcia w Wikimedia Commons…');
+  var api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent('intitle:' + term) + '&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1000&format=json&origin=*';
+  fetch(api).then(function(response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }).then(function(data) {
+    var pages = data && data.query && data.query.pages ? Object.keys(data.query.pages).map(function(key){return data.query.pages[key];}) : [];
+    var tokens = term.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(function(x){return x.length > 3 && x !== 'cheese' && x !== 'fromage';});
+    pages = pages.map(function(page) {
+      var title = String(page.title || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      var score = tokens.reduce(function(sum, token){return sum + (title.indexOf(token) !== -1 ? 2 : 0);}, 0);
+      return {page:page, score:score};
+    }).filter(function(x){return x.score > 0 && x.page.imageinfo && x.page.imageinfo[0] && x.page.imageinfo[0].thumburl;})
+      .sort(function(a,b){return b.score-a.score;});
+    if (!pages.length) {
+      var missing = {message:'Nie znaleziono jednoznacznego zdjęcia. Nie przypisuję przypadkowej fotografii.', savedAt:Date.now()};
+      cache[String(id)] = missing; recipeImageCacheWrite(cache); show(missing); return;
+    }
+    var page = pages[0].page, info = page.imageinfo[0], meta = info.extmetadata || {};
+    var item = {
+      thumburl: info.thumburl || info.url,
+      descriptionurl: info.descriptionurl || ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_'))),
+      artist: recipeImageText(meta.Artist && meta.Artist.value),
+      license: recipeImageText(meta.LicenseShortName && meta.LicenseShortName.value),
+      savedAt: Date.now()
+    };
+    cache[String(id)] = item; recipeImageCacheWrite(cache); show(item);
+  }).catch(function() {
+    renderRecipeImagePlaceholder(id, term, 'Nie udało się pobrać zdjęcia. Sprawdź połączenie z internetem.');
+  });
+}
+
 function renderRecipes() {
   var volumeInput = document.getElementById('calcVol');
   var badge = document.getElementById('recipeMilkBadge');
@@ -4808,6 +4888,7 @@ function renderRecipes() {
       (r.auditNotice ? '<div style="padding:9px 10px;margin:0 0 9px;border-left:4px solid #c28a32;background:var(--accent-bg);border-radius:8px;font-size:11px;line-height:1.45;"><strong>Kontrola technologiczna</strong><br>' + recipeEscape(r.auditNotice) + '</div>' : '') +
       recipeReportHtml(r) +
       '<div style="font-size:10px;color:var(--muted);margin:0 0 8px;">Dawki kultur, podpuszczki i CaCl₂ są orientacyjne: stosuj instrukcję producenta konkretnego preparatu. Sól dobieraj do masy sera/skrzepu lub parametrów solanki, jeśli receptura tak wskazuje.</div>' +
+      '<div id="recipeImage-' + Number(r.id) + '" class="recipe-image" style="margin:0 0 10px;" data-loaded="0"></div>' +
       '<div class="recipe-heading">' +
         '<strong style="font-size:15px;">' + recipeEscape(r.name) + '</strong>' + (r.category ? '<span class="pill">' + recipeEscape(r.category) + '</span>' : '') +
       '</div>' +
@@ -4837,6 +4918,7 @@ function renderRecipes() {
       '<label style="margin-top:8px;">Status sprawdzenia</label><select aria-label="Status sprawdzenia receptury" onchange="updateRecipeQuality('+r.id+',this.value)"><option value="requires-trial" '+(qualityStatus==='requires-trial'?'selected':'')+'>Wymaga próby</option><option value="tested" '+(qualityStatus==='tested'?'selected':'')+'>Sprawdzona w praktyce</option></select></div>' +
     '</div>';
   }).join('') || (selectedRecipeId !== null ? '<p style="font-size:13px;color:var(--muted);">Nie znaleziono wybranej receptury. Wróć do listy serów.</p>' : '');
+  visibleRecipes.forEach(function(r) { loadRecipeImage(Number(r.id), r.name || 'ser'); });
   renderRecipeGuide();
 }
 
