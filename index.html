@@ -1205,6 +1205,10 @@ function switchTab(id) {
   if (id === 'aging') {
     announceDueTasks(false);
   }
+  // Asystent produkcji znajduje się w zakładce minutnika — odśwież listę receptur przy każdym wejściu.
+  if (id === 'timer') {
+    renderProductionAssistant();
+  }
 }
 
 var cultureProducts = [];
