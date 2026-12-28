@@ -5479,10 +5479,14 @@ function findProductionRecipe(cheese) {
   }) || null;
 }
 
-function productionPhTargetText(entry) {
-  var recipe = entry && entry.recipeId != null
+function productionPhRecipe(entry) {
+  return entry && entry.recipeId != null
     ? recipes.find(function(r) { return String(r.id) === String(entry.recipeId); })
     : findProductionRecipe(entry && entry.cheese);
+}
+
+function productionPhTargetText(entry) {
+  var recipe = productionPhRecipe(entry);
   return recipe && String(recipe.phTarget || '').trim() ? String(recipe.phTarget).trim() : '';
 }
 
@@ -5495,7 +5499,8 @@ function parseProductionPhRange(text) {
 }
 
 function productionPhMeasurementStatus(entry, measurement) {
-  var range = parseProductionPhRange(productionPhTargetText(entry));
+  var recipe = productionPhRecipe(entry);
+  var range = recipe && recipe.phTargetStatus === 'reference-range' ? parseProductionPhRange(recipe.phTarget) : null;
   if (!range) return null;
   var value = Number(measurement && measurement.value);
   if (!Number.isFinite(value)) return null;
@@ -5507,7 +5512,8 @@ function productionPhMeasurementStatus(entry, measurement) {
 function renderProductionPHChart(entry) {
   var measurements = Array.isArray(entry && entry.phMeasurements) ? entry.phMeasurements.filter(function(m) { return m && Number.isFinite(Number(m.value)); }) : [];
   if (measurements.length < 2) return '';
-  var range = parseProductionPhRange(productionPhTargetText(entry));
+  var recipe = productionPhRecipe(entry);
+  var range = recipe && recipe.phTargetStatus === 'reference-range' ? parseProductionPhRange(recipe.phTarget) : null;
   var values = measurements.map(function(m) { return Number(m.value); });
   var low = Math.max(0, Math.min.apply(null, values.concat(range ? [range.low] : [])) - 0.15);
   var high = Math.min(14, Math.max.apply(null, values.concat(range ? [range.high] : [])) + 0.15);
