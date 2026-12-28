@@ -769,6 +769,23 @@ body[data-theme="dark"] .voice-box input[type="checkbox"] {
       🔔 CZAS ZAMIESZAĆ SKRZEP! (Dotknij, aby zamknąć)
     </div>
 
+    <div class="card" id="productionAssistantCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><div class="section-kicker">ZIBI · ASYSTENT</div><h2 style="margin:3px 0 0;">🧀 Inteligentny asystent produkcji</h2></div>
+        <span class="pill pill-info">Prowadzenie partii</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 12px;">Wybierz recepturę, rozpocznij partię i zapisuj pomiary w trakcie pracy. Asystent korzysta z istniejącego minutnika i etapów receptury; nie zmienia samodzielnie parametrów technologicznych.</p>
+      <div id="productionAssistantSetup">
+        <div><label for="assistantRecipeSelect">Receptura</label><select id="assistantRecipeSelect" style="width:100%;"><option value="">— Wybierz ser —</option></select></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label for="assistantBatch">Oznaczenie partii</label><input id="assistantBatch" type="text" placeholder="np. Gouda-01" /></div>
+          <div><label for="assistantMilk">Ilość mleka (l)</label><input id="assistantMilk" type="number" min="0.1" step="0.1" placeholder="np. 7,5" /></div>
+        </div>
+        <button type="button" class="btn-primary btn-block" style="margin-top:10px;" onclick="startProductionAssistant()">▶ Rozpocznij prowadzenie partii</button>
+      </div>
+      <div id="productionAssistantStatus" aria-live="polite" style="margin-top:10px;"></div>
+    </div>
+
     <div class="timer-display">
       <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;" id="activeStageName">Etap własny</div>
       <div class="timer-clock" id="timerClock">12:30</div>
@@ -4917,6 +4934,151 @@ function applyRecipeToCalculator(recId) {
 
 
 var activeRecipeRun = null;
+var activeProductionSession = null;
+try {
+  var savedAssistantSession = localStorage.getItem('zibi_active_production_session');
+  if (savedAssistantSession) {
+    var parsedAssistantSession = JSON.parse(savedAssistantSession);
+    if (parsedAssistantSession && typeof parsedAssistantSession === 'object' && parsedAssistantSession.recipeId != null) {
+      activeProductionSession = parsedAssistantSession;
+      activeRecipeRun = {
+        recipeId: Number(parsedAssistantSession.recipeId),
+        stageIndex: Math.max(0, Number(parsedAssistantSession.stageIndex) || 0),
+        autoNext: !!parsedAssistantSession.autoNext
+      };
+    }
+  }
+} catch (e) { activeProductionSession = null; activeRecipeRun = null; }
+
+function saveProductionAssistantSession() {
+  try {
+    if (activeProductionSession) localStorage.setItem('zibi_active_production_session', JSON.stringify(activeProductionSession));
+    else localStorage.removeItem('zibi_active_production_session');
+  } catch (e) {}
+}
+
+function renderProductionAssistant() {
+  var setup = document.getElementById('productionAssistantSetup');
+  var status = document.getElementById('productionAssistantStatus');
+  var select = document.getElementById('assistantRecipeSelect');
+  if (!status || !setup) return;
+  if (select && select.options.length <= 1) {
+    select.innerHTML = '<option value="">— Wybierz ser —</option>' + (Array.isArray(recipes) ? recipes.filter(function(r) { return r && r.stages && r.stages.length; }).map(function(r) {
+      return '<option value="' + Number(r.id) + '">' + recipeEscape(r.name) + '</option>';
+    }).join('') : '');
+  }
+  if (!activeProductionSession) {
+    setup.style.display = 'block';
+    status.innerHTML = '<p style="font-size:12px;color:var(--muted);margin:0;">Nie rozpoczęto jeszcze partii.</p>';
+    return;
+  }
+  var recipe = recipes.find(function(r) { return String(r.id) === String(activeProductionSession.recipeId); });
+  if (!recipe) {
+    setup.style.display = 'block';
+    status.innerHTML = '<p style="font-size:12px;color:var(--danger);">Nie odnaleziono receptury zapisanej w aktywnej partii. Dane sesji pozostają zachowane.</p>';
+    return;
+  }
+  setup.style.display = 'none';
+  var idx = Math.min(Number(activeProductionSession.stageIndex) || 0, recipe.stages.length);
+  var stage = recipe.stages[idx];
+  var progress = Math.round((idx / recipe.stages.length) * 100);
+  var observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
+  status.innerHTML = '<div class="stage-item">' +
+    '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;"><strong>' + recipeEscape(recipe.name) + '</strong><span class="pill pill-info">' + (idx >= recipe.stages.length ? 'Etapy zakończone' : (idx + 1) + ' / ' + recipe.stages.length) + '</span></div>' +
+    '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + (activeProductionSession.batch ? 'Partia: ' + recipeEscape(activeProductionSession.batch) + ' · ' : '') + (activeProductionSession.milkLiters ? 'Mleko: ' + recipeEscape(activeProductionSession.milkLiters) + ' l · ' : '') + 'Start: ' + recipeEscape(new Date(activeProductionSession.startedAt).toLocaleString('pl-PL')) + '</div>' +
+    '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + progress + '%"></div></div>' +
+    (stage ? '<strong>Teraz: ' + recipeEscape(stage.title) + '</strong><div style="font-size:12px;margin-top:4px;">' + stage.min + ' min · wsad ' + stage.temp + '°C · nastawa Inkbirda ' + stage.ink + '°C</div>' : '<strong>Wszystkie etapy receptury zostały zakończone.</strong>') +
+    (activeRecipeRun ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;"><button type="button" class="btn-outline btn-sm" onclick="switchTab(\'journal\')">Otwórz recepturę</button><button type="button" class="btn-outline btn-sm" onclick="pauseProductionAssistant()">Wstrzymaj prowadzenie</button></div>' : '<button type="button" class="btn-primary btn-sm" style="margin-top:9px;" onclick="resumeProductionAssistant()">Wznów prowadzenie</button>') +
+    '</div>' +
+    '<div class="stage-item"><strong style="font-size:12px;">Zapis pomiaru / obserwacji</strong><div class="grid-2" style="margin-top:7px;"><div><label for="assistantObservedTemp">Temperatura (°C)</label><input id="assistantObservedTemp" type="number" step="0.1" placeholder="np. 32,0" /></div><div><label for="assistantObservedPH">pH (opcjonalnie)</label><input id="assistantObservedPH" type="number" min="0" max="14" step="0.01" placeholder="np. 5,35" /></div></div><input id="assistantObservationNote" type="text" placeholder="Uwagi: wygląd skrzepu, mieszanie, zapach..." style="margin-top:7px;" /><button type="button" class="btn-outline btn-block btn-sm" style="margin-top:7px;" onclick="addProductionAssistantObservation()">＋ Zapisz pomiar</button><div style="font-size:11px;color:var(--muted);margin-top:7px;">Zapisane obserwacje: ' + observations.length + '</div>' +
+    (observations.length ? '<div class="aging-log">' + observations.slice(-4).reverse().map(function(o) { return '<div>' + recipeEscape(new Date(o.at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})) + ' · ' + (o.tempC != null ? recipeEscape(o.tempC) + '°C · ' : '') + (o.ph != null ? 'pH ' + recipeEscape(o.ph) + ' · ' : '') + recipeEscape(o.note || 'Pomiar') + '</div>'; }).join('') + '</div>' : '') +
+    '</div>' +
+    '<button type="button" class="btn-success btn-block" onclick="finishProductionAssistant()">💾 Zakończ i zapisz partię w dzienniku</button>' +
+    '<button type="button" class="btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="discardProductionAssistant()">Usuń aktywną sesję</button>';
+}
+
+function startProductionAssistant() {
+  var id = Number(document.getElementById('assistantRecipeSelect').value);
+  var milkText = document.getElementById('assistantMilk').value;
+  var milk = milkText === '' ? null : Number(milkText.replace(',', '.'));
+  var recipe = recipes.find(function(r) { return Number(r.id) === id; });
+  if (!recipe || !recipe.stages || !recipe.stages.length) return alert('Wybierz recepturę z etapami.');
+  if (milk !== null && (!Number.isFinite(milk) || milk <= 0)) return alert('Ilość mleka musi być większa od zera.');
+  if (activeProductionSession && !confirm('Jest już aktywna partia. Zastąpić ją nową sesją?')) return;
+  activeProductionSession = { id: Date.now(), recipeId: id, cheese: recipe.name, batch: document.getElementById('assistantBatch').value.trim(), milkLiters: milk, startedAt: new Date().toISOString(), stageIndex: 0, autoNext: false, observations: [] };
+  activeRecipeRun = { recipeId: id, stageIndex: 0, autoNext: false };
+  saveProductionAssistantSession();
+  renderRecipeGuide();
+  renderProductionAssistant();
+  loadStageToTimer(id, 0);
+}
+
+function addProductionAssistantObservation() {
+  if (!activeProductionSession) return;
+  var tempText = document.getElementById('assistantObservedTemp').value;
+  var phText = document.getElementById('assistantObservedPH').value;
+  var temp = tempText === '' ? null : Number(tempText.replace(',', '.'));
+  var ph = phText === '' ? null : Number(phText.replace(',', '.'));
+  var note = document.getElementById('assistantObservationNote').value.trim();
+  if (temp === null && ph === null && !note) return alert('Wpisz temperaturę, pH lub krótką uwagę.');
+  if (temp !== null && (!Number.isFinite(temp) || temp < -10 || temp > 120)) return alert('Sprawdź temperaturę pomiaru.');
+  if (ph !== null && (!Number.isFinite(ph) || ph < 0 || ph > 14)) return alert('pH musi mieścić się w zakresie 0–14.');
+  var recipe = recipes.find(function(r) { return Number(r.id) === Number(activeProductionSession.recipeId); });
+  var stage = recipe && recipe.stages[activeProductionSession.stageIndex];
+  activeProductionSession.observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
+  activeProductionSession.observations.push({ at:new Date().toISOString(), stage:stage ? stage.title : 'Po zakończeniu etapów', tempC:temp, ph:ph, note:note });
+  saveProductionAssistantSession();
+  renderProductionAssistant();
+}
+
+function pauseProductionAssistant() {
+  if (!activeRecipeRun) return;
+  activeProductionSession.stageIndex = activeRecipeRun.stageIndex;
+  activeProductionSession.autoNext = !!activeRecipeRun.autoNext;
+  activeRecipeRun = null;
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; releaseScreenWakeLock(); }
+  saveProductionAssistantSession();
+  renderRecipeGuide();
+  renderProductionAssistant();
+}
+
+function resumeProductionAssistant() {
+  if (!activeProductionSession) return;
+  activeRecipeRun = { recipeId:Number(activeProductionSession.recipeId), stageIndex:Number(activeProductionSession.stageIndex)||0, autoNext:!!activeProductionSession.autoNext };
+  renderRecipeGuide();
+  var recipe = recipes.find(function(r) { return Number(r.id) === Number(activeRecipeRun.recipeId); });
+  if (recipe && recipe.stages[activeRecipeRun.stageIndex]) loadStageToTimer(recipe.id, activeRecipeRun.stageIndex);
+  renderProductionAssistant();
+}
+
+function finishProductionAssistant() {
+  if (!activeProductionSession) return;
+  var recipe = recipes.find(function(r) { return Number(r.id) === Number(activeProductionSession.recipeId); });
+  if (!recipe) return alert('Nie można odnaleźć receptury. Sesja pozostaje zachowana.');
+  if (!confirm('Zapisać tę partię w dzienniku produkcji? Dotychczasowe wpisy nie zostaną zmienione.')) return;
+  var observations = Array.isArray(activeProductionSession.observations) ? activeProductionSession.observations : [];
+  var phMeasurements = observations.filter(function(o) { return o.ph != null; }).map(function(o) { return { value:o.ph, stage:o.stage, sampleType:'other', measuredAt:o.at, measuredAtLabel:new Date(o.at).toLocaleString('pl-PL'), tempC:o.tempC, note:o.note || 'Pomiar z asystenta produkcji' }; });
+  var temps = observations.filter(function(o) { return o.tempC != null; });
+  var entry = { id:Date.now(), date:todayISO(), batch:activeProductionSession.batch || '', cheese:recipe.name, recipeId:recipe.id, milkLiters:activeProductionSession.milkLiters, yieldGrams:null, ph:phMeasurements.length ? phMeasurements[phMeasurements.length-1].value : null, phMeasurements:phMeasurements, tempC:temps.length ? temps[temps.length-1].tempC : null, durationMin:Math.max(0,Math.round((Date.now()-new Date(activeProductionSession.startedAt).getTime())/60000)), notes:'Partia prowadzona przez inteligentnego asystenta ZIBI. Obserwacje: ' + observations.map(function(o) { return [o.stage,o.tempC != null ? o.tempC+'°C' : '',o.ph != null ? 'pH '+o.ph : '',o.note].filter(Boolean).join(' · '); }).join(' | ') };
+  productionEntries.unshift(entry);
+  saveProductionStorage();
+  activeProductionSession = null;
+  activeRecipeRun = null;
+  saveProductionAssistantSession();
+  renderRecipeGuide();
+  renderProductionAssistant();
+  renderProductionJournal();
+  alert('Partia została zapisana w dzienniku. Masę uzyskanego sera możesz uzupełnić, edytując wpis.');
+}
+
+function discardProductionAssistant() {
+  if (!confirm('Usunąć aktywną sesję asystenta? Zapisane w niej obserwacje zostaną utracone.')) return;
+  activeProductionSession = null;
+  activeRecipeRun = null;
+  saveProductionAssistantSession();
+  renderRecipeGuide();
+  renderProductionAssistant();
+}
 
 function renderRecipeGuide() {
   var box = document.getElementById('recipeGuide');
@@ -4974,7 +5136,11 @@ function renderRecipeGuide() {
 }
 
 function setRecipeAutoNext(enabled) {
-  if (activeRecipeRun) activeRecipeRun.autoNext = !!enabled;
+  if (activeRecipeRun) {
+    activeRecipeRun.autoNext = !!enabled;
+    if (activeProductionSession) { activeProductionSession.autoNext = !!enabled; saveProductionAssistantSession(); }
+    renderProductionAssistant();
+  }
 }
 
 function advanceRecipeStage(shouldStart) {
@@ -4982,6 +5148,11 @@ function advanceRecipeStage(shouldStart) {
   var recipe = recipes.find(function(x) { return x.id === activeRecipeRun.recipeId; });
   if (!recipe) { activeRecipeRun = null; renderRecipeGuide(); return; }
   activeRecipeRun.stageIndex += 1;
+  if (activeProductionSession && Number(activeProductionSession.recipeId) === Number(activeRecipeRun.recipeId)) {
+    activeProductionSession.stageIndex = activeRecipeRun.stageIndex;
+    activeProductionSession.autoNext = !!activeRecipeRun.autoNext;
+    saveProductionAssistantSession();
+  }
   if (activeRecipeRun.stageIndex >= recipe.stages.length) {
     renderRecipeGuide();
     playBeep(3);
@@ -5002,7 +5173,13 @@ function beginRecipeRun(recId) {
     alert('Ta receptura nie ma zdefiniowanych etapów.');
     return;
   }
+  if (!activeProductionSession || Number(activeProductionSession.recipeId) !== Number(recId)) {
+    activeProductionSession = { id:Date.now(), recipeId:recId, cheese:recipe.name, batch:'', milkLiters:null, startedAt:new Date().toISOString(), stageIndex:0, autoNext:false, observations:[] };
+  }
   activeRecipeRun = { recipeId: recId, stageIndex: 0, autoNext: false };
+  activeProductionSession.stageIndex = 0;
+  saveProductionAssistantSession();
+  renderProductionAssistant();
   renderRecipeGuide();
   document.getElementById('recipeGuide').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -5031,12 +5208,20 @@ function completeRecipeStage() {
 function previousRecipeStage() {
   if (!activeRecipeRun || activeRecipeRun.stageIndex <= 0) return;
   activeRecipeRun.stageIndex -= 1;
+  if (activeProductionSession) { activeProductionSession.stageIndex = activeRecipeRun.stageIndex; saveProductionAssistantSession(); }
   renderRecipeGuide();
+  renderProductionAssistant();
 }
 
 function endRecipeRun() {
+  if (activeProductionSession) {
+    activeProductionSession.stageIndex = activeRecipeRun ? activeRecipeRun.stageIndex : activeProductionSession.stageIndex;
+    activeProductionSession.autoNext = false;
+    saveProductionAssistantSession();
+  }
   activeRecipeRun = null;
   renderRecipeGuide();
+  renderProductionAssistant();
 }
 
 function sendRecipeToAging(recId) {
@@ -5645,6 +5830,7 @@ function saveProductionEntry() {
   saveProductionStorage();
   clearProductionForm();
   renderProductionJournal();
+renderProductionAssistant();
 updateBackupReminder();
 }
 
@@ -6066,7 +6252,8 @@ function exportAllData() {
     recipes: recipes,
     agingBatches: agingBatches,
     productionEntries: productionEntries,
-    cultureProducts: cultureProducts
+    cultureProducts: cultureProducts,
+    activeProductionSession: activeProductionSession
   };
   try {
     var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -6179,6 +6366,14 @@ function importAllData(e) {
     }
 
     var added = { recipes:0, agingBatches:0, productionEntries:0, cultureProducts:0 };
+    if (imported.activeProductionSession && typeof imported.activeProductionSession === 'object' && !Array.isArray(imported.activeProductionSession) && imported.activeProductionSession.recipeId != null) {
+      if (!activeProductionSession) {
+        activeProductionSession = imported.activeProductionSession;
+        activeRecipeRun = { recipeId:Number(activeProductionSession.recipeId), stageIndex:Math.max(0,Number(activeProductionSession.stageIndex)||0), autoNext:!!activeProductionSession.autoNext };
+        saveProductionAssistantSession();
+      }
+    }
+
     sections.forEach(function(section) {
       if (!Array.isArray(imported[section.name])) return;
       var merged = mergeBackupRecords(section.current, imported[section.name], section.key);
