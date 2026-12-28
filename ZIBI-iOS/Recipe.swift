@@ -38,6 +38,24 @@ struct Recipe: Identifiable, Codable, Hashable {
     var stages: [RecipeStage]
     var updatedAt: Date
 
+    // Pola zachowujące dane z dotychczasowej aplikacji webowej ZIBI.
+    // Są opcjonalne, aby starsze lokalne pliki receptur nadal dawały się odczytać.
+    var legacyID: String?
+    var baseVolumeLiters: Double?
+    var cultureDosePerLiter: Double?
+    var rennetDosePerLiter: Double?
+    var calciumChloridePerLiter: Double?
+    var saltPerLiter: Double?
+    var targetPH: String?
+    var starterCultureProductID: String?
+    var ripeningCultureProductID: String?
+    var starterCultureDescription: String?
+    var ripeningCultureDescription: String?
+    var cultureNotes: String?
+    var extra: String?
+    var personalNotes: String?
+    var qualityStatus: String?
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -49,7 +67,22 @@ struct Recipe: Identifiable, Codable, Hashable {
         rennetUnit: String = "kropli",
         notes: String = "",
         stages: [RecipeStage] = [],
-        updatedAt: Date = .now
+        updatedAt: Date = .now,
+        legacyID: String? = nil,
+        baseVolumeLiters: Double? = nil,
+        cultureDosePerLiter: Double? = nil,
+        rennetDosePerLiter: Double? = nil,
+        calciumChloridePerLiter: Double? = nil,
+        saltPerLiter: Double? = nil,
+        targetPH: String? = nil,
+        starterCultureProductID: String? = nil,
+        ripeningCultureProductID: String? = nil,
+        starterCultureDescription: String? = nil,
+        ripeningCultureDescription: String? = nil,
+        cultureNotes: String? = nil,
+        extra: String? = nil,
+        personalNotes: String? = nil,
+        qualityStatus: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -62,5 +95,20 @@ struct Recipe: Identifiable, Codable, Hashable {
         self.notes = notes
         self.stages = stages
         self.updatedAt = updatedAt
+        self.legacyID = legacyID
+        self.baseVolumeLiters = baseVolumeLiters
+        self.cultureDosePerLiter = cultureDosePerLiter
+        self.rennetDosePerLiter = rennetDosePerLiter
+        self.calciumChloridePerLiter = calciumChloridePerLiter
+        self.saltPerLiter = saltPerLiter
+        self.targetPH = targetPH
+        self.starterCultureProductID = starterCultureProductID
+        self.ripeningCultureProductID = ripeningCultureProductID
+        self.starterCultureDescription = starterCultureDescription
+        self.ripeningCultureDescription = ripeningCultureDescription
+        self.cultureNotes = cultureNotes
+        self.extra = extra
+        self.personalNotes = personalNotes
+        self.qualityStatus = qualityStatus
     }
 }
