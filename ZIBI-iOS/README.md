@@ -1,27 +1,42 @@
 # ZIBI – natywna aplikacja iOS
 
-To jest początek natywnej wersji ZIBI napisanej w SwiftUI. **Nie używa WKWebView ani nie otwiera wersji GitHub Pages.** Aplikacja działa jako natywny interfejs i przechowuje swoje dane lokalnie na iPhonie.
+## Otwieranie projektu
 
-## Ważne: etap prac
+W repozytorium znajduje się gotowy projekt Xcode: `ZIBI.xcodeproj`.
 
-To jest fundament projektu, a nie pełny port dotychczasowej aplikacji webowej. Obecna wersja PWA pozostaje nietknięta. Na tym etapie przygotowane są:
-- natywna nawigacja SwiftUI;
-- lokalny katalog receptur;
-- dodawanie, edycja i usuwanie receptur;
-- model etapów technologicznych;
-- lokalny zapis danych w pliku JSON w katalogu aplikacji.
+1. Pobierz ZIP tej gałęzi z GitHuba: `ios/native-swiftui-foundation`.
+2. Rozpakuj archiwum na Macu.
+3. Otwórz plik `ZIBI.xcodeproj`.
+4. W Xcode wybierz projekt **ZIBI**, następnie target **ZIBI** → **Signing & Capabilities**.
+5. W polu **Team** wybierz swoje Apple ID / Personal Team. Jeśli Xcode poprosi o Bundle Identifier, pozostaw `pl.serowar.zibi` albo zmień na własny unikalny identyfikator.
+6. Podłącz iPhone'a przewodem, zaakceptuj komunikat „Zaufaj temu komputerowi” i wybierz iPhone'a jako urządzenie uruchomieniowe.
+7. Naciśnij ▶ **Run**.
 
-Nie są jeszcze przeniesione: pełny kalkulator serowarski, minutnik i alarmy, dziennik produkcji, dojrzewalnia, katalog kultur, kalkulator solanki, raporty i import/export kopii zapasowych. Będą przenoszone etapami, z zachowaniem logiki i danych dotychczasowej wersji.
+Do prywatnego testowania nie trzeba publikować aplikacji w App Store. Darmowe podpisywanie Apple ID ma ograniczenia czasowe i może wymagać ponownego podpisania aplikacji po wygaśnięciu profilu.
 
-## Jak dodać pliki w Xcode
+## Co zawiera obecny fundament
 
-1. W Xcode utwórz projekt **iOS → App**, Product Name: `ZIBI`, Interface: **SwiftUI**, Language: **Swift**.
-2. Ustaw minimalną wersję iOS na 17.0 lub nowszą.
-3. W projekcie usuń lub zastąp przykładowe pliki `ZIBIApp.swift` i `ContentView.swift zawartością z tego katalogu.
-4. Dodaj `Recipe.swift` i `RecipeStore.swift` do projektu (zaznacz „Copy items if needed”).
-5. Upewnij się, że pliki są przypisane do targetu ZIBI.
-6. Wybierz swój iPhone jako urządzenie uruchomieniowe i skonfiguruj **Signing & Capabilities → Team** na swoje Apple ID.
+- natywny interfejs SwiftUI (bez WKWebView i bez otwierania strony internetowej);
+- zakładki Start, Receptury, Kalkulator, Produkcja i Dojrzewalnia;
+- model receptury i etapów;
+- lokalny zapis receptur w pliku JSON;
+- dodawanie, podstawowa edycja i usuwanie receptur;
+- prosty przelicznik proporcjonalny dawek wpisanych w recepturze.
 
-## Dane i bezpieczeństwo
+## Co jest jeszcze do przeniesienia
 
-Dane tej natywnej aplikacji są oddzielone od danych PWA. Nie usuwaj starej aplikacji ani jej danych. Przed przeniesieniem receptur przygotujemy kontrolowany import kopii JSON z ZIBI, tak aby niczego nie trzeba było przepisywać ręcznie.
+To nie jest jeszcze pełny zamiennik dotychczasowego ZIBI. W kolejnych etapach trzeba przenieść i przetestować:
+- kompletną bazę receptur oraz edytor wszystkich etapów;
+- katalog kultur i dawki preparatów;
+- kalkulator serowarski, kąpiel wodną i rampy temperatury dla Inkbird ISV-200W;
+- minutnik, alarmy i przypomnienia;
+- dziennik produkcji i raporty;
+- dojrzewalnię;
+- kalkulator solanki i soli;
+- import/eksport kopii zapasowej, w tym bezpieczny import danych z dotychczasowej aplikacji.
+
+**Nie kasuj dotychczasowej aplikacji webowej ani jej danych.** Natywna aplikacja ma osobny magazyn danych. Import kopii JSON przygotujemy przed przenoszeniem Twoich właściwych receptur i dzienników.
+
+## Zasada projektu
+
+Wersja webowa jest źródłem istniejącej logiki i funkcji, ale aplikacja iOS jest rozwijana osobno. Nie scalaj tej gałęzi z wersją webową i nie publikuj jej na GitHub Pages.
