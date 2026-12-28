@@ -4747,13 +4747,43 @@ function recipeMatchesSearch(recipe, query) {
   });
 }
 
-// ZDJĘCIA SERÓW — wyszukiwanie w Wikimedia Commons z informacją o licencji.
-var RECIPE_IMAGE_CACHE_KEY = 'zibi_recipe_image_cache_v1';
-function recipeImageSearchTerm(name) {
+// ZDJĘCIA SERÓW — rygorystyczne dopasowanie zdjęć z Wikimedia Commons.
+var RECIPE_IMAGE_CACHE_KEY = 'zibi_recipe_image_cache_v2';
+var RECIPE_IMAGE_SEARCH_TERMS = {
+  1:'Korycinski cheese',2:'Gouda cheese',101:'Fromage blanc cheese',102:'Queso blanco cheese',
+  103:'Ricotta cheese',104:'Paneer cheese',105:'Cream cheese',106:'Chevre frais cheese',
+  107:'Mascarpone cheese',108:'Twarog cheese',109:'Feta cheese',110:'Neufchatel cheese',
+  111:'Herb cheese',112:'Mozzarella cheese',113:'Ricotta cheese',114:'Camembert cheese',
+  115:'Tomme de Savoie cheese',116:'Edam cheese',117:'Raclette cheese',118:'Cheddar cheese',
+  119:'Grana Padano cheese',120:'Emmental cheese',121:'Gervais cheese',122:'Bondon cheese',
+  123:'Chhena cheese',124:'Queso Fresco cheese',125:'Cottage cheese',126:'Large curd cottage cheese',
+  127:'Derby cheese',128:'Red Leicester cheese',129:'Fior di Latte cheese',130:'Scamorza cheese',
+  131:'Provolone cheese',132:'Caciocavallo cheese',133:'Burrata cheese',134:'Parmigiano Reggiano cheese',
+  135:'Pecorino Romano cheese',136:'Asiago d Allevo cheese',137:'Gruyere cheese',138:'Manchego cheese',
+  139:'Cantal cheese',140:'Appenzeller cheese',141:'Halloumi cheese',142:'Sirene Bulgarian cheese',
+  143:'Lancashire cheese',144:'Cheshire cheese',145:'Wensleydale cheese',146:'Caerphilly cheese',
+  147:'Kasseri cheese',148:'Colby cheese',149:'Havarti cheese',150:'Monterey Jack cheese',
+  151:'Blue cheese',152:'Gorgonzola Dolce cheese',153:'Tilsit cheese',154:'Port Salut cheese',
+  155:'Morbier cheese',156:'Bel Paese cheese',157:'Double Gloucester cheese',158:'Fontina cheese',
+  159:'Asiago Pressato cheese',160:'Mahon cheese',161:'Caciocavallo cheese',162:'Queso Oaxaca cheese',
+  163:'Provolone cheese',164:'Queso Fresco cheese',165:'Queso Blanco cheese',166:'Cornish Yarg cheese',
+  167:'Cotherstone cheese',168:'Taleggio cheese',169:'Munster cheese',170:'Saint Nectaire cheese',
+  171:'Ossau Iraty cheese',172:'Tete de Moine cheese',173:'Sbrinz cheese',174:'Toma Piemontese cheese',
+  175:'Berkswell cheese',176:'Cerney Ash cheese',177:'Crowdie cheese',178:'Dorset Blue Vinny cheese',
+  179:'Ayrshire Dunlop cheese',180:'Lanark Blue cheese',181:'Lincolnshire Poacher cheese',
+  182:'Rollright cheese',183:'Shropshire Blue cheese',184:'Stichelton cheese',
+  185:'Stinking Bishop cheese',186:'Banon cheese',187:'Fourme d Ambert cheese',
+  188:'Langres cheese',189:'Maroilles cheese'
+};
+function recipeImageNormalize(value) {
+  return String(value || '').toLocaleLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function recipeImageSearchTerm(name, id) {
+  if (RECIPE_IMAGE_SEARCH_TERMS[Number(id)]) return RECIPE_IMAGE_SEARCH_TERMS[Number(id)];
   var term = String(name || '').split(/\s+[–—-]\s+/)[0].trim();
   term = term.replace(/^(ser|serek)\s+/i, '').trim();
-  if (/^queso\s+/i.test(term)) term += ' cheese';
-  else if (!/\b(cheese|fromage|käse|ser)\b/i.test(term)) term += ' cheese';
+  if (!/\b(cheese|fromage|kase|ser)\b/i.test(term)) term += ' cheese';
   return term;
 }
 function recipeImageCacheRead() {
@@ -4767,63 +4797,89 @@ function recipeImageSearchUrl(term) {
   return 'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(term) + '&title=Special:MediaSearch&type=image';
 }
 function recipeImageText(value) {
-  return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  return String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, function(_, n) { return String.fromCharCode(Number(n)); })
+    .replace(/\s+/g, ' ').trim();
 }
 function renderRecipeImagePlaceholder(id, term, message) {
   var box = document.getElementById('recipeImage-' + id);
   if (!box) return;
   box.innerHTML = '<div style="min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;padding:12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;text-align:center;color:var(--muted);font-size:12px;">' +
-    '<span aria-hidden="true" style="font-size:26px;">🧀</span><span>' + recipeEscape(message || 'Nie znaleziono pewnego dopasowania zdjęcia.') + '</span>' +
+    '<span aria-hidden="true" style="font-size:26px;">🧀</span><span>' + recipeEscape(message || 'Nie znaleziono potwierdzonego zdjęcia tego sera.') + '</span>' +
     '<a href="' + recipeEscape(recipeImageSearchUrl(term)) + '" target="_blank" rel="noopener noreferrer">Wyszukaj zdjęcie w Wikimedia Commons</a></div>';
+}
+function handleRecipeImageError(id, term) {
+  var cache = recipeImageCacheRead();
+  delete cache[String(id)];
+  recipeImageCacheWrite(cache);
+  renderRecipeImagePlaceholder(id, term, 'Zdjęcie nie załadowało się. Nie pokazuję uszkodzonego obrazu.');
 }
 function loadRecipeImage(id, recipeName) {
   var box = document.getElementById('recipeImage-' + id);
   if (!box || box.getAttribute('data-loaded') === '1') return;
   box.setAttribute('data-loaded', '1');
-  var term = recipeImageSearchTerm(recipeName);
+  var term = recipeImageSearchTerm(recipeName, id);
   var cache = recipeImageCacheRead();
   var cached = cache[String(id)];
   function show(item) {
     var target = document.getElementById('recipeImage-' + id);
     if (!target) return;
-    if (!item || !item.thumburl || !item.descriptionurl) {
-      renderRecipeImagePlaceholder(id, term, item && item.message ? item.message : 'Brak potwierdzonego zdjęcia tego sera.');
+    if (!item || !item.thumburl || !item.descriptionurl || item.verified !== true) {
+      renderRecipeImagePlaceholder(id, term, item && item.message ? item.message : 'Brak wiarygodnie dopasowanego zdjęcia sera.');
       return;
     }
     target.innerHTML = '<a href="' + recipeEscape(item.descriptionurl) + '" target="_blank" rel="noopener noreferrer" style="display:block;color:inherit;text-decoration:none;">' +
-      '<img src="' + recipeEscape(item.thumburl) + '" alt="' + recipeEscape('Zdjęcie sera: ' + recipeName) + '" loading="lazy" decoding="async" style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg);border-radius:10px;">' +
-      '<span style="display:block;margin-top:4px;font-size:10px;color:var(--muted);">Źródło: Wikimedia Commons · ' + recipeEscape(item.artist || 'autor podany na stronie pliku') + ' · licencja: ' + recipeEscape(item.license || 'sprawdź na stronie pliku') + '</span></a>';
+      '<img src="' + recipeEscape(item.thumburl) + '" alt="' + recipeEscape('Zdjęcie sera: ' + recipeName) + '" loading="lazy" decoding="async" onerror="handleRecipeImageError(' + Number(id) + ',\'' + recipeEscape(term).replace(/'/g, '&#39;') + '\')" style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg);border-radius:10px;">' +
+      '<span style="display:block;margin-top:4px;font-size:10px;color:var(--muted);">Wikimedia Commons · ' + recipeEscape(item.artist || 'autor podany na stronie pliku') + ' · licencja: ' + recipeEscape(item.license || 'sprawdź na stronie pliku') + '</span></a>';
   }
-  if (cached && Date.now() - Number(cached.savedAt || 0) < 30 * 24 * 60 * 60 * 1000) { show(cached); return; }
-  renderRecipeImagePlaceholder(id, term, 'Szukam zdjęcia w Wikimedia Commons…');
-  var api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent('intitle:' + term) + '&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1000&format=json&origin=*';
+  if (cached && cached.verified === true && Date.now() - Number(cached.savedAt || 0) < 30 * 24 * 60 * 60 * 1000) { show(cached); return; }
+  renderRecipeImagePlaceholder(id, term, 'Sprawdzam nazwę, opis i kategorię zdjęcia…');
+  var api = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=' +
+    encodeURIComponent(term) + '&prop=imageinfo%7Ccategories&cllimit=50&iiprop=url%7Cextmetadata&iiurlwidth=1000&format=json&origin=*';
   fetch(api).then(function(response) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return response.json();
   }).then(function(data) {
-    var pages = data && data.query && data.query.pages ? Object.keys(data.query.pages).map(function(key){return data.query.pages[key];}) : [];
-    var tokens = term.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(function(x){return x.length > 3 && x !== 'cheese' && x !== 'fromage';});
-    pages = pages.map(function(page) {
-      var title = String(page.title || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      var score = tokens.reduce(function(sum, token){return sum + (title.indexOf(token) !== -1 ? 2 : 0);}, 0);
-      return {page:page, score:score};
-    }).filter(function(x){return x.score > 0 && x.page.imageinfo && x.page.imageinfo[0] && x.page.imageinfo[0].thumburl;})
-      .sort(function(a,b){return b.score-a.score;});
-    if (!pages.length) {
-      var missing = {message:'Nie znaleziono jednoznacznego zdjęcia. Nie przypisuję przypadkowej fotografii.', savedAt:Date.now()};
+    var pages = data && data.query && data.query.pages ? Object.keys(data.query.pages).map(function(key) { return data.query.pages[key]; }) : [];
+    var wanted = recipeImageNormalize(term).split(' ').filter(function(token) {
+      return token.length > 2 && token !== 'cheese' && token !== 'fromage' && token !== 'kase';
+    });
+    var ranked = pages.map(function(page) {
+      var info = page.imageinfo && page.imageinfo[0];
+      if (!info || !info.thumburl || !info.descriptionurl) return null;
+      var meta = info.extmetadata || {};
+      var title = recipeImageNormalize(page.title || '');
+      var description = recipeImageNormalize(recipeImageText(meta.ImageDescription && meta.ImageDescription.value) + ' ' +
+        recipeImageText(meta.ObjectName && meta.ObjectName.value));
+      var categories = (page.categories || []).map(function(c) { return recipeImageNormalize(c.title || ''); });
+      var allText = title + ' ' + description + ' ' + categories.join(' ');
+      var hasName = wanted.length > 0 && wanted.every(function(token) { return allText.indexOf(token) !== -1; });
+      var hasCheeseEvidence = /\b(cheese|cheeses|fromage|fromages|kase|queso|ser)\b/.test(allText) ||
+        categories.some(function(c) { return /cheese|fromage|queso/.test(c); });
+      var excluded = /\b(logo|poster|map|drawing|illustration|label|packaging|recipe book|diagram|coat of arms|stained glass|statue|cartoon|icon|flag|advertisement)\b/.test(title + ' ' + description);
+      if (!hasName || !hasCheeseEvidence || excluded) return null;
+      var titleHits = wanted.filter(function(token) { return title.indexOf(token) !== -1; }).length;
+      var score = titleHits * 10 + (title.indexOf(recipeImageNormalize(term)) !== -1 ? 30 : 0) +
+        (categories.some(function(c) { return wanted.every(function(token) { return c.indexOf(token) !== -1; }); }) ? 20 : 0) +
+        (description.indexOf(recipeImageNormalize(term)) !== -1 ? 15 : 0);
+      if (score < 10) return null;
+      return {page:page, info:info, meta:meta, score:score};
+    }).filter(Boolean).sort(function(a, b) { return b.score - a.score; });
+    if (!ranked.length) {
+      var missing = {verified:false,message:'Nie znalazłem zdjęcia, którego nazwa, opis lub kategorie potwierdzają ten ser. Nie wstawiam przypadkowej fotografii.',savedAt:Date.now()};
       cache[String(id)] = missing; recipeImageCacheWrite(cache); show(missing); return;
     }
-    var page = pages[0].page, info = page.imageinfo[0], meta = info.extmetadata || {};
+    var best = ranked[0], info = best.info, meta = best.meta;
     var item = {
-      thumburl: info.thumburl || info.url,
-      descriptionurl: info.descriptionurl || ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_'))),
-      artist: recipeImageText(meta.Artist && meta.Artist.value),
-      license: recipeImageText(meta.LicenseShortName && meta.LicenseShortName.value),
-      savedAt: Date.now()
+      thumburl:info.thumburl || info.url, descriptionurl:info.descriptionurl,
+      artist:recipeImageText(meta.Artist && meta.Artist.value),
+      license:recipeImageText(meta.LicenseShortName && meta.LicenseShortName.value),
+      verified:true,savedAt:Date.now()
     };
     cache[String(id)] = item; recipeImageCacheWrite(cache); show(item);
   }).catch(function() {
-    renderRecipeImagePlaceholder(id, term, 'Nie udało się pobrać zdjęcia. Sprawdź połączenie z internetem.');
+    renderRecipeImagePlaceholder(id, term, 'Nie udało się sprawdzić zdjęcia. Sprawdź połączenie z internetem.');
   });
 }
 
