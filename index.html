@@ -4964,10 +4964,14 @@ function renderProductionAssistant() {
   var status = document.getElementById('productionAssistantStatus');
   var select = document.getElementById('assistantRecipeSelect');
   if (!status || !setup) return;
-  if (select && select.options.length <= 1) {
-    select.innerHTML = '<option value="">— Wybierz ser —</option>' + (Array.isArray(recipes) ? recipes.filter(function(r) { return r && r.stages && r.stages.length; }).map(function(r) {
+  if (select) {
+    var previousSelection = select.value;
+    select.innerHTML = '<option value="">— Wybierz ser —</option>' + (Array.isArray(recipes) ? recipes.filter(function(r) { return r && Array.isArray(r.stages) && r.stages.length; }).map(function(r) {
       return '<option value="' + Number(r.id) + '">' + recipeEscape(r.name) + '</option>';
     }).join('') : '');
+    if (previousSelection && Array.from(select.options).some(function(option) { return option.value === previousSelection; })) {
+      select.value = previousSelection;
+    }
   }
   if (!activeProductionSession) {
     setup.style.display = 'block';
@@ -4998,6 +5002,33 @@ function renderProductionAssistant() {
     '</div>' +
     '<button type="button" class="btn-success btn-block" onclick="finishProductionAssistant()">💾 Zakończ i zapisz partię w dzienniku</button>' +
     '<button type="button" class="btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="discardProductionAssistant()">Usuń aktywną sesję</button>';
+}
+
+function sendRecipeToProductionAssistant(recipeId, stageIndex) {
+  var recipe = recipes.find(function(r) { return Number(r.id) === Number(recipeId); });
+  if (!recipe || !Array.isArray(recipe.stages) || !recipe.stages.length) {
+    return alert('Ta receptura nie ma etapów, które można przekazać do asystenta produkcji.');
+  }
+  if (activeProductionSession) {
+    var activeRecipe = recipes.find(function(r) { return Number(r.id) === Number(activeProductionSession.recipeId); });
+    return alert('Jest już aktywna partia: ' + (activeRecipe ? activeRecipe.name : 'nieznana receptura') + '. Najpierw zakończ ją lub usuń aktywną sesję. Nie zmieniono bieżącej partii.');
+  }
+  switchTab('timer');
+  var select = document.getElementById('assistantRecipeSelect');
+  if (select) select.value = String(recipe.id);
+  var milkInput = document.getElementById('assistantMilk');
+  var targetVolume = Number(document.getElementById('recipeTargetVol') && document.getElementById('recipeTargetVol').value);
+  if (!(targetVolume > 0)) targetVolume = Number(document.getElementById('calcVol') && document.getElementById('calcVol').value);
+  if (milkInput && targetVolume > 0) milkInput.value = String(targetVolume);
+  var status = document.getElementById('productionAssistantStatus');
+  if (status) {
+    status.innerHTML = '<p style="font-size:12px;color:var(--success);margin:0;">✓ Przekazano recepturę <strong>' + recipeEscape(recipe.name) + '</strong> do asystenta. Sprawdź ilość mleka i oznaczenie partii, a następnie naciśnij „Rozpocznij prowadzenie partii”.</p>';
+  }
+  var setup = document.getElementById('productionAssistantSetup');
+  if (setup) setup.style.display = 'block';
+  var assistant = document.getElementById('productionAssistantCard');
+  if (assistant) assistant.scrollIntoView({ behavior:'smooth', block:'start' });
+  if (select) select.focus({ preventScroll:true });
 }
 
 function startProductionAssistant() {
@@ -5512,7 +5543,7 @@ function renderRecipes() {
    var stagesHtml = (Array.isArray(r.stages) ? r.stages : []).filter(function(st) { return st && typeof st === 'object'; }).map(function(st, i) {
       return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:12px;">' +
         '<span>' + (i + 1) + '. ' + recipeEscape(st.title || 'Etap bez nazwy') + ' (<strong>' + st.min + ' min</strong> | cel ' + st.temp + '°C | Ink ' + st.ink + '°C)' + (st.instruction ? '<br><span style="color:var(--muted)">' + recipeEscape(st.instruction) + '</span>' : '') + '</span>' +
-        '<button type="button" class="btn-secondary btn-sm" onclick="loadStageToTimer(' + r.id + ', ' + i + ')">▶ Minutnik</button>' +
+        '<button type="button" class="btn-secondary btn-sm" onclick="sendRecipeToProductionAssistant(' + Number(r.id) + ', ' + i + ')">▶ Minutnik</button>' +
       '</div>';
     }).join('');
 
